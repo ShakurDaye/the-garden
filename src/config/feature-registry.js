@@ -114,7 +114,7 @@ export const FEATURE_REGISTRY = Object.freeze([
     permissions: [],
     dependsOn: ['bible-study', 'devotionals'],
     tests: ['tests/e2e/test_core_flows.py'],
-    limitations: 'Lesson and journey content is sample text.',
+    limitations: 'Lesson and journey content was written for the preview and awaits Owner approval.',
   },
   {
     name: 'Garden Feed',
@@ -149,7 +149,7 @@ export const FEATURE_REGISTRY = Object.freeze([
       'tests/unit/seeds.test.js',
       'tests/e2e/test_security_regressions.py',
     ],
-    limitations: 'Moderation is a keyword demonstration.',
+    limitations: 'Automated moderation is a keyword check until the AI moderation service is connected.',
   },
   {
     name: 'Connections',
@@ -224,7 +224,7 @@ export const FEATURE_REGISTRY = Object.freeze([
     permissions: [],
     dependsOn: [],
     tests: ['tests/e2e/test_core_flows.py'],
-    limitations: 'Two sample devotionals.',
+    limitations: 'Two devotionals, awaiting Owner approval.',
   },
   {
     name: 'Prayer Closet',
@@ -259,7 +259,8 @@ export const FEATURE_REGISTRY = Object.freeze([
     permissions: [],
     dependsOn: [],
     tests: ['tests/e2e/test_core_flows.py'],
-    limitations: 'Sample groups only.',
+    limitations:
+      'Circles cannot be created yet, so the page shows its empty state until staff circle creation is built.',
   },
   {
     name: 'Settings',

@@ -6,7 +6,7 @@
 
 | Area | Tables |
 |---|---|
-| People and access | `profiles`, `user_roles`, `permissions`, `role_permissions`, `staff_permissions`, `grantable_permissions` |
+| People and access | `profiles` (with `beta_tester`), `user_roles`, `permissions`, `role_permissions`, `staff_permissions`, `grantable_permissions`, `beta_invitations` |
 | Feature flags | `feature_flags`, `feature_flag_configs` (per environment), `feature_flag_history` |
 | Social | `seeds`, `replies`, `reactions`, `reposts`, `connections`, `user_blocks`, `user_mutes`, `saved_seeds`, `notifications` |
 | Private spaces | `prayer_journals`, `bible_studies` |
@@ -30,6 +30,15 @@
 - **Triggers:** QA pass required before `Resolved`/`Closed`, `issues.close` required for any closing status and `issues.assign` for a new assignee (`enforce_qa_before_closure`, on status and assignee changes); staff grants limited to the `grantable_permissions` list for the target's role, never to yourself (`validate_staff_grant`); audit log update/delete forbidden; `updated_at` maintenance.
 - **Indexes** on feed order, author timelines, issue status/priority, reporter, history and audit time.
 
+## Sign-up and closed beta
+
+- `handle_new_user()` runs for every new `auth.users` row (app sign-up or dashboard). It applies the registration rules (`registration_mode()`: registration flag, invitation-only closed beta, fail closed), checks and uses up the invitation, and creates the profile with the **Member** role. A refused sign-up creates nothing.
+- `beta_invitations` stores only the SHA-256 hash of each code. Codes come from `create_beta_invitation()` (Owner, `beta.manage`, while `beta_invitations` is on), expire after 7 days, and are single-use. `revoke_beta_invitation()` revokes pending ones; `invitation_is_valid()` lets the sign-up page check a code.
+- `set_tester_access()` pauses or restores a tester through Supabase Auth's `banned_until`.
+- Flag triggers: turning `closed_beta_mode` off turns `new_user_registration` off; only the Owner can turn registration on while Closed Beta Mode is off.
+- Owner bootstrap: `create_bootstrap_invitation()` and `assign_first_owner()` can be run only by the database operator, and only while no Owner exists ([beta-launch.md](beta-launch.md)).
+- `owner_metrics()` returns the Owner Control Center statistics (`analytics.read`); definitions in [owner-analytics.md](owner-analytics.md).
+
 ## Row-level security summary
 
 RLS is enabled on every table. Highlights:
@@ -39,8 +48,9 @@ RLS is enabled on every table. Highlights:
 - Attachments: insert only on your own issue while `issue_attachments` is on.
 - Internal notes: staff only. Prayer journals, Saved Seeds and Bible studies: owner only (no staff policy).
 - Staff grants: only the Owner inserts (`staff_permissions_grant`, recording themselves as `granted_by`) or deletes (`staff_permissions_revoke`).
+- Beta invitations: read with `beta.manage`; written only through the functions above.
 - Audit logs: read with `audit.read`. No client insert policy, so only server code writes them.
 
 ## Changing the schema
 
-`0001_initial_schema.sql` has not been applied to any environment yet, so it was corrected in place during the December 2026 cleanup. Once it has been applied anywhere, add a new numbered migration instead; never edit an applied one. Review destructive changes (drops, type changes) for impact first, back up before applying, and include a rollback migration. Demo/fictional data is never loaded into shared environments.
+`0001_initial_schema.sql` has not been applied to any environment yet, so it was corrected in place during the December 2026 cleanup and the closed beta work. Once it has been applied anywhere, add a new numbered migration instead; never edit an applied one. Review destructive changes (drops, type changes) for impact first, back up before applying, and include a rollback migration. Demo/fictional data is never loaded into shared environments.

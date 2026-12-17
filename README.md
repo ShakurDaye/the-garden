@@ -9,30 +9,15 @@ The Garden is a Christian social media and discipleship platform: a Scripture-fi
 
 **Live preview:** https://shakurdaye.github.io/the-garden/
 
-> **This is an interactive preview.** Sign-in, data, moderation, roles and feature flags are simulated in your browser. Nothing is shared between visitors, and the preview is not secure. Don't enter real passwords or personal information.
+> **Status: preparing for a closed beta.** The site starts empty: there are no demo accounts or sample content. Until the database is connected (see [docs/beta-launch.md](docs/beta-launch.md)), everything is stored only in your own browser, nothing is shared between visitors, and it is not secure. Don't enter real passwords or personal information yet.
 
-## Demo accounts
+## Getting started (local preview)
 
-Password for all of them: `Garden123!` (or use the one-click buttons on the Log in page).
+1. Open the site and choose **Log in → Set up the Owner account**. This appears only while no Owner exists; you choose your own password.
+2. In the **Owner Control Center**, create an invitation and open its link in another browser (or a private window) to register as a tester. Registration is invitation-only while **Closed Beta Mode** is on.
+3. Everything you then see (Seeds, Amens, connections, issues, statistics) is what you created.
 
-| Username | Role | Use it to try |
-|---|---|---|
-| `gardenowner` | Owner | Everything: Feature Management in every environment, Issue Management, Audit Logs, authorizing staff |
-| `devlena` | Developer | Feature Management (Development, QA and Staging; Production only if the Owner authorizes), investigating issues, error logs |
-| `joyadmin` | Administrator | Issue triage, assignment, QA and closing; moderation. No access to Feature Management |
-| `calebmod` | Moderator | Moderation queue (no Issue Management) |
-| `hannah` | Member, Disciple of Christ | Report an Issue, My Reported Issues |
-| `newleaf` | Member, New Believer | New Believer dashboard |
-
-### Feature-flag demonstration
-
-1. Log in as **gardenowner** and open **Feature Management**.
-2. Switch off **Website Issue Reporting**, giving a reason (optionally link GRD-0001).
-3. Log in as **hannah** and open **Help & Support** (the question mark below Settings): Report an Issue is gone from the menu, and `#report-issue` shows "Feature unavailable" with the alternative support and security contacts.
-4. Back as the Owner, **Issue Management** still lists every existing report, with attachments and QA records intact.
-5. Switch reporting back on, and Hannah's button and form return.
-6. Switch off **Issue Attachments**: text-only reports still work.
-7. **Audit Logs → Feature flags** shows every change, who made it, why, and the linked issue.
+Registration rules: **New User Registration** off blocks everyone; **Closed Beta Mode** on requires an invitation; turning Closed Beta Mode off also turns registration off, and only the Owner can open public registration. Testers get Member permissions.
 
 ## Technology
 
@@ -56,10 +41,10 @@ src/config/             Branding, feature flags, permissions, routes, environmen
 src/lib/                Store, flag service, authorization, audit, logger, errors, validation
 src/features/<name>/    One folder per feature (views, services, schemas, repositories)
 src/components/         Shared UI, layout, navigation, icons, branding
-src/content/            Fictional demo data and Scripture (KJV)
+src/content/            Approved platform content (lessons, devotionals) and Scripture (KJV)
 src/styles/             CSS
 supabase/               Production migration and reference seed
-tests/                  unit/, integration/, e2e/, fixtures/
+tests/                  unit/, integration/, e2e/, fixtures/ (fictional test data, never loaded by the app)
 scripts/                Registry check and doc generation
 docs/                   Architecture, flags, permissions, database, workflow, testing, deployment, security, changelog, feature registry
 ```
@@ -116,16 +101,21 @@ Merging to `main` redeploys GitHub Pages. Branching, commit and release rules ar
 - [Testing](docs/testing.md)
 - [Deployment and environments](docs/deployment.md)
 - [Security](docs/security.md)
+- [Closed beta launch guide](docs/beta-launch.md)
+- [Demonstration data cleanup](docs/data-cleanup.md)
+- [Owner statistics definitions](docs/owner-analytics.md)
 - [Technical debt](docs/technical-debt.md)
 - [Standards for contributors and AI assistants](CLAUDE.md)
 - [Changelog](docs/CHANGELOG.md)
 
 ## Known limitations
 
-- Everything is simulated in the browser (see the note at the top). Roles and flags can be changed by anyone with developer tools.
+- Everything is stored in the browser until the database is connected (see the note at the top). Roles and flags can be changed by anyone with developer tools.
+- Owner Control Center: User Management, Staff Management, Emergency Controls and Maintenance Mode are not built yet.
+- Fellowship Circles can't be created yet, so the page shows its empty state.
 - Issue attachments: only images under 1.5 MB keep their content in the preview; other files keep their name and size only.
 - External bug tracker integration is not implemented (its flag stays off).
-- Lessons, devotionals, study libraries and Fellowship Circles are placeholders.
+- Lessons, devotionals and daily encouragement are awaiting your approval; study libraries are placeholders.
 - Scripture uses the King James Version (public domain). A licensed modern translation is still to be chosen.
 - Feed, profiles, settings, prayer and circles haven't yet been moved to the service pattern used by issue reporting, Seeds and moderation. See [docs/technical-debt.md](docs/technical-debt.md).
 

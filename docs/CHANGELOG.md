@@ -2,6 +2,38 @@
 
 All notable changes. Dates are in Eastern Time.
 
+## [Unreleased] — closed beta preparation (branch `feature/closed-beta-data`)
+
+The Garden now starts empty and shows only real records. Not yet released: the database still has to be connected before testers are invited (see [beta-launch.md](beta-launch.md)).
+
+### Removed
+- All demonstration data from the app: demo and fictional accounts, sample Seeds, testimonies, replies, Amen counts, notifications, Fellowship Circles, issues, moderation items and account statuses. They now live only in `tests/fixtures/` for automated tests. Details: [data-cleanup.md](data-cleanup.md).
+- Demo sign-in buttons, the shared demo password and the member "demo status" control.
+- The simulated Amen added to every new Seed, and invented follower counts.
+- The placeholder security address.
+
+### Added
+- Closed beta: invitation-only registration, single-use invitations that expire after 7 days, tester access pause and restore, and a dismissible Closed Beta notice.
+- One-time Owner setup with no hardcoded credentials.
+- Owner Control Center with statistics counted from stored records, a registrations chart and Beta Access Management.
+- Consistent empty states with the approved wording.
+- Real notifications when someone Amens, replies to or shares your Seed, or follows you.
+
+### Changed
+- Every new account is a Member; profiles and circles show real counts.
+- Deleting your account removes only your own account and content. It previously erased every account in the browser.
+- Lessons and devotionals moved to `src/content/platform-content.js` and are marked as awaiting approval.
+
+### Feature flag changes
+- Added `new_user_registration`, `closed_beta_mode` and `beta_invitations` (Access category), all on by default, so registration is invitation-only.
+- Turning Closed Beta Mode off also turns registration off; only the Owner can open public registration; ambiguous states fail closed.
+
+### Database changes
+- `0001_initial_schema.sql` (not yet applied anywhere) gains `beta_invitations`, `profiles.beta_tester`, the `handle_new_user` sign-up trigger, invitation and tester functions, flag triggers, `owner_metrics()` and the operator-only Owner bootstrap. `seed.sql` adds `analytics.read`, `beta.manage` and the three flags.
+
+### Tests
+- Unit tests: clean start, closed beta and Owner statistics. Database tests 16–24. Browser: closed beta acceptance from an empty site, accessibility on the empty site. Existing tests now use the isolated fixture world.
+
 ## [Unreleased] — code cleanup and technical debt sprint (branch `refactor/codebase-cleanup`)
 
 No new features and no change to how the site looks or works, apart from the security fixes below and slightly adjusted colours for readability. Full findings: [technical-debt.md](technical-debt.md).

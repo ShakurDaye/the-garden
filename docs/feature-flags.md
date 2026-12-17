@@ -16,6 +16,21 @@ Every check goes through one service: `src/lib/feature-flags.js` (`evaluateFlag`
 
 Flags **never grant permissions**. A member targeted by `issue_management` still cannot open it without `issues.read.all`.
 
+## Access flags
+
+| Key | Controls | Holds when off |
+|---|---|---|
+| `new_user_registration` | Whether new accounts can be created at all, including invited testers | Existing members keep signing in. |
+| `closed_beta_mode` | Whether registration needs an approved invitation | Turning it off also turns `new_user_registration` off in the same environment, so the site never opens to the public by accident. |
+| `beta_invitations` | Creating and accepting beta invitations | Testers who already have accounts keep signing in; while Closed Beta Mode is on, nobody new can register. |
+
+Registration rules, enforced in `registrationMode()` (src/lib/feature-flags.js), the registration service and the database sign-up trigger:
+
+- Registration off → closed for everyone, invited or not.
+- Closed Beta Mode on → invitation required.
+- Closed Beta Mode configured on but not fully on (emergency override, partial rollout or targeting) → closed, never public.
+- Opening public registration (registration on while Closed Beta Mode is off) needs the **Owner**, even for a developer with Production rights.
+
 ## Issue Management flags
 
 | Key | Controls | Depends on | Holds when off |

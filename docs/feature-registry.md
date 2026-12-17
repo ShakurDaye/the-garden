@@ -105,7 +105,7 @@ Personalized home pages for each journey.
 - **Permissions:** —
 - **Depends on:** `bible-study`, `devotionals`
 - **Tests:** `tests/e2e/test_core_flows.py`
-- **Known limitations:** Lesson and journey content is sample text.
+- **Known limitations:** Lesson and journey content was written for the preview and awaits Owner approval.
 
 ## Garden Feed
 
@@ -137,7 +137,7 @@ Posting, reactions, replies, reposts and bookmarks with simulated moderation.
 - **Permissions:** —
 - **Depends on:** `moderation`
 - **Tests:** `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`, `tests/unit/seeds.test.js`, `tests/e2e/test_security_regressions.py`
-- **Known limitations:** Moderation is a keyword demonstration.
+- **Known limitations:** Automated moderation is a keyword check until the AI moderation service is connected.
 
 ## Connections
 
@@ -217,7 +217,7 @@ Daily devotionals and saved devotionals.
 - **Permissions:** —
 - **Depends on:** —
 - **Tests:** `tests/e2e/test_core_flows.py`
-- **Known limitations:** Two sample devotionals.
+- **Known limitations:** Two devotionals, awaiting Owner approval.
 
 ## Prayer Closet
 
@@ -249,7 +249,7 @@ Community groups.
 - **Permissions:** —
 - **Depends on:** —
 - **Tests:** `tests/e2e/test_core_flows.py`
-- **Known limitations:** Sample groups only.
+- **Known limitations:** Circles cannot be created yet, so the page shows its empty state until staff circle creation is built.
 
 ## Settings
 
