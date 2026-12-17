@@ -1,3 +1,4 @@
+import { mine } from '../../lib/user-data.js';
 import { visibleNotifs } from './notifications.service.js';
 import { go, pushHist, render } from '../../app/runtime.js';
 import { ICON, ic, sv } from '../../components/icons/icons.js';
@@ -9,7 +10,7 @@ import { S, V, persist } from '../../lib/store.js';
 export function notifications() {
   if (!S.user) return phead('Notifications') + gate('notifications');
   const L = visibleNotifs()
-    .filter((n) => S.notifPrefs[n.type] !== false)
+    .filter((n) => mine().notifPrefs[n.type] !== false)
     .filter((n) => V.notifTab === 'all' || !n.read);
   const nic = {
     amen: 'PrayingHandsIcon',

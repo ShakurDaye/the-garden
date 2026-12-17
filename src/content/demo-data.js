@@ -256,9 +256,6 @@ export function sampleSeeds() {
       replies: [],
     },
   ].map((s) => ({
-    amened: false,
-    saved: false,
-    shared: false,
     sharesN: Math.floor(s.amens / 9),
     status: 'live',
     ...s,

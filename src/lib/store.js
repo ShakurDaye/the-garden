@@ -30,9 +30,6 @@ export function fresh() {
     remember: true,
     accounts: { ...DEMO_ACCOUNTS },
     seeds: sampleSeeds(),
-    follows: ['graceinbloom', 'pastoreli'],
-    blocked: [],
-    muted: [],
     notifs: [
       {
         id: 'n1',
@@ -67,47 +64,9 @@ export function fresh() {
         read: true,
       },
     ],
-    prayers: [
-      {
-        id: 'p1',
-        kind: 'Prayer',
-        title: 'For Anne’s treatment',
-        body: 'Lord, give Anne peace this week and give her doctors wisdom.',
-        ts: NOW - 20 * H,
-        answered: false,
-      },
-      {
-        id: 'p2',
-        kind: 'Answered',
-        title: 'Job interview',
-        body: 'Prayed for weeks about the new role. Got the call today. Thank You, Lord.',
-        ts: NOW - 5 * 24 * H,
-        answered: true,
-      },
-    ],
-    circles: ['c1'],
-    lessonsSeen: [],
-    plans: {},
-    goals: [
-      { id: 'g1', t: 'Read one chapter a day', done: false },
-      { id: 'g2', t: 'Memorize Psalm 119:105', done: false },
-    ],
-    savedDevos: [],
-    savedVerses: ['Psalm 46:10'],
     appeals: [],
     reports: [],
-    account: { status: 'Active' },
-    notifPrefs: {
-      amen: true,
-      reply: true,
-      share: true,
-      follow: true,
-      mention: true,
-      circle: true,
-      mod: true,
-      issue: true,
-    },
-    privacy: { showJourney: true, replies: 'everyone' },
+    userData: {},
     modQueue: [
       {
         id: 'q1',

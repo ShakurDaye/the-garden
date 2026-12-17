@@ -1,3 +1,4 @@
+import { mine } from '../../lib/user-data.js';
 import { go, needAccount, render } from '../../app/runtime.js';
 import { ic } from '../../components/icons/icons.js';
 import { phead, setErr, toast } from '../../components/ui/ui.js';
@@ -9,7 +10,7 @@ import { S, V, persist } from '../../lib/store.js';
 import { validRef } from '../../lib/validation.js';
 
 export function planTile(p) {
-  const d = S.plans[p.id] || 0;
+  const d = mine().plans[p.id] || 0;
   return `<div class="card"><b>${p.n}</b><p class="small muted" style="margin:2px 0 10px">${p.d} days · Day ${Math.min(d + 1, p.d)}${d >= p.d ? ' · Complete' : ''}</p><div class="plan"><div class="bar" role="img" aria-label="${d} of ${p.d} days read"><i style="width:${(d / p.d) * 100}%"></i></div><button class="btn sm" data-act="planDay" data-arg="${p.id}" ${d >= p.d ? 'disabled' : ''}>Mark today read</button></div></div>`;
 }
 export function study() {
@@ -39,8 +40,8 @@ export function study() {
 export function lesson() {
   const l = LESSONS.find((x) => x.id === V.arg);
   if (!l) return phead('Lesson', 1) + '<div class="empty">Lesson not found.</div>';
-  if (S.user && !S.lessonsSeen.includes(l.id)) {
-    S.lessonsSeen.push(l.id);
+  if (S.user && !mine().lessonsSeen.includes(l.id)) {
+    mine().lessonsSeen.push(l.id);
     persist();
   }
   const i = LESSONS.indexOf(l),
@@ -62,7 +63,7 @@ export const actions = {
       toast('Write a note first.');
       return;
     }
-    S.prayers.push({
+    mine().prayers.push({
       id: uid(),
       kind: 'Reflection',
       title: 'Notes: ' + LESSONS.find((l) => l.id === id).t,
@@ -75,7 +76,7 @@ export const actions = {
   },
   planDay: (id) => {
     if (needAccount('track reading plans')) return;
-    S.plans[id] = (S.plans[id] || 0) + 1;
+    mine().plans[id] = (mine().plans[id] || 0) + 1;
     persist();
     toast('Marked as read. Keep going at your own pace.');
     render();
@@ -96,7 +97,7 @@ export const forms = {
     setErr('soap-s', '');
     if (needAccount('save studies')) return;
     const g = (i) => byId(i).value.trim();
-    S.prayers.push({
+    mine().prayers.push({
       id: uid(),
       kind: 'Study',
       title: 'SOAP: ' + s,

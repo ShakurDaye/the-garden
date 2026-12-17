@@ -1,3 +1,4 @@
+import { adoptLegacyUserData } from '../../lib/user-data.js';
 import { go, openModal, render } from '../../app/runtime.js';
 import { dcLogo, markSVG, nbLogo } from '../../components/branding/logos.js';
 import { busy, pwField, setErr, themeBtn, toast } from '../../components/ui/ui.js';
@@ -119,6 +120,7 @@ export const forms = {
     if (!S.accounts[u.username]) S.accounts[u.username] = acct;
     V.guest = false;
     V.pending = null;
+    adoptLegacyUserData();
     persist();
     toast(`Welcome back, ${u.first}.`);
     go('home');
@@ -196,6 +198,7 @@ export const forms = {
       type: 'mod',
       text: 'Welcome to The Garden! Verify your email to unlock public posting (simulated in this preview).',
     });
+    adoptLegacyUserData();
     persist();
     toast(`Welcome to The Garden, ${first}!`);
     go('home');

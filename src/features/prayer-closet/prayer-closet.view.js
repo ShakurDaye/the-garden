@@ -1,3 +1,4 @@
+import { mine } from '../../lib/user-data.js';
 import { openModal, render } from '../../app/runtime.js';
 import { ic } from '../../components/icons/icons.js';
 import { gate, phead, setErr, toast } from '../../components/ui/ui.js';
@@ -9,8 +10,8 @@ export function prayer() {
   if (!S.user) return phead(T.journal) + gate('your ' + T.journal);
   const q = V.closetQ.toLowerCase();
   const kinds = ['All', 'Prayer', 'Reflection', 'Scripture', 'Study', 'Answered'];
-  const L = S.prayers
-    .filter(
+  const L = mine()
+    .prayers.filter(
       (p) =>
         (V.closetFilter === 'All' || p.kind === V.closetFilter || (V.closetFilter === 'Answered' && p.answered)) &&
         (!q || (p.title + p.body).toLowerCase().includes(q)),
@@ -36,7 +37,7 @@ export const actions = {
     render();
   },
   answered: (id) => {
-    const p = S.prayers.find((x) => x.id === id);
+    const p = mine().prayers.find((x) => x.id === id);
     p.answered = true;
     persist();
     toast('Praise God! Marked as answered.');
@@ -53,7 +54,7 @@ export const actions = {
       arg: id,
     }),
   doDelPrayer: (id) => {
-    S.prayers = S.prayers.filter((p) => p.id !== id);
+    mine().prayers = mine().prayers.filter((p) => p.id !== id);
     V.modal = null;
     persist();
     render();
@@ -66,7 +67,7 @@ export const forms = {
     setErr('pc-title', t ? '' : 'Give your entry a title.');
     setErr('pc-body', b ? '' : 'Write your prayer or reflection.');
     if (!t || !b) return;
-    S.prayers.push({ id: uid(), kind: byId('pc-kind').value, title: t, body: b, ts: Date.now(), answered: false });
+    mine().prayers.push({ id: uid(), kind: byId('pc-kind').value, title: t, body: b, ts: Date.now(), answered: false });
     byId('pc-title').value = '';
     byId('pc-body').value = '';
     persist();

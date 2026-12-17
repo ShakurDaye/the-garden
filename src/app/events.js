@@ -1,3 +1,4 @@
+import { mine } from '../lib/user-data.js';
 // Global event delegation: clicks, forms, inputs and changes are routed to the handlers
 // registered by each feature (see registry.js). Handler failures are logged, never silent.
 import { ACTIONS, FORMS, CHANGES, INPUTS, KEYDOWNS } from './registry.js';
@@ -7,7 +8,7 @@ import { render, closeModal, pushHist } from './runtime.js';
 import { count, setErr, toast } from '../components/ui/ui.js';
 import { CONFIG } from '../config/branding.js';
 import { journeyName } from '../lib/session.js';
-import { cimg, imgPrev } from '../features/seeds/seeds.view.js';
+import { cimg, imgPrev } from '../features/seeds/composer.view.js';
 import { explore } from '../features/garden-feed/feed.view.js';
 import { prayer } from '../features/prayer-closet/prayer-closet.view.js';
 import { recordAudit } from '../lib/audit.js';
@@ -160,14 +161,14 @@ export function installEventHandlers() {
       r.readAsDataURL(file);
     }
     if (t.dataset.goal) {
-      const g = S.goals.find((x) => x.id === t.dataset.goal);
+      const g = mine().goals.find((x) => x.id === t.dataset.goal);
       g.done = t.checked;
       persist();
       render();
     }
     if (t.dataset.pref) {
       const [o, k] = t.dataset.pref.split('.');
-      S[o][k] = t.type === 'checkbox' ? t.checked : t.value;
+      mine()[o][k] = t.type === 'checkbox' ? t.checked : t.value;
       persist();
       toast('Preference saved');
     }

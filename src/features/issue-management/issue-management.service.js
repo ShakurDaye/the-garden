@@ -5,6 +5,7 @@
  * access when the flag is off. Each change checks its own permission and is audited.
  */
 import { S } from '../../lib/store.js';
+import { userData } from '../../lib/user-data.js';
 import { requirePermission, can, isOwner, roleOf } from '../../lib/auth/permissions.js';
 import { isEnabled } from '../../lib/feature-flags.js';
 import { getFlagDefinition } from '../../config/feature-flags.js';
@@ -208,6 +209,8 @@ export function issueStats(actor) {
 function notifyReporter(issue, text) {
   const reporter = Object.values(S.accounts || {}).find((a) => a.username === issue.reporter);
   if (!reporter || !isEnabled('issue_notifications', { user: reporter })) return;
+  // Respect the reporter's own notification preference.
+  if (userData(reporter.username).notifPrefs.issue === false) return;
   notify({ type: 'issue', to: issue.reporter, text, issue: issue.id });
 }
 

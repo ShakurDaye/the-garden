@@ -1,9 +1,11 @@
+import { me } from '../../lib/session.js';
+import { userData } from '../../lib/user-data.js';
 import { recordAudit } from '../../lib/audit.js';
 import { needAccount, openModal, render } from '../../app/runtime.js';
 import { phead, toast } from '../../components/ui/ui.js';
 import { CONFIG } from '../../config/branding.js';
 import { notify } from '../notifications/notifications.service.js';
-import { findSeed, orig } from '../seeds/seeds.view.js';
+import { findSeed, orig } from '../seeds/seeds.service.js';
 import { esc, uid } from '../../lib/dom.js';
 import { S, V, persist } from '../../lib/store.js';
 
@@ -86,8 +88,10 @@ export const actions = {
     render();
   },
   appealSeed: () => {
+    if (needAccount('submit an appeal')) return;
     S.appeals.push({
       id: uid(),
+      user: me(),
       what: 'Rejected Seed: ' + (V.lastRejected || '').slice(0, 60),
       ts: Date.now(),
       state: 'Submitted',
@@ -100,9 +104,12 @@ export const actions = {
     const a = S.appeals.find((x) => x.id === id);
     a.state = st;
     S.modLog.push({ ts: Date.now(), msg: `Appeal "${a.what}" → ${st}` });
-    if (st === 'Upheld for user' && a.what.startsWith('Account status')) S.account.status = 'Active';
+    // The appellant's status changes, not the reviewer's.
+    if (st === 'Upheld for user' && a.what.startsWith('Account status') && a.user)
+      userData(a.user).accountStatus = 'Active';
     notify({
       type: 'mod',
+      to: a.user,
       text: `Your appeal was reviewed: ${st === 'Upheld for user' ? 'granted' : 'the original decision stands'}.`,
     });
     persist();

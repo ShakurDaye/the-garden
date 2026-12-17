@@ -1,3 +1,4 @@
+import { userData } from '../../lib/user-data.js';
 import { S } from '../../lib/store.js';
 
 export const MOD = {
@@ -21,5 +22,17 @@ export function moderate(text) {
     return { d: 'hold', why: 'Excessive capital letters' };
   return { d: 'approve' };
 }
-export const canPost = () =>
-  !['Posting Restricted', 'Temporarily Suspended', 'Permanently Banned', 'Pending Review'].includes(S.account.status);
+/** Statuses that block posting (Seeds, replies, shares). */
+export const NO_POSTING = Object.freeze([
+  'Posting Restricted',
+  'Temporarily Suspended',
+  'Permanently Banned',
+  'Pending Review',
+]);
+/** Statuses that also block reactions such as Amen. */
+export const NO_INTERACTION = Object.freeze(['Temporarily Suspended', 'Permanently Banned']);
+
+/** May this account post? Defaults to the signed-in account. @param {{username?:string}|null} [user] */
+export const canPost = (user = S.user) => !NO_POSTING.includes(userData(user?.username).accountStatus);
+/** May this account react (Amen)? @param {{username?:string}|null} [user] */
+export const canInteract = (user = S.user) => !NO_INTERACTION.includes(userData(user?.username).accountStatus);

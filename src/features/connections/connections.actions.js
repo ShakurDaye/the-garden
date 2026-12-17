@@ -1,17 +1,18 @@
+import { mine } from '../../lib/user-data.js';
 import { needAccount, openModal, render } from '../../app/runtime.js';
 import { toast } from '../../components/ui/ui.js';
 import { profile } from '../../lib/session.js';
-import { S, V, persist } from '../../lib/store.js';
+import { V, persist } from '../../lib/store.js';
 
 export const actions = {
   follow: (u) => {
     if (needAccount('connect with believers')) return;
-    const i = S.follows.indexOf(u);
+    const i = mine().follows.indexOf(u);
     if (i > -1) {
-      S.follows.splice(i, 1);
+      mine().follows.splice(i, 1);
       toast(`Unfollowed @${u}`);
     } else {
-      S.follows.push(u);
+      mine().follows.push(u);
       toast(`You are now connected with ${profile(u).name}`);
     }
     V.menu = null;
@@ -20,12 +21,12 @@ export const actions = {
   },
   mute: (u) => {
     if (needAccount('mute accounts')) return;
-    const i = S.muted.indexOf(u);
+    const i = mine().muted.indexOf(u);
     if (i > -1) {
-      S.muted.splice(i, 1);
+      mine().muted.splice(i, 1);
       toast(`Unmuted @${u}`);
     } else {
-      S.muted.push(u);
+      mine().muted.push(u);
       toast(`Muted @${u}. You won't see their Seeds.`);
     }
     V.menu = null;
@@ -34,9 +35,9 @@ export const actions = {
   },
   block: (u) => {
     if (needAccount('block accounts')) return;
-    const i = S.blocked.indexOf(u);
+    const i = mine().blocked.indexOf(u);
     if (i > -1) {
-      S.blocked.splice(i, 1);
+      mine().blocked.splice(i, 1);
       toast(`Unblocked @${u}`);
       V.menu = null;
       persist();
@@ -53,8 +54,8 @@ export const actions = {
       });
   },
   doBlock: (u) => {
-    S.blocked.push(u);
-    S.follows = S.follows.filter((x) => x !== u);
+    mine().blocked.push(u);
+    mine().follows = mine().follows.filter((x) => x !== u);
     V.menu = null;
     V.modal = null;
     persist();

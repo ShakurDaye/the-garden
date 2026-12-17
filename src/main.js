@@ -8,6 +8,7 @@ import { ic } from './components/icons/icons.js';
 import { isDark } from './lib/theme.js';
 import { logError } from './lib/logger.js';
 import { STANDALONE_VIEWS } from './config/routes.js';
+import { migrateLegacyUserData } from './lib/user-data.js';
 import { submitIssue, listMyIssues, getMyIssue } from './features/issue-reporting/issue-reporting.service.js';
 import { listIssues } from './features/issue-management/issue-management.service.js';
 
@@ -50,6 +51,8 @@ function start(d) {
   } catch {
     /* storage unavailable: start fresh */
   }
+  // Older versions kept personal data once per browser; move it to its account (audit C-1).
+  migrateLegacyUserData();
   if (d && d.V) Object.assign(V, d.V, { modal: null, menu: null, drawer: false });
   if (S.theme) document.documentElement.dataset.theme = S.theme;
   applyHash();
