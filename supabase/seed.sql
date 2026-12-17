@@ -1,0 +1,51 @@
+-- Reference data only: permissions, role defaults and feature flag definitions.
+-- No people, posts or issues. Fictional demo data lives only in the browser preview
+-- (src/content/) and must never be loaded into a shared environment.
+
+begin;
+
+insert into permissions (key, description) values
+  ('users.read', 'View member accounts'),
+  ('users.manage', 'Change member accounts'),
+  ('staff.manage', 'Grant or remove staff permissions'),
+  ('moderation.review', 'Review reported and flagged content'),
+  ('moderation.suspend', 'Restrict or suspend accounts'),
+  ('moderation.ban', 'Permanently ban accounts (after human review)'),
+  ('issues.read.own', 'View issues you reported'),
+  ('issues.read.all', 'View every reported issue'),
+  ('issues.create', 'Report a website issue'),
+  ('issues.manage', 'Change issue status, priority and severity'),
+  ('issues.assign', 'Assign issues to staff'),
+  ('issues.verify', 'Record QA verification results'),
+  ('issues.close', 'Close issues'),
+  ('features.read', 'View feature flag configuration'),
+  ('features.manage', 'Change feature flags'),
+  ('audit.read', 'View audit and application logs');
+
+insert into role_permissions (role, permission)
+  select 'owner', key from permissions;
+insert into role_permissions (role, permission) values
+  ('administrator', 'users.read'), ('administrator', 'moderation.review'), ('administrator', 'moderation.suspend'),
+  ('administrator', 'issues.create'), ('administrator', 'issues.read.own'), ('administrator', 'issues.read.all'),
+  ('administrator', 'issues.manage'), ('administrator', 'issues.assign'), ('administrator', 'issues.verify'),
+  ('administrator', 'issues.close'), ('administrator', 'features.read'), ('administrator', 'audit.read'),
+  ('moderator', 'moderation.review'), ('moderator', 'moderation.suspend'), ('moderator', 'issues.create'), ('moderator', 'issues.read.own'),
+  ('member', 'issues.create'), ('member', 'issues.read.own');
+
+insert into feature_flags (key, name, category, description, implemented, depends_on) values
+  ('website_issue_reporting', 'Website Issue Reporting', 'Issue Management', 'Controls whether members can submit technical website issues.', true, '{}'),
+  ('issue_management', 'Issue Management Dashboard', 'Issue Management', 'Controls authorized staff access to the centralized issue management dashboard.', true, '{}'),
+  ('my_reported_issues', 'My Reported Issues', 'Issue Management', 'Controls member access to their previously submitted issue history.', true, '{}'),
+  ('issue_attachments', 'Issue Attachments', 'Issue Management', 'Controls screenshot, screen recording and supporting file uploads.', true, '{website_issue_reporting}'),
+  ('issue_diagnostics', 'Automatic Diagnostic Collection', 'Issue Management', 'Controls automatic collection of permitted technical diagnostic information.', true, '{website_issue_reporting}'),
+  ('issue_notifications', 'Issue Notifications', 'Issue Management', 'Controls optional issue-related notifications.', true, '{}'),
+  ('issue_qa_verification', 'QA Verification', 'Issue Management', 'Controls the dedicated QA testing and retesting interface.', true, '{issue_management}'),
+  ('issue_kanban_board', 'Issue Kanban Board', 'Issue Management', 'Controls the Kanban board interface.', true, '{issue_management}'),
+  ('issue_external_integration', 'External Bug Tracker Integration', 'Issue Management', 'Controls integrations with Azure DevOps, GitHub Issues, Jira or other supported services.', false, '{issue_management}');
+
+-- Safe defaults per environment: implemented features on, the unimplemented integration off.
+insert into feature_flag_configs (flag_key, environment, enabled)
+  select f.key, e.env, f.implemented
+  from feature_flags f cross join unnest(enum_range(null::app_environment)) as e(env);
+
+commit;

@@ -1,16 +1,20 @@
-import sys
-import os; os.makedirs('screenshots',exist_ok=True)
-from playwright.sync_api import sync_playwright
-import os,pathlib
-URL=os.environ.get('GARDEN_URL',pathlib.Path(__file__).resolve().parent.parent.joinpath('index.html').as_uri())
-res=[];errs=[]
-def ok(name,cond):res.append((name,bool(cond)))
-with sync_playwright() as p:
-    b=p.chromium.launch()
-    pg=b.new_page(viewport={'width':1400,'height':900})
-    pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
-    pg.goto(URL);pg.wait_for_timeout(500)
+"""Core regression suite (ported from the original single-file preview's 53 checks)."""
+from conftest import login
+
+def _checker():
+    results=[]
+    def ok(name,cond): results.append((name,bool(cond)))
+    return results,ok
+
+def _assert(results,errors):
+    failed=[n for n,c in results if not c]
+    assert not failed, f"Failed checks: {failed}"
+    assert not errors, f"Page errors: {errors}"
+
+
+def test_core_member_flows(page,errors):
+    pg=page
+    results,ok=_checker()
     ok('landing logo',pg.locator('.lp-top .mark').count()==1)
     first=pg.evaluate("[...document.querySelectorAll('main h1,main h2,main blockquote')][0].tagName")
     ok('scripture first prominent content',first=='BLOCKQUOTE')
@@ -91,8 +95,7 @@ with sync_playwright() as p:
     # circles
     pg.locator('.lnav a',has_text='Fellowship Circles').click();ok('circles',pg.locator('.circle').count()==6)
     # moderation demo
-    pg.locator('.lnav a',has_text='Moderator demo').click();ok('report in queue',pg.locator('.qitem',has_text='sampark').count()>=1)
-    pg.locator('.qitem:has-text("tiredmama") button',has_text='Approve').click();ok('approve logged',pg.locator('.log').count()==1)
+    ok('members do not see Moderation',pg.locator('.lnav a',has_text='Moderation').count()==0)
     # settings journey change preserves
     pg.locator('.lnav a',has_text='Settings').click();nseeds=pg.evaluate("JSON.parse(localStorage.getItem('garden-preview-v1')).seeds.length")
     pg.locator('[data-journey][value=disciple]').check();pg.wait_for_timeout(200)
@@ -130,20 +133,37 @@ with sync_playwright() as p:
     pg.locator('.lnav a',has_text='Prayer Closet').click();ok('closet gated for guest',pg.locator('text=Create an account to use').count()==1)
     # keyboard: tab to amen and Enter
     # mobile
-    m=b.new_page(viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
-    m.on('pageerror',lambda e:errs.append(str(e)))
-    m.goto(URL);m.wait_for_timeout(300)
+    pg.screenshot(path='screenshots/desktop_end.png')
+    _assert(results,errors)
+
+
+def test_responsive_layouts(make_page,errors):
+    results,ok=_checker()
+    m=make_page(viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
     ok('mobile landing no h-scroll',m.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     m.screenshot(path='screenshots/m_landing.png',full_page=True)
-    m.evaluate("localStorage.clear()");m.reload()
+    m.evaluate("localStorage.clear()");m.reload();m.wait_for_timeout(300)
     m.locator('.jcard').first.click();m.get_by_text('Explore as a guest').click();m.wait_for_timeout(200)
     m.locator('.bnav a',has_text='Feed').click()
     ok('mobile feed no h-scroll',m.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     ok('bottom nav visible',m.locator('.bnav').is_visible() and m.locator('.fab').is_visible())
     m.screenshot(path='screenshots/m_feed.png')
     m.locator('.mtop [data-act=drawer]').click();m.screenshot(path='screenshots/m_drawer.png')
-    t=b.new_page(viewport={'width':820,'height':1100});t.goto(URL);t.locator('.jcard').first.click();t.get_by_text('Explore as a guest').click()
+    t=make_page(viewport={'width':820,'height':1100});t.locator('.jcard').first.click();t.get_by_text('Explore as a guest').click()
     ok('tablet no h-scroll',t.evaluate("document.documentElement.scrollWidth<=innerWidth"));t.screenshot(path='screenshots/t_home.png')
-    b.close()
-for n,c in res:print(('PASS ' if c else 'FAIL ')+n)
-print('errors:',errs)
+    _assert(results,errors)
+
+
+def test_moderator_sees_reports(page,errors):
+    results,ok=_checker()
+    login(page,'hannah')
+    page.locator('.lnav a',has_text='Garden Feed').click()
+    page.locator('.seed:has-text("Romans 8 this month") .more').first.click()
+    page.get_by_role('menuitem',name='Report Seed').click();page.get_by_role('button',name='Submit report').click()
+    login(page,'calebmod')
+    page.locator('.lnav a',has_text='Moderation').click()
+    ok('report in queue',page.locator('.qitem',has_text='sampark').count()>=1)
+    page.locator('.qitem:has-text("tiredmama") button',has_text='Approve').click()
+    ok('approve logged',page.locator('.log').count()==1)
+    ok('moderator has no Issue Management',page.locator('.lnav a',has_text='Issue Management').count()==0)
+    _assert(results,errors)

@@ -1,0 +1,31 @@
+{
+  "name": "the-garden",
+  "version": "0.3.0",
+  "private": true,
+  "description": "The Garden: Christian social media and discipleship platform (interactive preview).",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:db": "bash tests/integration/run_db_tests.sh",
+    "test:e2e": "python3 -m pytest -q tests/e2e",
+    "registry:check": "node scripts/check-registry.mjs",
+    "docs:registry": "node scripts/generate-registry-doc.mjs",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run registry:check && npm run test:unit",
+    "test": "npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
