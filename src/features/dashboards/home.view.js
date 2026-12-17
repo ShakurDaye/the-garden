@@ -3,7 +3,7 @@ import { needAccount, render } from '../../app/runtime.js';
 import { ICON, ic, sv } from '../../components/icons/icons.js';
 import { phead } from '../../components/ui/ui.js';
 import { CONFIG, T } from '../../config/branding.js';
-import { DEVOS, ENC, FAQ, LESSONS, PLANS } from '../../content/demo-data.js';
+import { DEVOS, ENC, FAQ, LESSONS, PLANS } from '../../content/platform-content.js';
 import { VTEXT, dayIdx } from '../../content/scripture.js';
 import { planTile } from '../bible-study/study.view.js';
 import { devo } from '../devotionals/devotionals.view.js';
@@ -27,7 +27,7 @@ export function homeNew() {
  <div class="sec-h"><h2>Beginner reading plans</h2></div><div class="dgrid">${PLANS.new.map(planTile).join('')}</div>
  ${dailyEncouragement()}
  <div class="sec-h"><h2>Frequently asked questions</h2></div>${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><div>${esc(a)}</div></details>`).join('')}
- <div class="dgrid" style="margin-top:14px"><button class="tile" data-act="go" data-arg="feed">${sv(ICON.SeedIcon)}<b>Visit the ${T.feed}</b><span>See what believers are sharing today.</span></button><button class="tile" data-act="openCircle" data-arg="c3">${ic('circles')}<b>Join New Roots</b><span>A ${T.groups.slice(0, -1)} for new believers to ask anything.</span></button></div>
+ <div class="dgrid" style="margin-top:14px"><button class="tile" data-act="go" data-arg="feed">${sv(ICON.SeedIcon)}<b>Visit the ${T.feed}</b><span>See what believers are sharing.</span></button><button class="tile" data-act="go" data-arg="circles">${ic('circles')}<b>${T.groups}</b><span>Grow alongside other believers.</span></button></div>
  <p class="note">Placeholder: the full New Believer journey (lesson pages, videos, church finder) is still being designed.</p>`;
 }
 /** Daily encouragement card, shown on both dashboards (it used to live in the right sidebar). */
@@ -43,7 +43,7 @@ export function homeDisc() {
  <div class="sec-h"><h2>Grow in the Word</h2></div>
  <div class="dgrid">${[
    ['study', 'study', 'Individual Bible studies', 'SOAP method, topics and books'],
-   ['circles', 'circles', 'Group Bible studies', 'Romans Road Study meets Thursdays'],
+   ['circles', 'circles', 'Group Bible studies', 'Study together in a Fellowship Circle'],
    ['prayer', 'closet', T.journal, 'Private prayers and reflections'],
    ['memo', 'sprout', 'Scripture memorization', 'Psalm 119:105 this week'],
  ]

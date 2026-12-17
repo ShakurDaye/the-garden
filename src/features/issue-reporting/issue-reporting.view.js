@@ -5,7 +5,7 @@ import { isEnabled } from '../../lib/feature-flags.js';
 import { can } from '../../lib/auth/permissions.js';
 import { logError } from '../../lib/logger.js';
 import { render, go } from '../../app/runtime.js';
-import { phead, setErr, busy, toast } from '../../components/ui/ui.js';
+import { busy, emptyState, phead, setErr, toast } from '../../components/ui/ui.js';
 import { supportAlternatives, simNote, when } from '../../components/ui/admin.js';
 import { ic } from '../../components/icons/icons.js';
 import { ISSUE_CATEGORIES, ISSUE_AREAS, SEVERITIES, LIMITS, validateAttachments } from './issue.schema.js';
@@ -126,7 +126,7 @@ export function myIssues() {
           </button></li>`;
           })
           .join('')}</ul>${reportBtn ? `<div class="row" style="margin-top:16px">${reportBtn}</div>` : ''}`
-      : `<div class="empty-state">${ic('flag')}<h2>No reported issues</h2><p>You haven't reported any website issues yet.</p>${reportBtn}</div>`
+      : emptyState('flag', 'No reported issues.', "You haven't reported any website issues yet.", reportBtn)
   }
   </div>`;
 }

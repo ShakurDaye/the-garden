@@ -1,10 +1,9 @@
-import { mine } from '../../lib/user-data.js';
+import { mine, userData } from '../../lib/user-data.js';
 import { go, openModal, render } from '../../app/runtime.js';
 import { coverSVG } from '../../components/branding/illustrations.js';
 import { ICON, ic, sv } from '../../components/icons/icons.js';
-import { avatar, gate, phead, setErr, toast } from '../../components/ui/ui.js';
+import { avatar, emptyState, gate, phead, setErr, toast } from '../../components/ui/ui.js';
 import { T } from '../../config/branding.js';
-import { USERS } from '../../content/demo-data.js';
 import { VTEXT } from '../../content/scripture.js';
 import { seedCard } from '../seeds/seed-card.view.js';
 import { byId, esc } from '../../lib/dom.js';
@@ -17,14 +16,19 @@ export function profilePage() {
   if (!u) return phead('Profile') + gate('your profile');
   const P = profile(u);
   const own = u === me();
+  if (!own && P.missing)
+    return (
+      phead('Profile', true) +
+      emptyState('user', 'Account not found.', 'This account doesn’t exist or is no longer available.')
+    );
   const fol = mine().follows.includes(u);
   const ownSeeds = S.seeds.filter((s) => s.a === u && !s.share && (s.status === 'live' || own));
   const shared = S.seeds.filter((s) => s.a === u && s.share);
-  const conns = own
-    ? mine().follows
-    : Object.keys(USERS)
-        .filter((x) => x !== u)
-        .slice(0, 4);
+  // Real counts: whom this person follows, and how many registered accounts follow them.
+  const conns = own ? mine().follows : S.accounts[u] ? userData(u).follows : [];
+  const followers = Object.keys(S.accounts).filter(
+    (x) => x !== u && (S.userData?.[x]?.follows || []).includes(u),
+  ).length;
   const blocked = mine().blocked.includes(u);
   return (
     phead(esc(P.name), !own) +
@@ -36,7 +40,7 @@ export function profilePage() {
  ${P.bio ? `<p>${esc(P.bio)}</p>` : own ? '<p class="muted">Add a short bio so others can get to know you.</p>' : ''}
  ${P.verse ? `<div class="vq" style="font-size:18px">${esc(VTEXT[P.verse] || '')}<cite>Favorite verse · ${esc(P.verse)}${VTEXT[P.verse] ? ' · KJV' : ''}</cite></div>` : ''}
  ${P.testimony ? `<details class="faq" style="margin:10px 0"><summary>Testimony</summary><div>${esc(P.testimony)}</div></details>` : ''}
- <p class="small"><b>${own ? mine().follows.length : 12 + u.length * 3}</b> <span class="muted">${T.followers}</span></p></div>
+ <p class="small"><b>${followers}</b> <span class="muted">${followers === 1 ? 'follower' : 'followers'}</span> · <b>${conns.length}</b> <span class="muted">following</span></p></div>
  ${
    blocked
      ? '<div class="empty"><p>You have blocked this account. Their Seeds are hidden.</p></div>'
@@ -67,7 +71,8 @@ export function profilePage() {
              (c) =>
                `<div class="circle">${avatar(c)}<div style="flex:1"><b>${esc(profile(c).name)}</b> <span class="small muted">@${esc(c)}</span></div></div>`,
            )
-           .join('') || '<div class="empty"><p>No Connections yet.</p></div>'
+           .join('') ||
+         emptyState('user', 'Start growing your community.', 'Connect with other believers as The Garden grows.')
  }`
  }
  ${own ? `<p class="note" style="margin-top:14px">${ic('lock')} Your ${T.journal}, ${T.saved} and account details are never shown on your public profile.</p>` : ''}`

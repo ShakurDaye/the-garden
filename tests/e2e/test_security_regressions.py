@@ -13,7 +13,7 @@ def forge(page, act, arg):
 
 
 def stored(page, expr):
-    return page.evaluate(f"(() => {{ const S = JSON.parse(localStorage.getItem('garden-preview-v1')); return {expr}; }})()")
+    return page.evaluate(f"(() => {{ const S = JSON.parse(localStorage.getItem('garden-local-v2')); return {expr}; }})()")
 
 
 def test_personal_data_is_private_per_account(page, errors):
@@ -58,13 +58,15 @@ def test_forged_actions_are_refused(page, errors):
 
     # H-2: a restricted member cannot share by calling the action directly
     login(page, "hannah")
-    page.evaluate("location.hash='settings'")
-    page.wait_for_timeout(200)
-    page.get_by_role("button", name="Posting Restricted").click()
+    page.evaluate(
+        """() => { const k = 'garden-local-v2'; const s = JSON.parse(localStorage.getItem(k));
+        s.userData.hannah.accountStatus = 'Posting Restricted'; localStorage.setItem(k, JSON.stringify(s)); }"""
+    )
+    page.reload()
+    page.wait_for_timeout(400)
     shares_before = stored(page, "S.seeds.filter(s => s.share).length")
     forge(page, "doShare", "s3")
     assert stored(page, "S.seeds.filter(s => s.share).length") == shares_before
-    page.get_by_role("button", name="Active", exact=True).click()
     assert not errors, errors
 
 

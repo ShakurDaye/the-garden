@@ -6,7 +6,8 @@ set app.environment = 'production';
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
--- Fictional test accounts
+-- Fictional test accounts, created directly (the sign-up trigger is tested separately below)
+alter table auth.users disable trigger on_auth_user_created;
 insert into auth.users values ('00000000-0000-0000-0000-000000000006'), ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
   ('00000000-0000-0000-0000-000000000003'), ('00000000-0000-0000-0000-000000000004'), ('00000000-0000-0000-0000-000000000005');
 insert into profiles (id, username, first_name, last_name, journey) values
@@ -18,6 +19,8 @@ insert into profiles (id, username, first_name, last_name, journey) values
   ('00000000-0000-0000-0000-000000000006', 'dev_t', 'Dee', 'Test', 'disciple');
 insert into user_roles values ('00000000-0000-0000-0000-000000000001', 'owner'), ('00000000-0000-0000-0000-000000000002', 'administrator'),
   ('00000000-0000-0000-0000-000000000003', 'moderator'), ('00000000-0000-0000-0000-000000000006', 'developer');
+
+alter table auth.users enable trigger on_auth_user_created;
 
 create or replace function pg_temp.act_as(uid text) returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', uid, false); execute 'set role authenticated'; end $$;
@@ -153,7 +156,7 @@ begin
   get diagnostics n = row_count; if n <> 0 then raise exception 'developer must not change production without a grant'; end if;
 end $$;
 reset role;
-insert into staff_permissions values ('00000000-0000-0000-0000-000000000006', 'features.manage.production', '00000000-0000-0000-0000-000000000001');
+insert into staff_permissions values ('00000000-0000-0000-0000-000000000006', 'features.manage.production', '00000000-0000-0000-0000-000000000001') on conflict do nothing;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000006');
 do $$
 declare n int;
@@ -215,6 +218,162 @@ reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000002');
 do $$ begin
   update website_issues set assignee_id = '00000000-0000-0000-0000-000000000006', status = 'Won''t Fix' where title = 'Second issue for permissions';
+end $$;
+reset role;
+
+-- 16. Closed beta: sign-up without an invitation is refused (no profile, no account)
+do $$ begin
+  begin
+    insert into auth.users (id, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000101',
+      '{"username":"uninvited","first_name":"Una","last_name":"Test","journey":"new_believer"}');
+    raise exception 'sign-up without invitation must be refused';
+  exception when insufficient_privilege then null;
+  end;
+  if registration_mode() <> 'invite' then raise exception 'closed beta should be invitation-only by default'; end if;
+end $$;
+
+-- 17. Only beta managers (the Owner) create invitations; only hashes are stored
+select pg_temp.act_as('00000000-0000-0000-0000-000000000002');
+do $$ begin
+  begin perform create_beta_invitation('x@example.com'); raise exception 'admin must not invite';
+  exception when insufficient_privilege then null; end;
+  if (select count(*) from beta_invitations) <> 0 then raise exception 'admin must not read invitations'; end if;
+end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+create temp table tokens as select create_beta_invitation('tess@example.com', 'First tester') as token;
+do $$ begin
+  if (select count(*) from beta_invitations) <> 1 then raise exception 'owner should see the invitation'; end if;
+  if exists (select 1 from beta_invitations b, tokens t where b.token_hash = t.token) then raise exception 'raw token must not be stored'; end if;
+end $$;
+reset role;
+
+-- 18. A valid invitation creates a Member beta tester, once
+do $$
+declare t text := (select token from tokens);
+begin
+  if not invitation_is_valid(lower(t)) then raise exception 'codes are case-insensitive'; end if;
+  insert into auth.users (id, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000102',
+    jsonb_build_object('username','tess','first_name','Tess','last_name','Test','journey','new_believer','invitation',t));
+  if (select role from user_roles where user_id = '00000000-0000-0000-0000-000000000102') <> 'member' then raise exception 'tester must be a member'; end if;
+  if not (select beta_tester from profiles where username = 'tess') then raise exception 'tester label missing'; end if;
+  if (select accepted_by from beta_invitations) <> '00000000-0000-0000-0000-000000000102' then raise exception 'invitation not marked used'; end if;
+  begin
+    insert into auth.users (id, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000103',
+      jsonb_build_object('username','again','first_name','A','last_name','B','journey','disciple','invitation',t));
+    raise exception 'invitations are single-use';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- 19. Expired and revoked invitations are refused; registration off blocks invited sign-ups
+insert into beta_invitations (token_hash, created_by, created_at, expires_at)
+  values (invitation_hash('EXPIREDTOKEN'), '00000000-0000-0000-0000-000000000001', now() - interval '8 days', now() - interval '1 day');
+do $$ begin
+  begin
+    insert into auth.users (id, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000104',
+      '{"username":"late","first_name":"L","last_name":"T","journey":"disciple","invitation":"EXPIREDTOKEN"}');
+    raise exception 'expired invitation must be refused';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+create temp table tokens2 as select create_beta_invitation() as token;
+reset role;
+update feature_flag_configs set enabled = false, reason = 'test', updated_at = now() where flag_key = 'new_user_registration' and environment = 'production';
+do $$ begin
+  if registration_mode() <> 'unavailable' then raise exception 'registration off must close sign-up'; end if;
+  begin
+    insert into auth.users (id, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000105',
+      jsonb_build_object('username','blocked','first_name','B','last_name','T','journey','disciple','invitation',(select token from tokens2)));
+    raise exception 'registration off must block invited sign-ups';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+update feature_flag_configs set enabled = true, reason = 'test', updated_at = now() where flag_key = 'new_user_registration' and environment = 'production';
+
+-- 20. An emergency override or partial rollout of Closed Beta Mode fails closed
+update feature_flags set emergency_off = true where key = 'closed_beta_mode';
+do $$ begin if registration_mode() <> 'unavailable' then raise exception 'override must fail closed'; end if; end $$;
+update feature_flags set emergency_off = false where key = 'closed_beta_mode';
+update feature_flag_configs set rollout = 50, reason = 'test', updated_at = now() where flag_key = 'closed_beta_mode' and environment = 'production';
+do $$ begin if registration_mode() <> 'unavailable' then raise exception 'partial rollout must fail closed'; end if; end $$;
+update feature_flag_configs set rollout = 100 where flag_key = 'closed_beta_mode' and environment = 'production';
+
+-- 21. Leaving closed beta closes registration; only the Owner opens public registration
+insert into staff_permissions values ('00000000-0000-0000-0000-000000000006', 'features.manage.production', '00000000-0000-0000-0000-000000000001') on conflict do nothing;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000006');
+update feature_flag_configs set enabled = false, reason = 'Leaving beta', updated_at = now() where flag_key = 'closed_beta_mode' and environment = 'production';
+reset role;
+do $$ begin
+  if (select enabled from feature_flag_configs where flag_key = 'new_user_registration' and environment = 'production') then
+    raise exception 'turning closed beta off must turn registration off';
+  end if;
+  if registration_mode() <> 'unavailable' then raise exception 'registration must stay closed'; end if;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000006');
+do $$ begin
+  begin
+    update feature_flag_configs set enabled = true, reason = 'Opening up', updated_at = now() where flag_key = 'new_user_registration' and environment = 'production';
+    raise exception 'developer must not open public registration';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+update feature_flag_configs set enabled = true, reason = 'Owner opens registration', updated_at = now() where flag_key = 'new_user_registration' and environment = 'production';
+reset role;
+do $$ begin
+  if registration_mode() <> 'public' then raise exception 'owner can open public registration'; end if;
+  insert into auth.users (id, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000106',
+    '{"username":"public_p","first_name":"P","last_name":"T","journey":"disciple"}');
+  if (select beta_tester from profiles where username = 'public_p') then raise exception 'public sign-ups are not testers'; end if;
+end $$;
+
+-- 22. Owner statistics: Owner only, real counts
+select pg_temp.act_as('00000000-0000-0000-0000-000000000002');
+do $$ begin
+  begin perform owner_metrics(); raise exception 'admin must not read owner statistics';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+do $$
+declare m jsonb := owner_metrics();
+begin
+  if (m->>'users_total')::int <> (select count(*) from profiles) then raise exception 'users_total wrong'; end if;
+  if (m->>'issues_total')::int <> (select count(*) from website_issues) then raise exception 'issues_total wrong'; end if;
+  if (m->>'staff_admins')::int <> 1 then raise exception 'staff_admins wrong'; end if;
+end $$;
+
+-- 23. Pausing a tester uses Supabase Auth's ban; non-testers cannot be paused this way
+do $$ begin
+  perform set_tester_access('00000000-0000-0000-0000-000000000102', false);
+  begin perform set_tester_access('00000000-0000-0000-0000-000000000004', false); raise exception 'only testers can be paused';
+  exception when check_violation then null; end;
+end $$;
+reset role;
+do $$ begin
+  if (select banned_until from auth.users where id = '00000000-0000-0000-0000-000000000102') <> 'infinity' then raise exception 'pause failed'; end if;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+select set_tester_access('00000000-0000-0000-0000-000000000102', true);
+reset role;
+do $$ begin
+  if (select banned_until from auth.users where id = '00000000-0000-0000-0000-000000000102') is not null then raise exception 'restore failed'; end if;
+end $$;
+
+-- 24. Owner bootstrap is refused once an Owner exists, and clients cannot call it
+do $$ begin
+  begin perform create_bootstrap_invitation(); raise exception 'bootstrap must be refused';
+  exception when insufficient_privilege then null; end;
+  begin perform assign_first_owner('member_a'); raise exception 'second owner must be refused';
+  exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000004');
+do $$ begin
+  begin perform assign_first_owner('member_a'); raise exception 'clients must not call assign_first_owner';
+  exception when insufficient_privilege then null; end;
 end $$;
 reset role;
 

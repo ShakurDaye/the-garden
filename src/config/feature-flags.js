@@ -24,6 +24,36 @@ import { ENVIRONMENTS } from './environment.js';
 /** @type {readonly FlagDefinition[]} */
 export const FLAG_DEFINITIONS = Object.freeze([
   {
+    key: 'new_user_registration',
+    name: 'New User Registration',
+    category: 'Access',
+    description: 'Controls whether new accounts can be created at all, including invited beta testers.',
+    implemented: true,
+    defaultEnabled: true,
+    dependsOn: [],
+    note: 'Off blocks every new account, even with an invitation. Existing members keep signing in.',
+  },
+  {
+    key: 'closed_beta_mode',
+    name: 'Closed Beta Mode',
+    category: 'Access',
+    description: 'Controls whether new registrations are restricted to approved invitations.',
+    implemented: true,
+    defaultEnabled: true,
+    dependsOn: [],
+    note: 'Turning this off also turns New User Registration off in the same environment, so public registration always needs a separate, intentional change by the Owner.',
+  },
+  {
+    key: 'beta_invitations',
+    name: 'Beta Invitations',
+    category: 'Access',
+    description: 'Controls the creation and acceptance of beta invitations.',
+    implemented: true,
+    defaultEnabled: true,
+    dependsOn: [],
+    note: 'Off pauses new invitations and blocks accepting existing ones. Testers who already have accounts keep signing in.',
+  },
+  {
     key: 'help_support_button',
     name: 'Help & Support Button',
     category: 'Issue Management',

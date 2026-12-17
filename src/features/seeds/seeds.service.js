@@ -12,6 +12,17 @@ import { validRef } from '../../lib/validation.js';
 import { CONFIG } from '../../config/branding.js';
 import { AuthenticationError, AuthorizationError, NotFoundError, ValidationError } from '../../lib/errors.js';
 import { canPost, canInteract } from '../moderation/moderation.service.js';
+import { notify } from '../notifications/notifications.service.js';
+
+/** Tell a Seed's author about real activity by someone else. Never sent to yourself. */
+function tellAuthor(
+  /** @type {any} */ seed,
+  /** @type {string} */ from,
+  /** @type {string} */ type,
+  /** @type {string} */ text,
+) {
+  if (seed.a !== from) notify({ type, to: seed.a, from, text, seed: seed.id });
+}
 
 /** @typedef {{username: string}} Actor */
 
@@ -162,6 +173,7 @@ export function toggleAmen(actor, id) {
   if (on) mine.push(id);
   else mine.splice(mine.indexOf(id), 1);
   seed.amens = Math.max(0, seed.amens + (on ? 1 : -1));
+  if (on) tellAuthor(seed, /** @type {Actor} */ (actor).username, 'amen', 'gave your Seed an Amen');
   persist();
   return on;
 }
@@ -198,6 +210,7 @@ export function shareSeed(actor, id, reflection = '') {
     sharesN: 0,
   });
   original.sharesN++;
+  tellAuthor(original, /** @type {Actor} */ (actor).username, 'share', 'shared your Seed');
   persist();
 }
 
@@ -230,5 +243,6 @@ export function addReply(actor, id, input) {
     to: input.to,
     status: input.status,
   });
+  if (input.status === 'live') tellAuthor(seed, /** @type {Actor} */ (actor).username, 'reply', 'replied to your Seed');
   persist();
 }

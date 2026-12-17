@@ -4,7 +4,9 @@ Generated from `src/config/feature-registry.js` by `npm run docs:registry`. Do n
 
 | Feature | Key | Status | Source |
 |---|---|---|---|
-| Authentication | `authentication` | Preview (simulated) | `src/features/authentication/` |
+| Authentication | `authentication` | Preview (simulated), backend designed | `src/features/authentication/` |
+| Closed beta access | `beta-access` | Preview (simulated), backend designed | `src/features/beta-access/` |
+| Owner Control Center | `owner-control-center` | Preview (simulated), backend designed | `src/features/owner-control-center/` |
 | Onboarding and landing | `onboarding` | Preview (simulated) | `src/features/landing/` |
 | Dashboards (New Believer and Disciple of Christ) | `dashboards` | Placeholder | `src/features/dashboards/` |
 | Garden Feed | `garden-feed` | Preview (simulated), backend designed | `src/features/garden-feed/` |
@@ -27,19 +29,51 @@ Generated from `src/config/feature-registry.js` by `npm run docs:registry`. Do n
 
 ## Authentication
 
-Log in, registration, password reset and demo accounts.
+Log in, invitation-aware registration, one-time Owner setup, password change and deleting your own account. New accounts are always Members.
 
 - **Key:** `authentication`
-- **Status:** Preview (simulated)
+- **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/authentication/`
-- **Services:** —
-- **Routes:** `#login`, `#register`
-- **Feature flags:** —
+- **Services:** `src/features/authentication/auth.service.js`
+- **Routes:** `#login`, `#register`, `#owner-setup`
+- **Feature flags:** `new_user_registration`
 - **Tables:** `profiles`, `user_roles`
 - **Permissions:** —
+- **Depends on:** `beta-access`
+- **Tests:** `tests/unit/beta-access.test.js`, `tests/unit/clean-start.test.js`, `tests/e2e/test_closed_beta.py`, `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
+- **Known limitations:** Preview accounts live in this browser with a non-secure hash. Production uses Supabase Auth (verified email) and the handle_new_user sign-up trigger; the Owner is assigned in the database. Signing in is not switchable by feature flags.
+
+## Closed beta access
+
+Invitation-only registration while Closed Beta Mode is on: single-use, expiring invitations, tester access, and the dismissible Closed Beta notice.
+
+- **Key:** `beta-access`
+- **Status:** Preview (simulated), backend designed
+- **Source:** `src/features/beta-access/`
+- **Services:** `src/features/beta-access/beta-access.service.js`, `src/lib/feature-flags.js`
+- **Routes:** `#owner`
+- **Feature flags:** `closed_beta_mode`, `beta_invitations`
+- **Tables:** `beta_invitations`, `profiles`
+- **Permissions:** `beta.manage`
 - **Depends on:** —
-- **Tests:** `tests/e2e/test_core_flows.py`
-- **Known limitations:** Simulated in the browser with a non-secure demo hash. Production uses Supabase Auth with email verification. Not switchable by feature flags.
+- **Tests:** `tests/unit/beta-access.test.js`, `tests/e2e/test_closed_beta.py`, `tests/integration/rls.test.sql`
+- **Known limitations:** Preview invitations are stored in this browser and must be sent by the Owner. Production stores only token hashes and pauses testers with Supabase Auth bans.
+
+## Owner Control Center
+
+Owner-only platform statistics calculated from stored records, a registrations chart, and Beta Access Management.
+
+- **Key:** `owner-control-center`
+- **Status:** Preview (simulated), backend designed
+- **Source:** `src/features/owner-control-center/`
+- **Services:** `src/features/owner-control-center/analytics.service.js`
+- **Routes:** `#owner`
+- **Feature flags:** —
+- **Tables:** `profiles`, `user_roles`, `seeds`, `reactions`, `replies`, `reposts`, `website_issues`, `content_reports`
+- **Permissions:** `analytics.read`, `beta.manage`
+- **Depends on:** `beta-access`
+- **Tests:** `tests/unit/clean-start.test.js`, `tests/e2e/test_closed_beta.py`, `tests/e2e/test_accessibility.py`, `tests/integration/rls.test.sql`
+- **Known limitations:** User Management, Staff Management, Emergency Controls and Maintenance Mode are not built yet. Preview numbers come from this browser.
 
 ## Onboarding and landing
 

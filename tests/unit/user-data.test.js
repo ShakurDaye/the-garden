@@ -19,12 +19,14 @@ test('each account has its own personal data (audit C-1)', () => {
 });
 
 test('guests read defaults and never write to stored data', () => {
+  resetState({ userData: {} });
   S.user = null;
   mine();
   assert.deepEqual(S.userData, {});
 });
 
 test('older shared data moves to the next account that signs in, nothing lost', () => {
+  resetState({ userData: {} });
   // Simulate storage written by v0.4 (one shared copy per browser)
   S.prayers = [{ id: 'old', kind: 'Prayer', title: 'From before', body: 'b', ts: 1 }];
   S.follows = ['ruthadeyemi'];

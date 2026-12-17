@@ -3,7 +3,8 @@ import { go, needAccount, render } from '../../app/runtime.js';
 import { ic } from '../../components/icons/icons.js';
 import { phead, setErr, toast } from '../../components/ui/ui.js';
 import { T } from '../../config/branding.js';
-import { BOOKSTUDY, CIRCLES, LESSONS, PLANS, TOPICS } from '../../content/demo-data.js';
+import { BOOKSTUDY, LESSONS, PLANS, TOPICS } from '../../content/platform-content.js';
+import { allCircles } from '../fellowship-circles/circles.view.js';
 import { VTEXT } from '../../content/scripture.js';
 import { byId, esc, uid } from '../../lib/dom.js';
 import { S, V, persist } from '../../lib/store.js';
@@ -27,12 +28,16 @@ export function study() {
  <div class="card memo"><h2>Scripture memorization</h2><p class="small muted">Hide words step by step and recite from memory.</p><p class="serif" style="font-size:24px;line-height:1.4">${words.map((w, i) => `<span class="w ${V.memo && (V.memo === 2 || i % 2 === 1) ? 'hid' : ''}">${esc(w)}</span>`).join(' ')}</p><p class="small"><b>Psalm 119:105</b> · KJV</p><div class="row" role="group" aria-label="Memorization level">${['Show all', 'Hide some', 'Hide all'].map((l, i) => `<button class="chip" data-act="memo" data-arg="${i}" aria-pressed="${V.memo === i}">${l}</button>`).join('')}</div></div>
  <div class="card"><h2>Studies by topic</h2><div class="chipset">${TOPICS.map((t) => `<button class="chip" data-act="placeholder" data-arg="${t} study">${t}</button>`).join('')}</div>
  <h2 style="margin-top:18px">Studies by book</h2><div class="chipset">${BOOKSTUDY.map((t) => `<button class="chip" data-act="placeholder" data-arg="${t} study">${t}</button>`).join('')}</div></div>
- <div class="card"><h2>Group Bible studies</h2>${CIRCLES.filter((c) => /study|New/.test(c.kind))
-   .map(
-     (c) =>
-       `<div class="ritem"><div class="grow"><b>${c.name}</b><span>${esc(c.about)}</span></div><button class="btn sm" data-act="openCircle" data-arg="${c.id}">View</button></div>`,
-   )
-   .join('')}</div>
+ <div class="card"><h2>Group Bible studies</h2>${
+   allCircles()
+     .filter((c) => /study/i.test(c.kind || ''))
+     .map(
+       (c) =>
+         `<div class="ritem"><div class="grow"><b>${esc(c.name)}</b><span>${esc(c.about || '')}</span></div><button class="btn sm" data-act="openCircle" data-arg="${esc(c.id)}">View</button></div>`,
+     )
+     .join('') ||
+   '<p class="small muted" style="margin:0">No group Bible studies yet. They will appear here when a Fellowship Circle starts one.</p>'
+ }</div>
  <div class="card"><h2>Reading plans</h2><div class="stack">${[...PLANS.disciple, ...PLANS.new].map(planTile).join('')}</div></div>
  <p class="note" style="margin:0">Placeholder: full study libraries and Bible text browsing will connect to a licensed or public-domain Bible source.</p></div>`
   );

@@ -71,6 +71,7 @@ export function adminItems() {
   if (!u) return [];
   /** @type {NavItem[]} */
   const items = [];
+  if (can(u, 'analytics.read')) items.push(['owner', 'Owner Control Center', 'home']);
   if (can(u, 'moderation.review')) items.push(['moderation', 'Moderation', 'shield']);
   if (can(u, 'issues.read.all') && (isEnabled('issue_management', { user: u }) || isOwner(u)))
     items.push(['admin-issues', 'Issue Management', 'bug']);

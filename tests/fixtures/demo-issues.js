@@ -1,9 +1,9 @@
-// @ts-check
+// TEST FIXTURES ONLY. Never import from src/.
 /**
- * Fictional sample issues for the preview, kept apart from application code.
+ * Fictional sample issues for the automated tests.
  * Production starts with an empty `website_issues` table.
  */
-import { NOW, H } from '../lib/dom.js';
+import { NOW, H } from '../../src/lib/dom.js';
 
 const D = 24 * H;
 

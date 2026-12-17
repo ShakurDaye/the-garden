@@ -26,6 +26,13 @@ export function pwField(id, label, ac, onInput) {
 }
 export const phead = (t, back) =>
   `<div class="phead">${back ? `<button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button>` : ''}<h1>${t}</h1></div>`;
+/**
+ * The one empty-state pattern used across the app: icon, heading, short description and an
+ * optional action. Shown when a list genuinely has no records, never filled with sample content.
+ * @param {string} icon name from ICON @param {string} heading @param {string} description @param {string} [action] trusted HTML
+ */
+export const emptyState = (icon, heading, description, action = '') =>
+  `<div class="empty-state" role="status">${ic(icon)}<h2>${esc(heading)}</h2><p>${esc(description)}</p>${action}</div>`;
 export function gate(what) {
   return `<div class="empty">${ic('lock')}<p><b>Create an account to use ${what}.</b></p><p class="small">Private spaces need an account so they stay yours alone.</p><button class="btn primary" data-act="go" data-arg="register">Create an account</button> <button class="btn" data-act="go" data-arg="login">Log in</button></div>`;
 }

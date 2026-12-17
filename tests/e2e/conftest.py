@@ -1,4 +1,5 @@
 """Shared Playwright fixtures: a local static server and a fresh browser page per test."""
+import json
 import os
 import socket
 import subprocess
@@ -10,6 +11,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 SHOTS = ROOT / "screenshots"
+STORAGE_KEY = "garden-local-v2"
+FIXTURE_INVITES = [f"fixture-invite-{i}" for i in range(1, 11)]
 
 
 def _free_port():
@@ -43,13 +46,26 @@ def browser():
         b.close()
 
 
+@pytest.fixture(scope="session")
+def fixture_state():
+    """The fictional test world (tests/fixtures), as JSON. Loaded only into test browsers."""
+    out = subprocess.run(["node", "tests/fixtures/e2e-state.mjs"], cwd=ROOT, capture_output=True, text=True, check=True)
+    return out.stdout
+
+
 @pytest.fixture
 def errors():
     return []
 
 
-def _page(browser, base_url, errors, **ctx):
+def _page(browser, base_url, errors, fixture_state=None, **ctx):
     context = browser.new_context(**ctx)
+    if fixture_state:
+        # Seed the test browser's storage before the app loads, unless a test already saved state.
+        context.add_init_script(
+            f"if (!localStorage.getItem({json.dumps(STORAGE_KEY)})) "
+            f"localStorage.setItem({json.dumps(STORAGE_KEY)}, {json.dumps(fixture_state)});"
+        )
     page = context.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
     # Fonts are optional; block them so tests do not depend on the network.
@@ -61,18 +77,26 @@ def _page(browser, base_url, errors, **ctx):
 
 
 @pytest.fixture
-def page(browser, base_url, errors):
-    p = _page(browser, base_url, errors, viewport={"width": 1400, "height": 900})
+def page(browser, base_url, errors, fixture_state):
+    p = _page(browser, base_url, errors, fixture_state, viewport={"width": 1400, "height": 900})
     yield p
     p.context.close()
 
 
 @pytest.fixture
-def make_page(browser, base_url, errors):
+def clean_page(browser, base_url, errors):
+    """A browser with no stored data: the application exactly as a new deployment starts."""
+    p = _page(browser, base_url, errors, None, viewport={"width": 1400, "height": 900})
+    yield p
+    p.context.close()
+
+
+@pytest.fixture
+def make_page(browser, base_url, errors, fixture_state):
     pages = []
 
-    def factory(**ctx):
-        p = _page(browser, base_url, errors, **ctx)
+    def factory(clean=False, **ctx):
+        p = _page(browser, base_url, errors, None if clean else fixture_state, **ctx)
         pages.append(p)
         return p
 
@@ -82,7 +106,7 @@ def make_page(browser, base_url, errors):
 
 
 def login(page, username, password="Garden123!"):
-    """Sign in through the real login form (simulated authentication)."""
+    """Sign in through the real login form. Test accounts come from tests/fixtures."""
     if page.locator(".lnav [data-act=logout]").count():
         page.locator(".lnav [data-act=logout]").first.click()
     page.get_by_role("button", name="Log in").first.click()

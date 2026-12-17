@@ -11,7 +11,6 @@
  * Production: these are per-user tables protected by row-level security (see docs/database-schema.md).
  */
 import { S, persist } from './store.js';
-import { NOW, H } from './dom.js';
 
 /** Fields stored per account. */
 export const PERSONAL_FIELDS = Object.freeze([
@@ -30,41 +29,22 @@ export const PERSONAL_FIELDS = Object.freeze([
   'accountStatus',
   'amened',
   'saved',
+  'betaNoticeDismissed',
 ]);
 
-/** Starting content for a new account (fictional sample entries for the preview). */
+/** A new account starts empty: no sample prayers, goals, connections or saved verses. */
 export function defaultUserData() {
   return {
-    prayers: [
-      {
-        id: 'p1',
-        kind: 'Prayer',
-        title: 'For Anne’s treatment',
-        body: 'Lord, give Anne peace this week and give her doctors wisdom.',
-        ts: NOW - 20 * H,
-        answered: false,
-      },
-      {
-        id: 'p2',
-        kind: 'Answered',
-        title: 'Job interview',
-        body: 'Prayed for weeks about the new role. Got the call today. Thank You, Lord.',
-        ts: NOW - 5 * 24 * H,
-        answered: true,
-      },
-    ],
-    follows: ['graceinbloom', 'pastoreli'],
+    prayers: [],
+    follows: [],
     blocked: [],
     muted: [],
-    goals: [
-      { id: 'g1', t: 'Read one chapter a day', done: false },
-      { id: 'g2', t: 'Memorize Psalm 119:105', done: false },
-    ],
+    goals: [],
     plans: {},
     lessonsSeen: [],
     savedDevos: [],
-    savedVerses: ['Psalm 46:10'],
-    circles: ['c1'],
+    savedVerses: [],
+    circles: [],
     notifPrefs: {
       amen: true,
       reply: true,
@@ -79,6 +59,7 @@ export function defaultUserData() {
     accountStatus: 'Active',
     amened: [],
     saved: [],
+    betaNoticeDismissed: false,
   };
 }
 

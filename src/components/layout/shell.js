@@ -1,3 +1,4 @@
+import { betaNotice } from './beta-notice.js';
 import { MEMBER_NAV, adminItems, isActiveNav } from '../navigation/nav-items.js';
 import { helpSupport } from '../navigation/help-support.js';
 import { render } from '../../app/runtime.js';
@@ -33,10 +34,10 @@ export function shell(content) {
  <aside class="lnav" aria-label="Main navigation"><a class="hlogo" href="#" data-act="go" data-arg="home">${markSVG()}${wordmark(22)}</a>
  <nav class="nav">${navLinks()}</nav>
  <button class="btn primary plant" data-act="compose" aria-label="${T.plant}">${sv(ICON.SeedIcon)}<span class="lbl">${T.plant}</span></button>
- <div class="row" style="padding:10px 6px">${themeBtn()}<span class="tiny muted simnote">Preview · data is simulated</span></div>
+ <div class="row" style="padding:10px 6px">${themeBtn()}<span class="tiny muted simnote">Local preview · data stays in this browser</span></div>
  ${chip}</aside>
  <header class="mtop"><button class="iconbtn" data-act="drawer" aria-label="Open menu">${ic('menu')}</button><a class="hlogo" href="#" data-act="go" data-arg="home">${markSVG()}${wordmark(20)}</a>${themeBtn()}</header>
- <main class="center" id="main">${content}</main>
+ <main class="center" id="main">${betaNotice()}${content}</main>
  <nav class="bnav" aria-label="Primary">${MEMBER_NAV.filter((n) => n.mobile)
    .map(
      (n) =>

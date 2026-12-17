@@ -5,7 +5,7 @@ import { can, isOwner, requirePermission } from '../../lib/auth/permissions.js';
 import { attempt } from '../../components/ui/service-call.js';
 import { requireModerationPermission } from './moderation.service.js';
 import { needAccount, openModal, render } from '../../app/runtime.js';
-import { phead, toast } from '../../components/ui/ui.js';
+import { emptyState, phead, toast } from '../../components/ui/ui.js';
 import { CONFIG } from '../../config/branding.js';
 import { notify } from '../notifications/notifications.service.js';
 import { findSeed, orig } from '../seeds/seeds.service.js';
@@ -36,15 +36,16 @@ export function moderation() {
   const pend = Q.filter((q) => q.state === 'pending').length;
   return (
     phead('Moderation') +
-    `<div class="sect stack"><p class="sim">Demonstration only. This interface has no real administrator privileges. In production, roles and every action below are enforced on the server and recorded in a secure audit log.</p>
+    `<div class="sect stack"><p class="sim">Local preview: reports and decisions are stored in this browser until the database is connected. In production every action is enforced on the server and recorded in the audit log.</p>
  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="stat"><b>${pend}</b><span class="small muted">Pending review</span></div><div class="stat"><b>${Q.filter((q) => q.state === 'approved').length}</b><span class="small muted">Approved</span></div><div class="stat"><b>${Q.filter((q) => q.state === 'removed').length}</b><span class="small muted">Removed</span></div><div class="stat"><b>${S.appeals.length}</b><span class="small muted">Appeals</span></div></div>
  <h2>Review queue</h2>${
-   Q.length
+   (pend ? '' : emptyState('shield', 'No pending reports.', 'Reported content requiring review will appear here.')) +
+   (Q.length
      ? Q.map((q) => {
          const st = S.modStatuses[q.a] || 'Active';
          return `<div class="qitem"><div class="row between"><span class="row"><span class="tag ${q.src === 'AI-flagged' ? 'gold' : 'warn'}">${esc(q.src)}</span><b>@${esc(q.a)}</b><span class="tag ${st === 'Active' ? '' : 'danger'}">${esc(st)}</span></span><span class="tag ${q.state === 'pending' ? '' : q.state === 'approved' ? '' : 'danger'}">${esc(q.state)}</span></div><p style="margin:10px 0 4px">“${esc(q.t)}”</p><p class="small muted">Reason: ${esc(q.reason)} · Prior violations: ${S.modViolations[q.a] || 0}</p>${q.state === 'pending' ? `<div class="row"><button class="btn sm primary" data-act="mod" data-arg="${q.id}|approve">Approve</button><button class="btn sm" data-act="mod" data-arg="${q.id}|remove">Remove content</button><button class="btn sm" data-act="mod" data-arg="${q.id}|warn">Remove + warn</button>${can(S.user, 'moderation.suspend') ? `<button class="btn sm" data-act="mod" data-arg="${q.id}|restrict">Restrict 24h</button><button class="btn sm" data-act="mod" data-arg="${q.id}|suspend">Suspend 7d</button>` : ''}${can(S.user, 'moderation.ban') ? `<button class="btn sm danger" data-act="mod" data-arg="${q.id}|ban">Permanent ban…</button>` : ''}</div>` : `<button class="btn sm ghost" data-act="mod" data-arg="${q.id}|restore">Restore / reopen</button>`}</div>`;
        }).join('')
-     : '<div class="empty"><p>The queue is empty.</p></div>'
+     : '')
  }
  <h2>Appeals</h2>${S.appeals.length ? S.appeals.map((a) => `<div class="qitem"><b>${esc(a.what)}</b><p class="small muted" style="margin:4px 0">${new Date(a.ts).toLocaleString()} · ${esc(a.state)}</p>${a.state === 'Submitted' ? `<div class="row"><button class="btn sm primary" data-act="appealDecide" data-arg="${a.id}|Upheld for user">Grant appeal</button><button class="btn sm" data-act="appealDecide" data-arg="${a.id}|Decision upheld">Deny</button></div>` : ''}</div>`).join('') : '<p class="small muted">No appeals yet. Trigger a rejected Seed or a demo account restriction, then appeal it.</p>'}
  <h2>Disciplinary rules</h2><div class="card">${CONFIG.discipline.map(([a, b], i) => `<div class="field"><label for="dr${i}">${a}</label><select class="input" id="dr${i}" data-change="modRule" data-rule="${i}" ${isOwner(S.user) ? '' : 'disabled'}>${['Warning', '24-hour posting restriction', '7-day suspension', 'Permanent ban after human review', 'Immediate restriction pending review'].map((o) => `<option ${o === b ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`).join('')}<p class="tiny muted" style="margin:0">Only the Owner can change these rules. AI alone can never issue a permanent ban.</p></div>

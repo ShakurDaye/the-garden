@@ -9,14 +9,11 @@ import { me, profile } from '../../lib/session.js';
 import { S, V } from '../../lib/store.js';
 import { mine } from '../../lib/user-data.js';
 import { canPost, moderate } from '../moderation/moderation.service.js';
-import { notify } from '../notifications/notifications.service.js';
 import { seedInner } from './seed-card.view.js';
 import { createSeed, findSeed, seedInputErrors, updateSeed } from './seeds.service.js';
 
 /** Simulated delay of the moderation check, so the loading state is visible. */
 const MODERATION_DELAY_MS = 900;
-/** When the preview simulates another member's Amen on a new Seed. */
-const SIMULATED_AMEN_DELAY_MS = 5000;
 
 const BYTES_PER_MB = 1024 * 1024;
 
@@ -109,7 +106,6 @@ export const forms = {
     }
     const created = attempt(() => createSeed(S.user, { ...input, img, status }), ids);
     if (!created.ok) return;
-    const seed = created.value;
     delete cimg[cid];
     byId(cid + '-text').value = '';
     byId(cid + '-ref').value = '';
@@ -129,16 +125,6 @@ export const forms = {
     const r = byId('c1-result');
     if (r)
       r.innerHTML = `<div class="result ok" role="status">Your Seed has been planted. It passed the simulated moderation check.</div>`;
-    setTimeout(() => {
-      seed.amens++;
-      notify({
-        type: 'amen',
-        to: seed.a,
-        from: 'graceinbloom',
-        text: 'gave your Seed an Amen (simulated)',
-        seed: seed.id,
-      });
-    }, SIMULATED_AMEN_DELAY_MS);
   },
 };
 

@@ -3,8 +3,9 @@ import { go, openModal, render } from '../../app/runtime.js';
 import { dcLogo, markSVG, nbLogo } from '../../components/branding/logos.js';
 import { busy, pwField, setErr, themeBtn, toast } from '../../components/ui/ui.js';
 import { CONFIG } from '../../config/branding.js';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, USERS } from '../../content/demo-data.js';
-import { notify } from '../notifications/notifications.service.js';
+import { attempt } from '../../components/ui/service-call.js';
+import { createOwnerAccount, ownerSetupAvailable, registerAccount, signIn } from './auth.service.js';
+import { registrationAvailability } from '../beta-access/beta-access.service.js';
 import { hashPw } from '../../lib/auth/password.js';
 import { byId, esc, sleep } from '../../lib/dom.js';
 import { journeyName } from '../../lib/session.js';
@@ -23,51 +24,114 @@ export function login() {
  <button class="btn primary" style="width:100%" type="submit" id="li-btn">Log in</button>
  </form>
  <p class="small" style="text-align:center;margin-top:16px">New to The Garden? <a href="#" data-act="go" data-arg="register">Create an account</a></p>
- <div class="sim" style="margin-top:6px;display:block">Simulated sign-in. Demo password for every demo account: <b>${esc(DEMO_PASSWORD)}</b>
- <div class="democard" role="group" aria-label="Demo accounts">${[
-   ['gardenowner', 'Owner', 'Ezra Stone'],
-   ['devlena', 'Developer', 'Lena Ortiz'],
-   ['joyadmin', 'Administrator', 'Joy Martin'],
-   ['calebmod', 'Moderator', 'Caleb Ward'],
-   ['hannah', 'Member · Disciple of Christ', 'Hannah Brooks'],
-   ['newleaf', 'Member · New Believer', 'Noah Lee'],
- ]
-   .map(
-     ([u, r, n]) =>
-       `<button type="button" class="btn sm" data-act="demoLogin" data-arg="${u}"><b>${n}</b>&nbsp;<span class="muted">${r} · @${u}</span></button>`,
-   )
-   .join('')}</div></div>
+ ${ownerSetupAvailable() ? `<p class="note" style="margin-top:14px">No Owner account exists yet. <a href="#" data-act="go" data-arg="owner-setup">Set up the Owner account</a></p>` : ''}
+ <p class="sim">Local preview: accounts are stored only in this browser until the database is connected.</p>
  </div></main>`;
 }
-export function register() {
-  const pj = V.pending;
-  return `<main class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade" style="width:min(100%,520px)">
- <div style="text-align:center"><button class="hlogo" data-act="go" data-arg="landing" aria-label="Back to The Garden home">${markSVG()}</button></div>
- <h1>Create Your Account</h1><p class="sub">${CONFIG.tagline}</p>
- <form data-form="register" novalidate>
- <div class="err" data-for="form" role="alert"></div>
- <div class="grid2" style="gap:0 12px"><div class="field"><label for="rg-first">First name</label><input class="input" id="rg-first" autocomplete="given-name"><div class="err" data-for="rg-first"></div></div>
+/** Name, username, email, password and journey fields, shared by registration and Owner setup. */
+function accountFields(pj) {
+  return ` <div class="grid2" style="gap:0 12px"><div class="field"><label for="rg-first">First name</label><input class="input" id="rg-first" autocomplete="given-name"><div class="err" data-for="rg-first"></div></div>
  <div class="field"><label for="rg-last">Last name</label><input class="input" id="rg-last" autocomplete="family-name"><div class="err" data-for="rg-last"></div></div></div>
  <div class="field"><label for="rg-user">Username</label><input class="input" id="rg-user" autocomplete="username" placeholder="letters, numbers, underscores"><div class="err" data-for="rg-user"></div></div>
  <div class="field"><label for="rg-email">Email address</label><input class="input" id="rg-email" type="email" autocomplete="email"><div class="err" data-for="rg-email"></div></div>
  ${pwField('rg-pw', 'Password', 'new-password', 'pwStrength').replace('</div><div class="err"', '</div><ul class="req" id="pwreq" aria-live="polite"><li data-r="len">At least 8 characters</li><li data-r="up">An uppercase letter</li><li data-r="low">A lowercase letter</li><li data-r="num">A number</li></ul><div class="err"')}
  ${pwField('rg-pw2', 'Confirm password', 'new-password')}
  <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Your walk with Christ</legend>
- <div class="chooser">${['new', 'disciple'].map((j) => `<label><input type="radio" name="rg-j" value="${j}" ${pj === j ? 'checked' : ''} style="accent-color:var(--forest)">${j === 'new' ? nbLogo('') : dcLogo('')}${CONFIG.journeys[j].name}</label>`).join('')}</div><div class="err" data-for="rg-j"></div></fieldset>
+ <div class="chooser">${['new', 'disciple'].map((j) => `<label><input type="radio" name="rg-j" value="${j}" ${pj === j ? 'checked' : ''} style="accent-color:var(--forest)">${j === 'new' ? nbLogo('') : dcLogo('')}${CONFIG.journeys[j].name}</label>`).join('')}</div><div class="err" data-for="rg-j"></div></fieldset>`;
+}
+/** Form values for the shared account fields. */
+function accountValues() {
+  const g = (i) => byId(i).value.trim();
+  return {
+    first: g('rg-first'),
+    last: g('rg-last'),
+    username: g('rg-user'),
+    email: g('rg-email'),
+    password: byId('rg-pw').value,
+    password2: byId('rg-pw2').value,
+    journey: document.querySelector('[name=rg-j]:checked')?.value,
+  };
+}
+/** Service field names → element ids. */
+const FIELD_IDS = {
+  first: 'rg-first',
+  last: 'rg-last',
+  username: 'rg-user',
+  email: 'rg-email',
+  password: 'rg-pw',
+  password2: 'rg-pw2',
+  journey: 'rg-j',
+  tos: 'rg-tos',
+  guidelines: 'rg-cg',
+  invite: 'rg-invite',
+  form: 'form',
+};
+const authCard = (title, sub, body) =>
+  `<main class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade" style="width:min(100%,520px)">
+ <div style="text-align:center"><button class="hlogo" data-act="go" data-arg="landing" aria-label="Back to The Garden home">${markSVG()}</button></div>
+ <h1>${title}</h1><p class="sub">${sub}</p>${body}</div></main>`;
+
+export function register() {
+  const avail = registrationAvailability();
+  const login = `<p class="small" style="text-align:center;margin-top:16px">Already have an account? <a href="#" data-act="go" data-arg="login">Log in.</a></p>`;
+  if (avail.mode === 'unavailable')
+    return authCard(
+      'Create Your Account',
+      CONFIG.tagline,
+      `<p class="result hold" role="status">${esc(avail.message)}</p>${login}`,
+    );
+  const code = V.view === 'register' && typeof V.arg === 'string' ? V.arg : '';
+  return authCard(
+    'Create Your Account',
+    CONFIG.tagline,
+    `${avail.mode === 'invite' ? `<p class="note" style="margin-top:0">${esc(avail.message)}</p>` : ''}
+ <form data-form="register" novalidate>
+ <div class="err" data-for="form" role="alert"></div>
+ ${avail.mode === 'invite' ? `<div class="field"><label for="rg-invite">Invitation code</label><input class="input" id="rg-invite" autocomplete="off" spellcheck="false" value="${esc(code)}"><div class="err" data-for="rg-invite"></div></div>` : ''}
+${accountFields(V.pending)}
  <label class="check" style="margin-bottom:8px"><input type="checkbox" id="rg-tos"> <span>I agree to the <a href="#" data-act="modalTerms">Terms of Service</a>.</span></label><div class="err" data-for="rg-tos" style="margin:-4px 0 8px 30px"></div>
  <label class="check" style="margin-bottom:8px"><input type="checkbox" id="rg-cg"> <span>I agree to follow the <a href="#" data-act="modalGuidelines">Community Guidelines</a>.</span></label><div class="err" data-for="rg-cg" style="margin:-4px 0 8px 30px"></div>
  <button class="btn primary" style="width:100%;margin-top:8px" type="submit" id="rg-btn">Create Account</button>
- </form>
- <p class="small" style="text-align:center;margin-top:16px">Already have an account? <a href="#" data-act="go" data-arg="login">Log in.</a></p>
- <p class="sim">Simulated registration: your account is stored only in this browser. Email verification and secure password storage arrive with the backend.</p>
- </div></main>`;
+ </form>${login}
+ <p class="sim">Local preview: your account is stored only in this browser until the database is connected. Email verification and secure password storage arrive with it.</p>`,
+  );
 }
+
+/** One-time setup of the Owner account. Only offered while no Owner exists. */
+export function ownerSetup() {
+  if (!ownerSetupAvailable())
+    return authCard(
+      'Owner account',
+      'The Owner account has already been set up.',
+      `<p class="small" style="text-align:center"><a href="#" data-act="go" data-arg="login">Log in</a></p>`,
+    );
+  return authCard(
+    'Set up the Owner account',
+    'This runs once. The Owner controls The Garden’s settings, staff and beta access.',
+    `<p class="note" style="margin-top:0">Choose your own password. It is never written into the code, and this page disappears once the Owner account exists. When the database is connected, the Owner is assigned there instead (see the beta launch guide).</p>
+ <form data-form="ownerSetup" novalidate><div class="err" data-for="form" role="alert"></div>
+${accountFields('disciple')}
+ <button class="btn primary" style="width:100%;margin-top:8px" type="submit" id="rg-btn">Create the Owner account</button></form>`,
+  );
+}
+/** Pause on sign-in and registration so the busy state is visible (and to slow guessing). */
+const SIGN_IN_DELAY_MS = 600;
+/** Sign the account in on this device. @param {any} user */
+function startSession(user) {
+  S.user = { ...user };
+  V.guest = false;
+  V.pending = null;
+  adoptLegacyUserData();
+  persist();
+}
+const clearErrors = () => document.querySelectorAll('.err[data-for]').forEach((e) => (e.textContent = ''));
+function focusFirstError() {
+  const bad = [...document.querySelectorAll('.err[data-for]')].find((e) => e.textContent);
+  const id = bad?.getAttribute('data-for');
+  if (id) (byId(id) || document.querySelector(`[name=${id}]`))?.focus();
+}
+
 export const actions = {
-  demoLogin: (u) => {
-    byId('li-id').value = u;
-    byId('li-pw').value = DEMO_PASSWORD;
-    document.querySelector('[data-form=login]').requestSubmit();
-  },
   pwToggle: (id, b) => {
     const i = byId(id);
     const show = i.type === 'password';
@@ -102,106 +166,49 @@ export const forms = {
     if (!id || !pw) return;
     const btn = byId('li-btn');
     busy(btn, 1, 'Signing in…');
-    await sleep(800);
+    await sleep(SIGN_IN_DELAY_MS);
     busy(btn, 0);
-    const all = { ...DEMO_ACCOUNTS, ...S.accounts };
-    const acct = Object.values(all).find(
-      (a) => a.username.toLowerCase() === id.toLowerCase() || a.email.toLowerCase() === id.toLowerCase(),
-    );
-    if (!acct || acct.pw !== hashPw(pw)) {
-      setErr('form', 'That username or email and password don’t match. Please try again.');
+    const r = attempt(() => signIn(id, pw), { form: 'form' });
+    if (!r.ok) {
       byId('li-pw').value = '';
       byId('li-pw').focus();
       return;
     }
     S.remember = byId('li-rem').checked;
-    const { pw: _, ...u } = acct;
-    S.user = { ...u };
-    if (!S.accounts[u.username]) S.accounts[u.username] = acct;
-    V.guest = false;
-    V.pending = null;
-    adoptLegacyUserData();
-    persist();
-    toast(`Welcome back, ${u.first}.`);
+    startSession(r.value);
+    toast(`Welcome back, ${r.value.first}.`);
     go('home');
   },
   async register() {
-    const g = (i) => byId(i).value.trim();
-    const first = g('rg-first'),
-      last = g('rg-last'),
-      user = g('rg-user'),
-      email = g('rg-email'),
-      pw = byId('rg-pw').value,
-      pw2 = byId('rg-pw2').value;
-    const j = document.querySelector('[name=rg-j]:checked')?.value;
-    const all = { ...DEMO_ACCOUNTS, ...S.accounts };
-    const taken =
-      Object.keys(all).some((k) => k.toLowerCase() === user.toLowerCase()) ||
-      Object.keys(USERS).includes(user.toLowerCase());
-    const e = {
-      'rg-first': first ? '' : 'First name is required.',
-      'rg-last': last ? '' : 'Last name is required.',
-      'rg-user': !user
-        ? 'Choose a username.'
-        : !/^[A-Za-z0-9_]{3,20}$/.test(user)
-          ? 'Use 3–20 letters, numbers or underscores.'
-          : taken
-            ? 'That username is already taken.'
-            : '',
-      'rg-email': !email
-        ? 'Email address is required.'
-        : !isEmail(email)
-          ? 'Enter a valid email address.'
-          : Object.values(all).some((a) => a.email.toLowerCase() === email.toLowerCase())
-            ? 'An account with this email already exists.'
-            : '',
-      'rg-pw': pwOk(pw) ? '' : 'Password does not meet the requirements below.',
-      'rg-pw2': !pw2 ? 'Confirm your password.' : pw !== pw2 ? 'Passwords do not match.' : '',
-      'rg-j': j ? '' : 'Choose where you are in your walk with Christ.',
-      'rg-tos': byId('rg-tos').checked ? '' : 'Please agree to the Terms of Service.',
-      'rg-cg': byId('rg-cg').checked ? '' : 'Please agree to the Community Guidelines.',
+    const f = {
+      ...accountValues(),
+      tos: byId('rg-tos').checked,
+      guidelines: byId('rg-cg').checked,
+      invite: byId('rg-invite')?.value.trim() || '',
     };
-    let first_bad = null;
-    for (const k in e) {
-      setErr(k, e[k]);
-      if (e[k] && !first_bad) first_bad = k;
-    }
-    if (first_bad) {
-      (byId(first_bad) || document.querySelector(`[name=${first_bad}]`))?.focus();
-      return;
-    }
+    clearErrors();
+    const r = attempt(() => registerAccount(f), FIELD_IDS);
+    if (!r.ok) return focusFirstError();
     const btn = byId('rg-btn');
     busy(btn, 1, 'Creating your account…');
-    await sleep(900);
-    const acct = {
-      role: 'member',
-      first,
-      last,
-      username: user,
-      email,
-      pw: hashPw(pw),
-      journey: j,
-      bio: '',
-      verse: '',
-      joined: Date.now(),
-    };
-    S.accounts[user] = acct;
-    const { pw: _, ...u } = acct;
-    S.user = u;
+    await sleep(SIGN_IN_DELAY_MS);
+    busy(btn, 0);
     S.remember = true;
-    V.guest = false;
-    V.pending = null;
     try {
       sessionStorage.removeItem(KEY + '-pj');
     } catch (x) {}
-    notify({
-      type: 'mod',
-      text: 'Welcome to The Garden! Verify your email to unlock public posting (simulated in this preview).',
-    });
-    adoptLegacyUserData();
-    persist();
-    toast(`Welcome to The Garden, ${first}!`);
+    startSession(r.value);
+    toast(`Welcome to The Garden, ${r.value.first}!`);
     go('home');
+  },
+  ownerSetup() {
+    clearErrors();
+    const r = attempt(() => createOwnerAccount(accountValues()), FIELD_IDS);
+    if (!r.ok) return focusFirstError();
+    S.remember = true;
+    startSession(r.value);
+    toast(`Welcome, ${r.value.first}. Your Owner account is ready.`);
+    go('owner');
   },
   forgot() {
     const e = byId('fp-email').value.trim();
@@ -215,10 +222,10 @@ export const forms = {
   pw() {
     const o = byId('cp-old').value,
       n = byId('cp-new').value;
-    const acct = { ...DEMO_ACCOUNTS, ...S.accounts }[S.user.username];
+    const acct = S.accounts[S.user.username];
     setErr('cp-old', acct && acct.pw === hashPw(o) ? '' : 'Current password is incorrect.');
     setErr('cp-new', pwOk(n) ? '' : 'Use 8+ characters with upper- and lowercase letters and a number.');
-    if (acct.pw !== hashPw(o) || !pwOk(n)) return;
+    if (!acct || acct.pw !== hashPw(o) || !pwOk(n)) return;
     S.accounts[S.user.username] = { ...acct, pw: hashPw(n) };
     persist();
     V.modal = null;

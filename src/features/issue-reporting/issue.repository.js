@@ -12,9 +12,10 @@ export const allIssues = () => (S.issues ||= []);
 /** @param {string} id */
 export const findIssue = (id) => allIssues().find((i) => i.id === String(id).toUpperCase());
 
-/** Sequential tracking IDs: GRD-0001, GRD-0002, … */
+/** Sequential tracking IDs: GRD-0001, GRD-0002, … Never reuses a number already taken. */
 export function nextIssueId() {
-  S.issueSeq = (S.issueSeq || allIssues().length) + 1;
+  const highest = allIssues().reduce((m, i) => Math.max(m, Number(String(i.id).slice(4)) || 0), 0);
+  S.issueSeq = Math.max(S.issueSeq || 0, highest) + 1;
   return 'GRD-' + String(S.issueSeq).padStart(4, '0');
 }
 
