@@ -93,7 +93,6 @@ export function fresh() {
         state: 'pending',
       },
     ],
-    modLog: [],
     modStatuses: { promo_bot_77: 'Active', stormcloud: 'Warned', tiredmama: 'Active' },
     modViolations: { promo_bot_77: 0, stormcloud: 1, tiredmama: 0 },
   };

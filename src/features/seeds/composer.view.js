@@ -18,6 +18,8 @@ const MODERATION_DELAY_MS = 900;
 /** When the preview simulates another member's Amen on a new Seed. */
 const SIMULATED_AMEN_DELAY_MS = 5000;
 
+const BYTES_PER_MB = 1024 * 1024;
+
 /** Images attached in each composer instance, until planted. */
 export const cimg = {};
 
@@ -37,7 +39,7 @@ export function composer(cid, { edit = null } = {}) {
  <div class="err cmp-sub" data-for="${cid}-cat"></div><div class="err cmp-sub" data-for="${cid}-ref"></div>
  <div id="${cid}-imgprev">${cimg[cid] ? imgPrev(cid) : ''}</div><div class="err cmp-sub" data-for="${cid}-img"></div>
  <div id="${cid}-preview"></div>
- <div class="cmp-bar"><label class="iconbtn" title="Attach image" style="color:var(--accent-ink)">${ic('image')}<span class="sr">Attach image</span><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="sr" data-img="${cid}"></label><button type="button" class="btn ghost sm" data-act="previewSeed" data-arg="${cid}">${ic('eye')}Preview</button><span class="count" id="${cid}-count" aria-live="polite">${(e.t || '').length} / ${CONFIG.charLimit}</span><button class="btn primary" type="submit" id="${cid}-btn">${edit ? 'Save changes' : T.plant}</button></div>
+ <div class="cmp-bar"><label class="iconbtn" title="Attach image" style="color:var(--accent-ink)">${ic('image')}<span class="sr">Attach image</span><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="sr" data-change="seedImage" data-img="${cid}"></label><button type="button" class="btn ghost sm" data-act="previewSeed" data-arg="${cid}">${ic('eye')}Preview</button><span class="count" id="${cid}-count" aria-live="polite">${(e.t || '').length} / ${CONFIG.charLimit}</span><button class="btn primary" type="submit" id="${cid}-btn">${edit ? 'Save changes' : T.plant}</button></div>
  <div id="${cid}-result" aria-live="polite"></div>
  ${!u ? '' : `<p class="tiny muted cmp-sub" style="margin-top:8px">Moderation is simulated in this preview. Try “you’re an idiot” to see a rejection, or include a link to see a Seed held for review.</p>`}
  </form>`;
@@ -143,4 +145,30 @@ export const forms = {
 export const modals = {
   compose: () => `<h2 id="mt">${T.plant}</h2>${composer('c2')}`,
   edit: (m) => `<h2 id="mt">Edit Seed</h2>${composer('c3', { edit: findSeed(m.id) })}`,
+};
+
+export const changes = {
+  /** Check and preview an image attached to a Seed. */
+  seedImage: (t) => {
+    const cid = t.dataset.img;
+    const file = t.files[0];
+    setErr(cid + '-img', '');
+    if (!file) return;
+    if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) {
+      setErr(cid + '-img', 'Please choose a PNG, JPEG, GIF or WebP image.');
+      t.value = '';
+      return;
+    }
+    if (file.size > CONFIG.maxImageMB * BYTES_PER_MB) {
+      setErr(cid + '-img', `Images must be ${CONFIG.maxImageMB} MB or smaller.`);
+      t.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      cimg[cid] = { src: reader.result, alt: file.name };
+      byId(cid + '-imgprev').innerHTML = imgPrev(cid);
+    };
+    reader.readAsDataURL(file);
+  },
 };

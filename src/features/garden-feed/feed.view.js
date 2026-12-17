@@ -65,7 +65,7 @@ export function explore() {
         .slice(0, 4);
   return (
     phead('Explore') +
-    `<div class="sect" style="padding-bottom:6px"><label class="sr" for="q">Search The Garden</label><input class="input" id="q" type="search" placeholder="Search Seeds, people, Scripture…" value="${esc(V.q)}" data-search="1"></div>
+    `<div class="sect" style="padding-bottom:6px"><label class="sr" for="q">Search The Garden</label><input class="input" id="q" type="search" placeholder="Search Seeds, people, Scripture…" value="${esc(V.q)}" data-input="exploreSearch"></div>
  <div id="exres"><div class="sec-h"><h2>${q ? 'Seeds' : T.trending}</h2></div>${seeds.length ? seeds.map((s) => seedCard(s)).join('') : '<div class="empty"><p>No Seeds match your search.</p></div>'}
  <div class="sec-h"><h2>People</h2></div>${people.map((u) => `<div class="circle">${avatar(u)}<div style="flex:1"><b>${esc(USERS[u].name)}</b> <span class="muted small">@${u}</span><p class="small muted" style="margin:0">${esc(USERS[u].bio)}</p></div><button class="btn sm ${mine().follows.includes(u) ? '' : 'primary'}" data-act="follow" data-arg="${u}">${mine().follows.includes(u) ? 'Following' : 'Follow'}</button></div>`).join('') || '<div class="empty"><p>No people match.</p></div>'}</div>`
   );
@@ -80,5 +80,15 @@ export const actions = {
       const fl = byId('feedlist');
       if (fl) fl.innerHTML = feedList(filtered());
     }, 350);
+  },
+};
+
+export const inputs = {
+  /** Update search results without re-rendering the search box. */
+  exploreSearch: (t) => {
+    V.q = t.value;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = explore();
+    byId('exres').replaceWith(tmp.querySelector('#exres'));
   },
 };

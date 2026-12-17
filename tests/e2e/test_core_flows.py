@@ -98,7 +98,7 @@ def test_core_member_flows(page,errors):
     ok('members do not see Moderation',pg.locator('.lnav a',has_text='Moderation').count()==0)
     # settings journey change preserves
     pg.locator('.lnav a',has_text='Settings').click();nseeds=pg.evaluate("JSON.parse(localStorage.getItem('garden-preview-v1')).seeds.length")
-    pg.locator('[data-journey][value=disciple]').check();pg.wait_for_timeout(200)
+    pg.locator('[name=sj][value=disciple]').check();pg.wait_for_timeout(200)
     pg.locator('.lnav a',has_text='Home').click()
     ok('disciple dashboard after change',pg.locator('h2',has_text='Today’s devotional').count()==1)
     ok('journey change preserved data',pg.evaluate("JSON.parse(localStorage.getItem('garden-preview-v1')).seeds.length")==nseeds)

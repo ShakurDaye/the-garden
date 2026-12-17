@@ -50,7 +50,7 @@ export function register() {
  <div class="field"><label for="rg-last">Last name</label><input class="input" id="rg-last" autocomplete="family-name"><div class="err" data-for="rg-last"></div></div></div>
  <div class="field"><label for="rg-user">Username</label><input class="input" id="rg-user" autocomplete="username" placeholder="letters, numbers, underscores"><div class="err" data-for="rg-user"></div></div>
  <div class="field"><label for="rg-email">Email address</label><input class="input" id="rg-email" type="email" autocomplete="email"><div class="err" data-for="rg-email"></div></div>
- ${pwField('rg-pw', 'Password', 'new-password').replace('</div><div class="err"', '</div><ul class="req" id="pwreq" aria-live="polite"><li data-r="len">At least 8 characters</li><li data-r="up">An uppercase letter</li><li data-r="low">A lowercase letter</li><li data-r="num">A number</li></ul><div class="err"')}
+ ${pwField('rg-pw', 'Password', 'new-password', 'pwStrength').replace('</div><div class="err"', '</div><ul class="req" id="pwreq" aria-live="polite"><li data-r="len">At least 8 characters</li><li data-r="up">An uppercase letter</li><li data-r="low">A lowercase letter</li><li data-r="num">A number</li></ul><div class="err"')}
  ${pwField('rg-pw2', 'Confirm password', 'new-password')}
  <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Your walk with Christ</legend>
  <div class="chooser">${['new', 'disciple'].map((j) => `<label><input type="radio" name="rg-j" value="${j}" ${pj === j ? 'checked' : ''} style="accent-color:var(--forest)">${j === 'new' ? nbLogo('') : dcLogo('')}${CONFIG.journeys[j].name}</label>`).join('')}</div><div class="err" data-for="rg-j"></div></fieldset>
@@ -251,5 +251,14 @@ export const modals = {
     let b;
     b = `<h2 id="mt">Join The Garden</h2><p class="muted">Create an account to ${esc(m.what)}. Your journey choice${V.pending ? ` (<b>${journeyName(V.pending)}</b>)` : ''} will be saved with it.</p><div class="row"><button class="btn primary" data-act="go" data-arg="register">Create an account</button><button class="btn" data-act="go" data-arg="login">Log in</button></div>`;
     return b;
+  },
+};
+
+export const inputs = {
+  /** Tick off each password requirement as the person types. */
+  pwStrength: (t) => {
+    const p = t.value;
+    const met = { len: p.length >= 8, up: /[A-Z]/.test(p), low: /[a-z]/.test(p), num: /\d/.test(p) };
+    document.querySelectorAll('#pwreq li').forEach((li) => li.classList.toggle('ok', met[li.dataset.r]));
   },
 };

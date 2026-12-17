@@ -68,7 +68,7 @@ export function goals() {
   return `<ul style="list-style:none;padding:0;margin:0 0 10px">${mine()
     .goals.map(
       (g) =>
-        `<li><label class="check" style="padding:6px 0"><input type="checkbox" data-goal="${g.id}" ${g.done ? 'checked' : ''}><span ${g.done ? 'style="text-decoration:line-through;color:var(--muted)"' : ''}>${esc(g.t)}</span></label></li>`,
+        `<li><label class="check" style="padding:6px 0"><input type="checkbox" data-change="goalToggle" data-goal="${g.id}" ${g.done ? 'checked' : ''}><span ${g.done ? 'style="text-decoration:line-through;color:var(--muted)"' : ''}>${esc(g.t)}</span></label></li>`,
     )
     .join(
       '',
@@ -81,6 +81,16 @@ export const forms = {
     if (needAccount('set goals')) return;
     mine().goals.push({ id: uid(), t, done: false });
     byId('goal-new').value = '';
+    persist();
+    render();
+  },
+};
+
+export const changes = {
+  goalToggle: (t) => {
+    const g = mine().goals.find((x) => x.id === t.dataset.goal);
+    if (!g) return;
+    g.done = t.checked;
     persist();
     render();
   },

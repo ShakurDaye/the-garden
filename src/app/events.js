@@ -1,17 +1,9 @@
-import { mine } from '../lib/user-data.js';
 // Global event delegation: clicks, forms, inputs and changes are routed to the handlers
 // registered by each feature (see registry.js). Handler failures are logged, never silent.
 import { ACTIONS, FORMS, CHANGES, INPUTS, KEYDOWNS } from './registry.js';
-import { S, V, persist } from '../lib/store.js';
-import { byId } from '../lib/dom.js';
+import { S, V } from '../lib/store.js';
 import { render, closeModal, pushHist } from './runtime.js';
 import { count, setErr, toast } from '../components/ui/ui.js';
-import { CONFIG } from '../config/branding.js';
-import { journeyName } from '../lib/session.js';
-import { cimg, imgPrev } from '../features/seeds/composer.view.js';
-import { explore } from '../features/garden-feed/feed.view.js';
-import { prayer } from '../features/prayer-closet/prayer-closet.view.js';
-import { recordAudit } from '../lib/audit.js';
 import { logError } from '../lib/logger.js';
 
 /** Run a handler; if it throws (sync or async), log it and tell the person with a reference. */
@@ -113,78 +105,13 @@ export function installEventHandlers() {
       return;
     }
     if (t.dataset.count) count(t);
-    if (t.id === 'rg-pw') {
-      const p = t.value,
-        r = { len: p.length >= 8, up: /[A-Z]/.test(p), low: /[a-z]/.test(p), num: /\d/.test(p) };
-      document.querySelectorAll('#pwreq li').forEach((li) => li.classList.toggle('ok', r[li.dataset.r]));
-    }
     if (t.classList.contains('invalid') && t.value) setErr(t.id, '');
-    if (t.dataset.search) {
-      V.q = t.value;
-      const tmp = document.createElement('div');
-      tmp.innerHTML = explore();
-      byId('exres').replaceWith(tmp.querySelector('#exres'));
-    }
-    if (t.dataset.closetq) {
-      V.closetQ = t.value;
-      const tmp = document.createElement('div');
-      tmp.innerHTML = prayer();
-      byId('closetlist').replaceWith(tmp.querySelector('#closetlist'));
-    }
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.dataset.change && CHANGES[t.dataset.change]) {
       runSafely(() => CHANGES[t.dataset.change](t, e), 'change:' + t.dataset.change);
       return;
-    }
-    if (t.dataset.img) {
-      const cid = t.dataset.img,
-        file = t.files[0];
-      setErr(cid + '-img', '');
-      if (!file) return;
-      if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) {
-        setErr(cid + '-img', 'Please choose a PNG, JPEG, GIF or WebP image.');
-        t.value = '';
-        return;
-      }
-      if (file.size > CONFIG.maxImageMB * 1048576) {
-        setErr(cid + '-img', `Images must be ${CONFIG.maxImageMB} MB or smaller.`);
-        t.value = '';
-        return;
-      }
-      const r = new FileReader();
-      r.onload = () => {
-        cimg[cid] = { src: r.result, alt: file.name };
-        byId(cid + '-imgprev').innerHTML = imgPrev(cid);
-      };
-      r.readAsDataURL(file);
-    }
-    if (t.dataset.goal) {
-      const g = mine().goals.find((x) => x.id === t.dataset.goal);
-      g.done = t.checked;
-      persist();
-      render();
-    }
-    if (t.dataset.pref) {
-      const [o, k] = t.dataset.pref.split('.');
-      mine()[o][k] = t.type === 'checkbox' ? t.checked : t.value;
-      persist();
-      toast('Preference saved');
-    }
-    if (t.dataset.journey) {
-      S.user.journey = t.value;
-      if (S.accounts[S.user.username]) S.accounts[S.user.username].journey = t.value;
-      persist();
-      toast(`Journey changed to ${journeyName(t.value)}. Everything else is preserved.`);
-      render();
-    }
-    if (t.dataset.rule) {
-      CONFIG.discipline[+t.dataset.rule][1] = t.value;
-      S.modLog.push({ ts: Date.now(), msg: `Rule changed: ${CONFIG.discipline[+t.dataset.rule][0]} → ${t.value}` });
-      recordAudit(S.user, 'moderation.rule_changed', CONFIG.discipline[+t.dataset.rule][0], { details: t.value });
-      persist();
-      render();
     }
   });
 }

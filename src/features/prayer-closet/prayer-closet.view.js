@@ -26,7 +26,7 @@ export function prayer() {
    .map((k) => `<option>${k}</option>`)
    .join('')}</select></div></div>
  <div class="field"><label for="pc-body">Your prayer or reflection</label><textarea class="input" id="pc-body" placeholder="Pour out your heart to God…"></textarea><div class="err" data-for="pc-body"></div></div><button class="btn primary" type="submit">${ic('lock')}Save privately</button></div></form>
- <div class="sect" style="padding-top:0"><label class="sr" for="pc-q">Search entries</label><input class="input" id="pc-q" type="search" placeholder="Search your entries" value="${esc(V.closetQ)}" data-closetq="1"></div>
+ <div class="sect" style="padding-top:0"><label class="sr" for="pc-q">Search entries</label><input class="input" id="pc-q" type="search" placeholder="Search your entries" value="${esc(V.closetQ)}" data-input="closetSearch"></div>
  <div class="filters" role="toolbar" aria-label="Entry types" style="border-top:1px solid var(--line)">${kinds.map((k) => `<button class="chip" data-act="closetFilter" data-arg="${k}" aria-pressed="${V.closetFilter === k}">${k}</button>`).join('')}</div>
  <div id="closetlist">${L.length ? L.map((p) => `<div class="entry"><div class="row between"><h3>${esc(p.title)}</h3><span class="tag ${p.answered ? 'gold' : ''}">${p.answered ? 'Answered' : esc(p.kind)}</span></div><p style="white-space:pre-wrap;margin:4px 0 6px">${esc(p.body)}</p><div class="row"><span class="tiny muted">${new Date(p.ts).toLocaleDateString()}</span>${p.answered ? '' : `<button class="btn sm ghost" data-act="answered" data-arg="${p.id}">${ic('check')}Mark answered</button>`}<button class="btn sm ghost danger" data-act="delPrayer" data-arg="${p.id}">${ic('trash')}Delete</button></div></div>`).join('') : '<div class="empty"><p>No entries match.</p></div>'}</div>`
   );
@@ -73,5 +73,14 @@ export const forms = {
     persist();
     render();
     toast('Saved privately');
+  },
+};
+
+export const inputs = {
+  closetSearch: (t) => {
+    V.closetQ = t.value;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = prayer();
+    byId('closetlist').replaceWith(tmp.querySelector('#closetlist'));
   },
 };
