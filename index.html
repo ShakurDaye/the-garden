@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Garden</title>
+<meta name="claude:search" content="An interactive preview of The Garden, a Christian social media and discipleship platform. Visitors see a Scripture of the day, choose New Believer or Disciple of Christ, sign in, and use a feed of Seeds with Amen, reply, share and save actions, plus a Prayer Closet journal, Fellowship Circles, profiles and a moderation demo. Calm forest green and cream design with light and dark modes, similar to a faith-based Twitter or X.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--deep:#253E32;--forest:#49654B;--sage:#A6B59A;--cream:#F5F2E8;--gold:#D9C496;
+--bg:light-dark(#F5F2E8,#122019);--surface:light-dark(#FFFDF8,#192b21);--surface2:light-dark(#EEEADD,#21362a);--ink:light-dark(#1d2a23,#F0ECE0);--muted:light-dark(#5b675f,#AEB9A8);--line:light-dark(#E2DCCB,#2c4336);--accent:light-dark(#49654B,#A6B59A);--accent-ink:light-dark(#253E32,#d7e2cc);--on-accent:light-dark(#F5F2E8,#16231c);--btn:light-dark(#49654B,#5a7d5d);--on-btn:#F7F4EA;--hero-a:light-dark(#253E32,#21382b);--hero-b:light-dark(#49654B,#2f4c3a);--hero:linear-gradient(135deg,var(--hero-a),var(--hero-b));--hero-line:light-dark(transparent,rgba(217,196,150,.28));--toast-bg:light-dark(#253E32,#F0ECE0);--toast-ink:light-dark(#F5F2E8,#1b2b22);--scrim:light-dark(rgba(10,20,15,.5),rgba(0,0,0,.65));--av-ring:light-dark(transparent,rgba(240,236,224,.16));--gold-ink:light-dark(#8a7339,#D9C496);--danger:light-dark(#b03a2e,#f08a7e);--warn:light-dark(#8a6418,#e6c272);--shadow:light-dark(0 1px 2px rgba(37,62,50,.06),0 1px 2px rgba(0,0,0,.4)),light-dark(0 8px 24px rgba(37,62,50,.07),0 8px 24px rgba(0,0,0,.25));
+--mark-cross:light-dark(#253E32,#F5F2E8);--mark-leaf:light-dark(#49654B,#A6B59A);--mark-leaf2:light-dark(#A6B59A,#49654B);--mark-ring:light-dark(#D9C496,#D9C496);--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark] .simg svg,:root[data-theme=dark] .cover svg{filter:brightness(.72) saturate(.85)}:root[data-theme=dark] .hills{opacity:.3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .simg svg,:root:not([data-theme=light]) .cover svg{filter:brightness(.72) saturate(.85)}:root:not([data-theme=light]) .hills{opacity:.3}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{line-height:1.15;margin:0 0 .4em}h1{font-size:22px}h2{font-size:19px}h3{font-size:16px}
+p{margin:0 0 .8em}a{color:var(--accent-ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--gold-ink);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.serif{font-family:var(--serif)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;transition:background .15s,border-color .15s,transform .1s;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}.btn.primary:hover{filter:brightness(1.07)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#253E32}
+.btn.ghost{background:transparent;border-color:transparent}.btn.ghost:hover{background:var(--surface2)}
+.btn.danger{color:var(--danger)}.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+.iconbtn:hover{background:var(--surface2);color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+.muted{color:var(--muted)}.small{font-size:14px}.tiny{font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:var(--surface2);color:var(--accent-ink);font-size:13px;font-weight:600;white-space:nowrap}
+.tag.gold{background:color-mix(in srgb,var(--gold) 40%,transparent);color:var(--gold-ink)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.tag.danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.sim{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 22%,transparent);border:1px dashed color-mix(in srgb,var(--gold-ink) 60%,transparent);border-radius:10px;padding:6px 10px;line-height:1.35}
+.field{display:grid;gap:6px;margin-bottom:14px}.field label{font-weight:600;font-size:14px}
+.input{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px;transition:border-color .15s}
+.input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea.input{resize:vertical;min-height:90px;line-height:1.5}
+.input.invalid{border-color:var(--danger)}
+.err{color:var(--danger);font-size:14px;min-height:0}.err:empty{display:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--forest);flex:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.fade{animation:fd .5s ease both}@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+.avatar{box-shadow:0 0 0 1px var(--av-ring);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;color:#F5F2E8;flex:none;border:0;cursor:pointer;padding:0}
+.avatar.lg{width:96px;height:96px;font-size:34px;border:4px solid var(--surface)}
+.avatar.sm{width:36px;height:36px;font-size:14px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}.empty svg{width:56px;height:56px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.stack>*+*{margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app" aria-live="off"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<style>
+/* landing */
+.lp-wrap{min-height:100vh;position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 50% -10%,light-dark(color-mix(in srgb,#D9C496 35%,transparent),color-mix(in srgb,#49654B 45%,transparent)),transparent 70%),var(--bg)}
+.lp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto;padding:16px 20px;position:relative;z-index:2}
+.hlogo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:none;border:0;cursor:pointer;padding:0}
+.hlogo .mark{width:40px;height:40px}.hlogo b{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.2px}
+.lp-hero{max-width:860px;margin:0 auto;padding:clamp(24px,7vh,70px) 20px 20px;text-align:center;position:relative;z-index:2}
+.lp-hero .mark{width:84px;height:84px;margin:0 auto 6px;display:block}
+.lp-name{font-family:var(--serif);font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1.05;margin:0}
+.lp-tag{color:var(--muted);margin:4px 0 28px;font-size:17px}
+.verse{font-family:var(--serif);font-size:clamp(26px,4.2vw,40px);line-height:1.25;font-weight:500;margin:10px auto 14px;max-width:780px;text-wrap:balance}
+.verse-ref{font-weight:700;color:var(--accent-ink);letter-spacing:.3px}
+.votd-label{display:inline-flex;align-items:center;gap:8px;color:var(--gold-ink);font-weight:600;font-size:14px}
+.lp-hero .fade:nth-child(2){animation-delay:.1s}.lp-hero .fade:nth-child(3){animation-delay:.2s}.lp-hero .fade:nth-child(4){animation-delay:.3s}
+.journey{max-width:980px;margin:0 auto;padding:24px 20px 10px;position:relative;z-index:2}
+.journey h2{text-align:center;font-family:var(--serif);font-size:clamp(26px,3.5vw,34px);margin-bottom:20px}
+.jcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.jcard{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 24px 24px;border-radius:24px;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.jcard:hover{transform:translateY(-3px);border-color:var(--accent)}.jcard:focus-visible{outline:3px solid var(--gold-ink);outline-offset:3px}
+.jcard svg{width:96px;height:96px}.jcard h3{font-family:var(--serif);font-size:28px;margin:6px 0 0}
+.jcard .jt{color:var(--gold-ink);font-weight:700;font-size:15px}.jcard .jv{font-size:13px;color:var(--muted)}
+.jcard p{color:var(--muted);max-width:36ch;margin:6px 0 12px}
+.jcard .btn{pointer-events:none}
+.lp-foot{text-align:center;padding:16px 20px 30px;position:relative;z-index:2}
+.found{max-width:680px;margin:20px auto 0;text-align:center;padding:24px 20px;border-top:1px solid var(--line)}
+.found q{font-family:var(--serif);font-size:22px;quotes:"\201C" "\201D"}
+.hills{position:absolute;left:0;right:0;bottom:0;height:260px;z-index:1;pointer-events:none;opacity:.55}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% 0,color-mix(in srgb,var(--sage) 30%,transparent),transparent 70%),var(--bg)}
+.auth .card{width:min(100%,460px);padding:28px}
+.auth h1{font-family:var(--serif);font-size:34px;text-align:center;margin-top:6px}
+.auth .sub{text-align:center;color:var(--muted);margin-bottom:20px}
+.pwwrap{position:relative}.pwwrap .input{padding-right:84px}.pwwrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent-ink);font-weight:600;font-size:14px;cursor:pointer;min-height:36px;padding:0 10px;border-radius:8px}
+.req{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:2px;font-size:13px;color:var(--muted)}.req li::before{content:"\25CB  "}.req li.ok{color:var(--accent-ink)}.req li.ok::before{content:"\2713  "}
+.chooser{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chooser label{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;font-size:14px}
+.chooser label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.chooser svg{width:30px;height:30px}
+</style>
+
+<style>
+/* shell */
+.shell{display:grid;grid-template-columns:250px minmax(0,640px) 320px;justify-content:center;gap:0 24px;min-height:100vh}
+.lnav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:16px 10px 16px 8px;overflow-y:auto}
+.lnav .hlogo{padding:6px 10px 14px}
+.nav a,.nav button{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:16px;font-weight:500;background:none;border:0;cursor:pointer;width:100%;text-align:left;min-height:44px}
+.nav a:hover,.nav button:hover{background:var(--surface2)}
+.nav [aria-current=page]{font-weight:700;color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.nav .ic{width:22px;height:22px}
+.nbadge{margin-left:auto;background:var(--gold);color:#253E32;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}.nbadge:empty{display:none}
+.lnav .plant{margin:10px 6px 0;min-height:50px;font-size:16px}
+.me-chip{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.me-chip .who{line-height:1.2;flex:1}.me-chip .who b{display:block;font-size:14px}.me-chip .who span{font-size:13px;color:var(--muted)}
+.center{border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh;padding-bottom:90px;background:var(--bg)}
+.phead{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.phead h1{margin:0;font-size:20px;flex:1}
+.sect{padding:18px}
+.rrail{position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 0 30px;display:flex;flex-direction:column;gap:14px}
+.rrail .card{padding:16px}.rrail h3{font-size:16px;margin-bottom:10px}
+.ritem{display:flex;gap:10px;align-items:center;padding:8px 0}.ritem+.ritem{border-top:1px solid var(--line)}
+.ritem .grow{flex:1;line-height:1.25}.ritem .grow b{display:block;font-size:14px}.ritem .grow span{font-size:13px;color:var(--muted)}
+.mtop,.bnav,.fab{display:none}
+@media (max-width:1180px){.shell{grid-template-columns:84px minmax(0,640px) 300px;gap:0 16px}.lnav .lbl,.lnav .hlogo b,.me-chip .who,.lnav .nbadge,.lnav .simnote{display:none}.lnav .plant .lbl{display:none}.lnav .plant{width:52px;height:52px;padding:0;margin:10px auto 0}.nav a,.nav button{justify-content:center;padding:10px}.me-chip{justify-content:center;border:0;background:none}}
+@media (max-width:1000px){.rrail{display:none}.shell{grid-template-columns:84px minmax(0,1fr)}}
+@media (max-width:700px){
+.shell{display:block}.lnav{display:none}.center{border:0}
+.mtop{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;padding:6px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.mtop .hlogo .mark{width:32px;height:32px}.mtop .hlogo b{font-size:20px}
+.phead{top:57px}
+.bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{display:grid;place-items:center;gap:2px;min-height:58px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600;position:relative}
+.bnav a[aria-current=page]{color:var(--accent-ink)}.bnav .ic{width:24px;height:24px}
+.bnav .nbadge{position:absolute;top:6px;left:55%;margin:0;padding:0 6px;font-size:11px}
+.fab{display:grid;place-items:center;position:fixed;right:16px;bottom:74px;z-index:21;width:58px;height:58px;border-radius:50%;border:0;background:var(--btn);color:var(--on-btn);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.fab .ic{width:28px;height:28px}
+}
+.drawer{position:fixed;inset:0;z-index:60;background:rgba(10,20,15,.45);display:flex}
+.drawer .panel{width:min(86vw,320px);background:var(--surface);height:100%;overflow-y:auto;padding:16px 12px;animation:sl .2s ease}@keyframes sl{from{transform:translateX(-100%)}}
+</style>
+
+<style>
+/* seeds */
+.votd-mini{margin:14px 18px 4px;padding:18px 20px;border-radius:18px;background:var(--hero);border:1px solid var(--hero-line);color:#F5F2E8;position:relative;overflow:hidden}
+.votd-mini .serif{font-size:22px;line-height:1.3}.votd-mini .verse-ref{color:var(--gold)}
+.votd-mini .votd-label{color:var(--gold)}
+.votd-mini::after{content:"";position:absolute;right:-30px;bottom:-40px;width:160px;height:160px;border-radius:50%;border:1px solid rgba(217,196,150,.35)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:12px 18px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.composer{padding:16px 18px;border-bottom:1px solid var(--line)}
+.cmp-row{display:flex;gap:12px}
+.cmp-row textarea{border:0;background:transparent;resize:none;min-height:72px;padding:8px 0;font-size:18px;width:100%;line-height:1.45}
+.cmp-row textarea:focus{outline:none;box-shadow:none}
+.cmp-fields{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:8px;margin:6px 0 0 56px}
+.cmp-fields .input{min-height:40px;padding:6px 12px;font-size:15px}
+.cmp-bar{display:flex;align-items:center;gap:6px;margin:10px 0 0 56px;flex-wrap:wrap}
+.cmp-bar .count{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cmp-bar .count.over{color:var(--danger);font-weight:700}
+.cmp-sub{margin-left:56px}
+.cmp-img{margin:10px 0 0 56px;position:relative;max-width:360px}.cmp-img img{width:100%;border-radius:14px;display:block;border:1px solid var(--line)}
+.cmp-img .iconbtn{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;width:36px;height:36px}
+.preview{margin:10px 0 0 56px;border:1.5px dashed var(--line);border-radius:16px;overflow:hidden}
+.result{margin:10px 0 0 56px;padding:12px 14px;border-radius:14px;font-size:15px}
+.result.ok{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent-ink)}
+.result.hold{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.result.no{background:color-mix(in srgb,var(--danger) 11%,transparent);color:var(--danger)}
+.result a{color:inherit;font-weight:700}
+@media (max-width:700px){.cmp-fields,.cmp-bar,.cmp-img,.preview,.result,.cmp-sub{margin-left:0}.cmp-fields{grid-template-columns:1fr}}
+.seed{display:flex;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);transition:background .15s}
+.seed:hover{background:color-mix(in srgb,var(--surface2) 40%,transparent)}
+.seed .body{flex:1}
+.shead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.3}
+.shead .nm{font-weight:700;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}.shead .nm:hover{text-decoration:underline}
+.shead .un,.shead .tm{color:var(--muted);font-size:14px}
+.shead .more{margin-left:auto;width:36px;height:36px}
+.sharedby{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px 56px}.sharedby .ic{width:16px;height:16px}
+.stext{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.sref{display:inline-flex;align-items:center;gap:6px;font-family:var(--serif);font-weight:700;font-size:17px;color:var(--accent-ink);background:color-mix(in srgb,var(--gold) 25%,transparent);padding:3px 12px;border-radius:10px;margin-bottom:8px}
+.sref .ic{width:16px;height:16px}
+.simg{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px}.simg img,.simg svg{display:block;width:100%;height:auto;max-height:420px;object-fit:cover}
+.quote{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:4px 0 8px;background:var(--surface);cursor:pointer}
+.quote .stext{font-size:15px}
+.pending{display:inline-flex;margin-bottom:8px}
+.acts{display:flex;justify-content:space-between;max-width:420px;margin-left:-10px}
+.act{display:inline-flex;align-items:center;gap:6px;min-height:40px;min-width:44px;padding:0 10px;border-radius:999px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums;transition:color .15s,background .15s}
+.act .ic{width:21px;height:21px}
+.act.amen:hover,.act.amen:focus-visible{color:var(--gold-ink);background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.act.amen[aria-pressed=true]{color:var(--gold-ink)}
+.act.amen[aria-pressed=true] .fillable{fill:var(--gold);stroke:var(--gold-ink)}
+.act.reply:hover,.act.reply:focus-visible,.act.share:hover,.act.share:focus-visible,.act.save:hover,.act.save:focus-visible{color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.act.share[aria-pressed=true],.act.save[aria-pressed=true]{color:var(--accent-ink)}
+.act.share[aria-pressed=true] .fillable,.act.save[aria-pressed=true] .fillable{fill:color-mix(in srgb,var(--accent) 35%,transparent)}
+.act.save[aria-pressed=true] .fillable{fill:var(--accent)}
+.act[aria-pressed=true]{font-weight:700}
+.pop .ic{animation:pop .45s ease}@keyframes pop{40%{transform:scale(1.28)}}
+.sprouting .sprout{transform-origin:12px 10.5px;animation:sprout .55s ease}@keyframes sprout{from{transform:scale(.2);opacity:.2}}
+.menu{position:absolute;right:8px;top:44px;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:6px;min-width:200px}
+.menu button{display:flex;width:100%;gap:10px;align-items:center;padding:10px 12px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:left;font-size:15px;min-height:42px}
+.menu button:hover{background:var(--surface2)}.menu .danger{color:var(--danger)}
+.thread .seed.main .stext{font-size:19px}
+.reply-item{margin-left:28px;border-left:2px solid var(--line)}
+.replying{font-size:14px;color:var(--muted);margin-bottom:4px}
+</style>
+
+<style>
+/* dashboards & pages */
+.welcome{padding:22px 18px 6px}.welcome h1{font-family:var(--serif);font-size:clamp(28px,4vw,36px);margin-bottom:4px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;padding:0 18px 18px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--accent);transform:translateY(-2px)}.tile:focus-visible{outline:2.5px solid var(--gold-ink);outline-offset:2px}
+.tile b{font-size:16px}.tile span{font-size:14px;color:var(--muted)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:18px 18px 10px}.sec-h h2{margin:0;font-size:20px}
+.path{list-style:none;margin:0;padding:0 18px 10px;position:relative}
+.path li{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:12px}
+.path li::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:repeating-linear-gradient(to bottom,var(--sage) 0 6px,transparent 6px 12px)}
+.path li:last-child::before{display:none}
+.path .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface);border:1.5px solid var(--sage);color:var(--accent)}
+.path li.seen .dot{background:color-mix(in srgb,var(--sage) 35%,transparent);border-color:var(--accent)}
+.path button.plink{all:unset;box-sizing:border-box;cursor:pointer;flex:1;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.path button.plink:hover{border-color:var(--accent)}.path button.plink:focus-visible{outline:2.5px solid var(--gold-ink)}
+.path b{display:block}.path span{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);padding:10px 14px;border-radius:12px;background:var(--surface2);margin:0 18px 14px}
+.vq{font-family:var(--serif);font-size:21px;line-height:1.35;border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:12px 0}
+.vq cite{display:block;font-style:normal;font-family:var(--sans);font-size:14px;color:var(--accent-ink);font-weight:700;margin-top:4px}
+details.faq{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 16px;margin:0 18px 10px}
+details.faq summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;list-style:none}
+details.faq summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--muted)}details.faq[open] summary::after{content:"\2212"}
+details.faq div{padding-bottom:14px;color:var(--muted)}
+.plan{display:flex;gap:12px;align-items:center}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.chipset{display:flex;gap:8px;flex-wrap:wrap}
+.memo .w{transition:color .2s}.memo .w.hid{color:transparent;background:var(--surface2);border-radius:4px}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;min-height:50px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;padding:0 14px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.cover{height:170px;position:relative}
+.cover svg{width:100%;height:100%;display:block}
+.pinfo{padding:0 18px 14px;position:relative}
+.pinfo .avatar.lg{margin-top:-52px}
+.pactions{position:absolute;right:18px;top:12px;display:flex;gap:8px}
+.pinfo h1{font-size:24px;margin:8px 0 0}
+.lock{display:flex;gap:10px;align-items:center;padding:12px 16px;margin:14px 18px;border-radius:14px;background:color-mix(in srgb,var(--sage) 22%,transparent);color:var(--accent-ink);font-size:14px;font-weight:500}
+.entry{padding:14px 18px;border-bottom:1px solid var(--line)}
+.entry h3{margin:0 0 4px}
+.circle{display:flex;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.circle .cic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;color:#F5F2E8}
+.circle .cic .ic{width:28px;height:28px}
+.notif{display:flex;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.notif.unread{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.notif .nic{width:36px;height:36px;display:grid;place-items:center;flex:none;color:var(--accent-ink)}.notif .nic .ic{width:26px;height:26px}
+.notif .nic.amen{color:var(--gold-ink)}
+.setg{border-bottom:1px solid var(--line);padding:18px}
+.setg h2{font-size:17px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;cursor:pointer}
+.toggle input{appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked{background:var(--btn)}.toggle input:checked::after{transform:translateX(18px)}
+.stat{padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}.stat b{display:block;font-size:28px;font-family:var(--serif)}
+.qitem{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface);margin-bottom:12px}
+.log{font-size:13px;font-family:ui-monospace,Menlo,monospace;color:var(--muted);border-top:1px solid var(--line);padding:6px 0}
+.brandgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;padding:18px}
+.brandgrid figure{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}
+.brandgrid .art{height:180px;display:grid;place-items:center;padding:20px}
+.brandgrid figcaption{padding:10px 14px;font-size:14px;font-weight:600;border-top:1px solid var(--line)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px 18px}.swatches div{flex:1 1 110px;border-radius:14px;border:1px solid var(--line);overflow:hidden;font-size:13px}.swatches div i{display:block;height:56px}.swatches div span{display:block;padding:6px 10px}
+/* modal & toast */
+.mback{position:fixed;inset:0;z-index:70;background:var(--scrim);display:grid;place-items:center;padding:16px;animation:fd .2s ease}
+.mbox{width:min(100%,560px);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:22px;position:relative}
+.mbox h2{font-family:var(--serif);font-size:28px;padding-right:40px}
+.mbox .x{position:absolute;right:10px;top:10px}
+.mbox .composer{border:0;padding:0}
+.opt{display:flex;gap:12px;align-items:center;width:100%;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;text-align:left;margin-bottom:10px;min-height:56px}
+.opt:hover{border-color:var(--accent)}.opt b{display:block}.opt span{font-size:14px;color:var(--muted)}
+.radio{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.radio:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.radio input{accent-color:var(--forest);width:18px;height:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:90;background:var(--toast-bg);color:var(--toast-ink);padding:12px 18px;border-radius:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:700px){#toast{bottom:90px}}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--surface2),var(--line),var(--surface2));background-size:200% 100%;animation:sk 1.2s linear infinite;margin:8px 0}@keyframes sk{to{background-position:-200% 0}}
+</style>
+
+<script>
+{
+/* ============ CONFIG (centralized brand + terminology) ============ */
+const CONFIG={
+ name:'The Garden',tagline:'Plant Seeds. Grow Together.',tagline2:'Rooted in Christ. Growing Together in Faith.',
+ foundational:{t:'I planted, Apollos watered, but God gave the growth.',ref:'1 Corinthians 3:6',tr:'ESV'},
+ palette:{deep:'#253E32',forest:'#49654B',sage:'#A6B59A',cream:'#F5F2E8',gold:'#D9C496'},
+ charLimit:500,maxImageMB:5,
+ terms:{feed:'Garden Feed',post:'Seed',posts:'Seeds',plant:'Plant a Seed',like:'Amen',share:'Share a Seed',replies:'Replies',saved:'Saved Seeds',trending:'Growing Seeds',followers:'Connections',groups:'Fellowship Circles',journal:'Prayer Closet'},
+ journeys:{
+  new:{name:'New Believer',tag:'Rooted in Christ.',insp:'2 Corinthians 5:17',desc:"I'm new to following Jesus, exploring my faith, or looking to build a strong foundation in Christ.",btn:'Begin My Walk'},
+  disciple:{name:'Disciple of Christ',tag:'Grow. Follow. Serve.',insp:'Matthew 16:24',desc:'I already follow Jesus and desire to deepen my relationship with God, strengthen my faith, and connect with other believers.',btn:'Strengthen My Walk'}},
+ categories:['Scripture','Testimony','Encouragement','Prayer Request','Bible Discussion','Reflection','Praise Report','Seeking Guidance'],
+ filters:[['foryou','For You'],['following','Following'],['Scripture','Scripture'],['Prayer Request','Prayer Requests'],['Testimony','Testimonies'],['Encouragement','Encouragement'],['Bible Discussion','Bible Discussions']],
+ discipline:[['First minor violation','Warning'],['Second violation','24-hour posting restriction'],['Third violation','7-day suspension'],['Repeated violations','Permanent ban after human review'],['Severe violation','Immediate restriction pending review']],
+ statuses:['Active','Warned','Posting Restricted','Temporarily Suspended','Pending Review','Permanently Banned']
+};
+const T=CONFIG.terms;
+/* Scripture: King James Version (public domain). Texts checked against the KJV. */
+const KJV='KJV';
+const VERSES=[
+ ['Lamentations 3:22–23',"It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],
+ ['Psalm 1:3','And he shall be like a tree planted by the rivers of water, that bringeth forth his fruit in his season; his leaf also shall not wither; and whatsoever he doeth shall prosper.'],
+ ['John 15:5','I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing.'],
+ ['Isaiah 40:31','But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.'],
+ ['Proverbs 3:5–6','Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.'],
+ ['Matthew 11:28','Come unto me, all ye that labour and are heavy laden, and I will give you rest.'],
+ ['Psalm 119:105','Thy word is a lamp unto my feet, and a light unto my path.'],
+ ['Joshua 1:9','Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.'],
+ ['Romans 8:28','And we know that all things work together for good to them that love God, to them who are the called according to his purpose.'],
+ ['2 Corinthians 5:17','Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.'],
+ ['Psalm 46:10','Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.']
+];
+const VTEXT={'Philippians 4:6–7':'Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.','Matthew 16:24':'Then said Jesus unto his disciples, If any man will come after me, let him deny himself, and take up his cross, and follow me.','John 9:25':'He answered and said, Whether he be a sinner or no, I know not: one thing I know, that, whereas I was blind, now I see.','Ephesians 4:29':'Let no corrupt communication proceed out of your mouth, but that which is good to the use of edifying, that it may minister grace unto the hearers.','Galatians 6:1':'Brethren, if a man be overtaken in a fault, ye which are spiritual, restore such an one in the spirit of meekness; considering thyself, lest thou also be tempted.'};
+VERSES.forEach(([r,t])=>VTEXT[r]=t);
+const dayIdx=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
+const votd=()=>{const [ref,t]=VERSES[dayIdx()%VERSES.length];return {ref,t}};
+const BOOKS='Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samuel 2Samuel 1Kings 2Kings 1Chronicles 2Chronicles Ezra Nehemiah Esther Job Psalm Psalms Proverbs Ecclesiastes Song_of_Solomon Song_of_Songs Isaiah Jeremiah Lamentations Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matthew Mark Luke John Acts Romans 1Corinthians 2Corinthians Galatians Ephesians Philippians Colossians 1Thessalonians 2Thessalonians 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation'.split(' ').map(b=>b.replace(/_/g,' ').replace(/^(\d)/,'$1 ').toLowerCase());
+function validRef(r){const m=r.trim().match(/^((?:[1-3]\s?)?[A-Za-z][A-Za-z ]*?)\s+(\d{1,3})(?::(\d{1,3})(?:\s?[–-]\s?(\d{1,3}))?)?$/);if(!m)return false;const b=m[1].replace(/^([1-3])\s?/,'$1 ').toLowerCase().trim();return BOOKS.includes(b)}
+
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s),byId=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const H=36e5,NOW=Date.now();
+function ago(ts){const s=(Date.now()-ts)/1e3;if(s<60)return 'now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';const d=new Date(ts);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+const hashPw=p=>{let h=5381;for(const c of p)h=(h*33^c.charCodeAt(0))>>>0;return 'sim$'+h.toString(36)}; // demo only — not secure
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ============ SVG: brand marks ============ */
+const leafP=(x,y,r,s=1)=>`<path d="M0 0Q4.5-4 10 0Q4.5 4 0 0Z" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`;
+function markSVG(o={}){const c=o.cross||'var(--mark-cross)',l=o.leaf||'var(--mark-leaf)',l2=o.leaf2||'var(--mark-leaf2)',r=o.ring||'var(--mark-ring)';
+ return `<svg class="mark" viewBox="0 0 64 64" role="img" aria-label="${esc(o.label||'The Garden logo')}"><circle cx="32" cy="32" r="29" fill="none" stroke="${r}" stroke-width="1.5"/><path d="M32 11v41M23.5 21.5h17" stroke="${c}" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M32 53c-8-2-12.5-8-10.5-14.5 1.4-4.5 6-6.2 8.2-3.6M32 53c8-2 12.5-8 10.5-14.5-1.4-4.5-6-6.2-8.2-3.6" fill="none" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/><g fill="${l}">${leafP(22,44,-120,.95)}${leafP(23.5,37,-165,.8)}${leafP(42,44,-60,.95)}${leafP(40.5,37,-15,.8)}${leafP(30.3,34.8,-150,.6)}${leafP(33.7,34.8,-30,.6)}</g><g fill="${l2}">${leafP(32,53,-140,.7)}${leafP(32,53,-40,.7)}</g></svg>`}
+function nbLogo(label='New Believer logo'){return `<svg viewBox="0 0 64 64" role="img" aria-label="${label}"><circle cx="32" cy="32" r="29" fill="color-mix(in srgb,#A6B59A 18%,transparent)" stroke="#A6B59A" stroke-width="1.6"/><path d="M32 12v22M25 19h14" stroke="var(--mark-leaf)" stroke-width="3" stroke-linecap="round"/><path d="M19 48.5c8-3 18-3 26 0" stroke="#A6B59A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 47v-9" stroke="var(--mark-leaf)" stroke-width="2" stroke-linecap="round"/><g fill="#A6B59A">${leafP(32,41,-150,1.05)}</g><g fill="#49654B">${leafP(32,40,-30,1.05)}</g><circle cx="32" cy="32" r="24.5" fill="none" stroke="#F5F2E8" stroke-opacity=".0"/></svg>`}
+function dcLogo(label='Disciple of Christ logo'){const rays=[-70,-45,-20,20,45,70].map(a=>{const rad=(a-90)*Math.PI/180,x1=32+Math.cos(rad)*12,y1=22+Math.sin(rad)*12,x2=32+Math.cos(rad)*18,y2=22+Math.sin(rad)*18;return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`}).join('');
+ return `<svg viewBox="0 0 64 64" role="img" aria-label="${label}"><circle cx="32" cy="32" r="29" fill="color-mix(in srgb,#D9C496 18%,transparent)" stroke="#D9C496" stroke-width="1.6"/><g stroke="#D9C496" stroke-width="1.6" stroke-linecap="round">${rays}</g><path d="M32 11v24M26 17.5h12" stroke="var(--mark-leaf)" stroke-width="3" stroke-linecap="round"/><path d="M15 40.5c5.5-3 11.5-3 17 0 5.5-3 11.5-3 17 0v8c-5.5-3-11.5-3-17 0-5.5-3-11.5-3-17 0z" fill="#F5F2E8" stroke="var(--mark-leaf)" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 40.5v8M19 43.5c3.5-1.5 7-1.5 10 0M35 43.5c3-1.5 6.5-1.5 10 0" stroke="#A6B59A" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>`}
+const wordmark=(size=24)=>`<b style="font-family:var(--serif);font-size:${size}px;font-weight:700">The Garden</b>`;
+function faviconSVG(){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#253E32"/><path d="M16 5v22M11 10h10" stroke="#F5F2E8" stroke-width="2.6" stroke-linecap="round"/><path d="M16 27c-4-1-6-4-5-7.5M16 27c4-1 6-4 5-7.5" stroke="#A6B59A" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M11 20q-3-1-4-4 3 0 4 4zM21 20q3-1 4-4-3 0-4 4z" fill="#A6B59A"/></svg>`}
+function appIconSVG(){return `<svg viewBox="0 0 120 120" role="img" aria-label="App icon"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d4a3b"/><stop offset="1" stop-color="#1d3127"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#ag)"/><g transform="translate(20 20) scale(1.25)">${markSVG({cross:'#F5F2E8',leaf:'#A6B59A',leaf2:'#49654B',ring:'#D9C496'}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></svg>`}
+
+/* ============ SVG: interaction + nav icons ============ */
+const sv=(p,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
+const ICON={
+ PrayingHandsIcon:`<path class="fillable" d="M12 2.8C10.2 4.2 8.4 7.6 7.8 11.2l-.6 4.4L5 17.8l2.8 3.4 4.2-2.8 4.2 2.8 2.8-3.4-2.2-2.2-.6-4.4C15.6 7.6 13.8 4.2 12 2.8z"/><path d="M12 3.3v15.1M8.9 12.6c1.2.3 2.2 1.1 3.1 2.5M15.1 12.6c-1.2.3-2.2 1.1-3.1 2.5M7.2 15.6l2.3 3.4M16.8 15.6l-2.3 3.4"/>`,
+ CloudReplyIcon:`<path class="fillable" d="M7.4 18.6h9.2a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 9.7a4.5 4.5 0 0 0 .8 8.9z"/>`,
+ SeedIcon:`<path class="fillable" d="M12 21.2c-3.2 0-5-2.5-5-5.2 0-3 2.4-5.1 5-5.6 2.6.5 5 2.6 5 5.6 0 2.7-1.8 5.2-5 5.2z"/><path d="M12 13c-.8 2-.8 4.4 0 6.3"/><g class="sprout"><path d="M12 10.4V6.6"/><path d="M12 7.6c-.5-2.2-2.2-3.5-4.3-3.4.3 2 1.9 3.4 4.3 3.4zM12 6.9c.5-2 2.2-3.2 4.2-3 -.3 2-2 3.1-4.2 3z"/></g>`,
+ SavedSeedIcon:`<path class="fillable" d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.2L6 21V4.5a1 1 0 0 1 1-1z"/>`,
+ home:`<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>`,
+ feed:`<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>`,
+ explore:`<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>`,
+ study:`<path d="M3.5 6c3-1.5 6-1.5 8.5 0v13c-2.5-1.5-5.5-1.5-8.5 0zM20.5 6c-3-1.5-6-1.5-8.5 0v13c2.5-1.5 5.5-1.5 8.5 0z"/>`,
+ devo:`<circle cx="12" cy="14" r="4"/><path d="M12 4v2.5M4.5 14H3M21 14h-1.5M6.6 8.6 5.5 7.5M17.4 8.6l1.1-1.1M3 20h18"/>`,
+ circles:`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9.5" r="2.2"/><path d="M8 16.5c.8-2 2.3-3 4-3s3.2 1 4 3"/>`,
+ closet:`<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M12 3.5v17M10 12h.01M14 12h.01"/>`,
+ bell:`<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0"/>`,
+ user:`<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/>`,
+ gear:`<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.3"/>`,
+ shield:`<path d="M12 3 5 6v5.5c0 4.5 3 8 7 9.5 4-1.5 7-5 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>`,
+ palette:`<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/><path d="M12 20.5c-1.5 0-2-1.5-1-2.5s.5-3 2-3h3"/>`,
+ plus:`<path d="M12 5v14M5 12h14"/>`, x:`<path d="M6 6l12 12M18 6 6 18"/>`, more:`<circle cx="6" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18" cy="12" r=".9"/>`,
+ menu:`<path d="M4 7h16M4 12h16M4 17h16"/>`, sun:`<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>`,
+ moon:`<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>`, image:`<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>`,
+ book:`<path d="M5 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM5 17.5a2 2 0 0 1 2-2h11"/>`, lock:`<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>`,
+ flag:`<path d="M5 21V4M5 4.5h11l-2 4 2 4H5"/>`, block:`<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>`, mute:`<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4zM16 9.5l5 5M21 9.5l-5 5"/>`,
+ edit:`<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>`, trash:`<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>`, check:`<path d="m5 12.5 4.5 4.5L19 7.5"/>`,
+ back:`<path d="M19 12H5M11 6l-6 6 6 6"/>`, logout:`<path d="M14 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H14M10 12h10M16.5 8.5 20 12l-3.5 3.5"/>`,
+ megaphone:`<path d="M4 10v4h3l8 4V6L7 10zM18 9.5a3.5 3.5 0 0 1 0 5"/>`, at:`<circle cx="12" cy="12" r="3.5"/><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.5 6.9"/>`,
+ eye:`<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>`,
+ sprout:`<path d="M12 20v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-3.5 2.5-5.5 6.5-5.5 0 3.5-2.5 5.5-6.5 5.5z"/>`
+};
+const ic=(n,cls)=>sv(ICON[n],cls);
+
+/* ============ sample data (fictional users & content) ============ */
+const USERS={
+ graceinbloom:{name:'Grace Okafor',bio:'Nurse and mom of two, learning to trust Him one early morning at a time.',verse:'Lamentations 3:22–23',journey:'disciple',color:'#49654B',cover:'#A6B59A',testimony:''},
+ dreyes:{name:'Daniel Reyes',bio:'Following Jesus since spring. Asking a lot of questions.',verse:'2 Corinthians 5:17',journey:'new',color:'#7a6a3a',cover:'#D9C496',testimony:'A friend invited me to read the Gospel of John with him. Somewhere around chapter 3 I realized I was not reading about a stranger.'},
+ miriamhale:{name:'Miriam Hale',bio:'Retired teacher. Tea, Psalms, and a long prayer list.',verse:'Psalm 46:10',journey:'disciple',color:'#253E32',cover:'#49654B',testimony:''},
+ sampark:{name:'Samuel Park',bio:'Youth leader. Coffee. Currently living in the book of Romans.',verse:'Romans 8:28',journey:'disciple',color:'#5c4f7a',cover:'#A6B59A',testimony:''},
+ ruthadeyemi:{name:'Ruth Adeyemi',bio:'Writing about grace in ordinary days.',verse:'Psalm 1:3',journey:'disciple',color:'#8a4f3a',cover:'#D9C496',testimony:''},
+ pastoreli:{name:'Eli Thompson',bio:'Pastor of a small church plant. Here to encourage you.',verse:'Matthew 11:28',journey:'disciple',color:'#2f5566',cover:'#253E32',testimony:''},
+ jonahw:{name:'Jonah Whitfield',bio:'Reading the Gospel of John one chapter a day.',verse:'Psalm 119:105',journey:'new',color:'#4b6b2e',cover:'#A6B59A',testimony:''}
+};
+const DEMO_ACCOUNTS={hannah:{first:'Hannah',last:'Brooks',username:'hannah',email:'hannah@example.com',pw:hashPw('Garden123!'),journey:'disciple',bio:'Small-group leader. Gardener in every sense.',verse:'John 15:5'},newleaf:{first:'Noah',last:'Lee',username:'newleaf',email:'noah@example.com',pw:hashPw('Garden123!'),journey:'new',bio:'Brand new to all of this. Glad to be here.',verse:'2 Corinthians 5:17'}};
+function sampleSeeds(){return [
+ {id:'s1',a:'graceinbloom',cat:'Scripture',ref:'Lamentations 3:22–23',t:'Read this before my shift this morning and needed it more than I knew. His mercies are new every morning, even the mornings that start at 5am.',ts:NOW-1.2*H,amens:48,replies:[{id:'r1',a:'miriamhale',t:'Praying for strength for you and every nurse on shift today.',ts:NOW-1*H}]},
+ {id:'s2',a:'dreyes',cat:'Seeking Guidance',t:"Honest question from someone who's only been following Jesus for a few months: how do you actually start reading the Bible? I opened to Genesis and got lost somewhere in Leviticus. Where did you start?",ts:NOW-2.5*H,amens:31,replies:[{id:'r2',a:'sampark',t:'Totally normal! Try the Gospel of John first. It was written so that you might believe (John 20:31). One chapter a day.',ts:NOW-2.2*H},{id:'r3',a:'miriamhale',t:'Mark is short and fast-moving too. And ask questions as you go. That is how we all learn.',ts:NOW-2*H},{id:'r4',a:'jonahw',to:'sampark',t:'Doing exactly this right now. Day 9 of John!',ts:NOW-1.8*H}]},
+ {id:'s3',a:'miriamhale',cat:'Prayer Request',ref:'Philippians 4:6–7',t:'Please pray for my sister Anne, who starts chemotherapy on Thursday. Praying for peace for her and wisdom for her doctors. Thank you, Garden family.',ts:NOW-4*H,amens:112,replies:[{id:'r5',a:'pastoreli',t:'Praying for Anne by name this evening.',ts:NOW-3.5*H}]},
+ {id:'s4',a:'pastoreli',cat:'Encouragement',ref:'Matthew 11:28',t:"If you missed your quiet time today, you haven't missed God. He isn't keeping score. He's inviting you back. Sit with Him for five minutes tonight.",ts:NOW-6*H,amens:203,replies:[]},
+ {id:'s5',a:'ruthadeyemi',cat:'Testimony',img:{svg:'river'},t:'Two years ago I walked into a church for the first time because a coworker invited me to a potluck. This morning I was baptized. God used a casserole and a kind invitation to change my life.',ts:NOW-9*H,amens:340,replies:[{id:'r6',a:'graceinbloom',t:'This made me cry happy tears. Welcome to the family, Ruth!',ts:NOW-8*H}]},
+ {id:'s6',a:'sampark',cat:'Bible Discussion',t:"Our youth group is studying Romans 8 this month. What stands out to you most in this chapter? For me it's verse 1. 'No condemnation' still stops me in my tracks.",ts:NOW-14*H,amens:76,replies:[]},
+ {id:'s7',a:'graceinbloom',cat:'Praise Report',t:"Praise report: my son's surgery went well and he's home resting. Thank you to everyone who prayed this week.",ts:NOW-20*H,amens:189,replies:[]},
+ {id:'s8',a:'jonahw',cat:'Reflection',ref:'John 9:25',t:"Day 9 of reading John. The man born blind: 'one thing I know, that, whereas I was blind, now I see.' That's my whole story right there.",ts:NOW-26*H,amens:95,replies:[]},
+ {id:'s9',a:'miriamhale',cat:'Scripture',ref:'Psalm 1:3',img:{svg:'tree'},t:'The old oak by our church has seen eighty winters. Roots first, then fruit, in its season.',ts:NOW-31*H,amens:150,replies:[]}
+].map(s=>({amened:false,saved:false,shared:false,sharesN:Math.floor(s.amens/9),status:'live',...s}))}
+const CIRCLES=[
+ {id:'c1',name:'Morning Prayer Circle',kind:'Prayer group',members:128,color:'#49654B',icon:'PrayingHandsIcon',about:'Weekday mornings at 6:30. Bring your requests and your coffee.',ann:'This week we are praying through Psalm 23, one verse each morning.'},
+ {id:'c2',name:'Romans Road Study',kind:'Group Bible study',members:42,color:'#253E32',icon:'study',about:'A 16-week walk through Romans. Thursdays, 7pm Eastern.',ann:'Week 6: Romans 8. Read it twice before Thursday.'},
+ {id:'c3',name:'New Roots',kind:'New believers',members:86,color:'#8a7339',icon:'sprout',about:'A gentle place for new believers to ask anything.',ann:'Q&A night: "What is baptism, and should I be baptized?"'},
+ {id:'c4',name:'Mothers in the Word',kind:'Topic discussion',members:61,color:'#8a4f3a',icon:'book',about:'Short daily readings for busy mornings and long nights.',ann:'New reading plan starts Monday: Proverbs 31 and beyond.'},
+ {id:'c5',name:'Morning Watch',kind:'Accountability group',members:24,color:'#2f5566',icon:'shield',about:'Small accountability groups of 3 to 5 who check in weekly.',ann:'Group sign-ups for January are open.'},
+ {id:'c6',name:'Grief & Hope',kind:'Support and prayer',members:39,color:'#5c4f7a',icon:'devo',about:'For those walking through loss, with gentleness and hope.',ann:'Shared prayer time this Sunday at 4pm Eastern.'}
+];
+const LESSONS=[
+ {id:'jesus',t:'Who is Jesus Christ?',s:'Jesus is the eternal Son of God who became a man, lived without sin, died on the cross for our sins, and rose again on the third day. Christians follow Him not as a distant teacher but as the living Lord who knows them by name.',v:[['John 1:14','And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth.'],['John 14:6','Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me.']]},
+ {id:'salvation',t:'Understanding salvation',s:'Salvation means being rescued from sin and brought into a restored relationship with God. It is received by trusting in Jesus, who He is and what He has done, rather than earned by our effort.',v:[['John 3:16','For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.'],['Romans 10:9','That if thou shalt confess with thy mouth the Lord Jesus, and shalt believe in thine heart that God hath raised him from the dead, thou shalt be saved.']]},
+ {id:'grace',t:'Understanding grace',s:'Grace is God’s undeserved kindness. We do not come to God because we have cleaned ourselves up; He welcomes us and then grows us.',v:[['Ephesians 2:8–9','For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast.']]},
+ {id:'forgiveness',t:'Understanding forgiveness',s:'Through Jesus, God fully forgives those who confess their sin to Him. Having been forgiven, we are invited to forgive others.',v:[['1 John 1:9','If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.'],['Colossians 3:13','Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye.']]},
+ {id:'pray',t:'How to pray',s:'Prayer is simply talking with God: praising Him, thanking Him, confessing, and asking. There is no special vocabulary required. Jesus gave a model prayer to help us begin.',v:[['Matthew 6:9','After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name.'],['Philippians 4:6–7',VTEXT['Philippians 4:6–7']]]},
+ {id:'read',t:'How to read the Bible',s:'Start small and steady: one chapter a day from a Gospel such as John or Mark. Read slowly, ask what it shows you about God, and talk to Him about it.',v:[['Psalm 119:105',VTEXT['Psalm 119:105']],['2 Timothy 3:16','All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness:']]},
+ {id:'spirit',t:'Understanding the Holy Spirit',s:'The Holy Spirit is God present with believers: comforting, teaching, and growing Christlike character in us over time.',v:[['John 14:26','But the Comforter, which is the Holy Ghost, whom the Father will send in my name, he shall teach you all things, and bring all things to your remembrance, whatsoever I have said unto you.'],['Galatians 5:22–23','But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law.']]},
+ {id:'baptism',t:'Understanding baptism',s:'Jesus commanded His followers to be baptized. Baptism is an outward picture of new life in Christ. Talk with a local pastor about taking this step.',v:[['Matthew 28:19','Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost:'],['Romans 6:4','Therefore we are buried with him by baptism into death: that like as Christ was raised up from the dead by the glory of the Father, even so we also should walk in newness of life.']]},
+ {id:'relationship',t:'Building a relationship with God',s:'Like any relationship, it grows through time together: prayer, Scripture, worship, and obedience. Abiding in Christ is the source of growth.',v:[['John 15:5',VTEXT['John 15:5']]]},
+ {id:'church',t:'Finding a church',s:'Faith grows best in community. Look for a church that teaches the Bible clearly, centers on Jesus, and welcomes questions. Visit a few times before deciding.',v:[['Hebrews 10:24–25','And let us consider one another to provoke unto love and to good works: Not forsaking the assembling of ourselves together, as the manner of some is; but exhorting one another: and so much the more, as ye see the day approaching.'],['Acts 2:42','And they continued stedfastly in the apostles’ doctrine and fellowship, and in breaking of bread, and in prayers.']]}
+];
+const PLANS={new:[{id:'p-john',n:'Gospel of John',d:21},{id:'p-found',n:'Foundations of faith',d:14},{id:'p-psalm',n:'Psalms of comfort',d:7}],disciple:[{id:'p-rom',n:'Romans',d:16},{id:'p-ps30',n:'Through the Psalms',d:30},{id:'p-sermon',n:'The Sermon on the Mount',d:7}]};
+const DEVOS=[{id:'d1',t:'Roots before fruit',ref:'John 15:5',body:'A gardener does not shout at a branch to make it bear fruit. He tends the vine. Jesus does not ask us to manufacture spiritual growth by effort alone; He invites us to abide, to stay connected to Him through prayer, His Word, and His people. Fruit is what happens on a healthy branch. Today, before you try to do more for God, spend a few quiet minutes simply being with Him.',prompt:'Where have you been striving for fruit while neglecting the vine?'},{id:'d2',t:'New every morning',ref:'Lamentations 3:22–23',body:'Jeremiah wrote these words in a season of ruin, not comfort. His hope was not in his circumstances but in God’s character. Mercy that is new every morning means yesterday’s failures do not have the final word today.',prompt:'What would it look like to receive today’s mercy instead of carrying yesterday’s regret?'}];
+const FAQ=[['Do I have to clean up my life before coming to Jesus?','No. Jesus invites the weary and burdened to come to Him as they are (Matthew 11:28). Growth follows grace, not the other way around.'],['What if I still have doubts?','Doubts are common, even among longtime believers. Bring them honestly to God and to trusted Christians. One father in the Gospels prayed, "Lord, I believe; help thou mine unbelief" (Mark 9:24).'],['Which Bible translation should I read?','Choose a readable modern translation you will actually read. This preview shows the King James Version because it is in the public domain; licensed translations can be added later.'],['Do I need to go to church?','Scripture encourages believers to gather regularly for worship and mutual encouragement (Hebrews 10:24–25). The Garden is meant to complement a local church, not replace it.']];
+const TOPICS=['Prayer','Faith','Grace','Identity in Christ','Forgiveness','Anxiety and peace','Serving others','Holiness'];
+const BOOKSTUDY=['Genesis','Psalms','Proverbs','Isaiah','Matthew','Mark','John','Acts','Romans','Ephesians','Philippians','James'];
+const ENC=['You are not behind. God is patient, and He finishes what He starts.','Small, steady faithfulness grows deep roots.','Someone in your life needs the encouragement you almost didn’t send. Send it.','Rest is not wasted time when it is spent with Him.'];
+
+function scene(k){if(k==='tree')return `<svg viewBox="0 0 600 340" role="img" aria-label="Illustration of a large oak tree beside a stream"><rect width="600" height="340" fill="#e9e4d2"/><circle cx="470" cy="80" r="40" fill="#D9C496"/><path d="M0 250Q150 220 300 245T600 235V340H0z" fill="#A6B59A"/><path d="M0 290Q200 270 600 290V340H0z" fill="#8fa684"/><path d="M60 300q120-20 260-6t280 4" stroke="#cfdcd5" stroke-width="10" fill="none"/><path d="M285 255v-90M285 200l-35-30M285 185l40-35M285 220l28-18" stroke="#5c4a32" stroke-width="12" stroke-linecap="round"/><g fill="#49654B"><circle cx="285" cy="120" r="62"/><circle cx="230" cy="150" r="44"/><circle cx="345" cy="150" r="46"/></g><g fill="#253E32" opacity=".5"><circle cx="300" cy="140" r="30"/><circle cx="250" cy="165" r="22"/></g></svg>`;
+ return `<svg viewBox="0 0 600 340" role="img" aria-label="Illustration of sunrise over a river and hills"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e6c4"/><stop offset="1" stop-color="#F5F2E8"/></linearGradient></defs><rect width="600" height="340" fill="url(#sk)"/><circle cx="300" cy="200" r="60" fill="#D9C496"/><path d="M0 210Q120 150 240 200T600 180V340H0z" fill="#A6B59A"/><path d="M0 250Q180 210 330 250T600 240V340H0z" fill="#49654B"/><path d="M180 340Q260 280 300 255q40 25 120 85z" fill="#bcd0cf"/><path d="M270 300h60M260 320h80" stroke="#F5F2E8" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`}
+function coverSVG(c1,c2){return `<svg viewBox="0 0 640 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="170" fill="${c2}"/><path d="M0 120Q160 70 320 110T640 90V170H0z" fill="${c1}" opacity=".55"/><path d="M0 150Q200 120 380 145T640 135V170H0z" fill="${c1}"/><circle cx="540" cy="50" r="26" fill="#F5F2E8" opacity=".5"/></svg>`}
+
+/* ============ state ============ */
+const KEY='garden-preview-v1';
+let S={};
+function fresh(){return {theme:null,user:null,remember:true,accounts:{},seeds:sampleSeeds(),follows:['graceinbloom','pastoreli'],blocked:[],muted:[],notifs:[
+ {id:'n1',type:'follow',from:'graceinbloom',text:'added you to her Connections',ts:NOW-.5*H,read:false},
+ {id:'n2',type:'mention',from:'sampark',text:'mentioned you in a Bible Discussion: "Would love to hear what you think about Romans 8."',ts:NOW-3*H,read:false,seed:'s6'},
+ {id:'n3',type:'circle',from:'c1',text:'Morning Prayer Circle posted an announcement: praying through Psalm 23 this week.',ts:NOW-7*H,read:false},
+ {id:'n4',type:'mod',text:'The Community Guidelines were updated. Take a moment to review them.',ts:NOW-30*H,read:true}],
+ prayers:[{id:'p1',kind:'Prayer',title:'For Anne’s treatment',body:'Lord, give Anne peace this week and give her doctors wisdom.',ts:NOW-20*H,answered:false},{id:'p2',kind:'Answered',title:'Job interview',body:'Prayed for weeks about the new role. Got the call today. Thank You, Lord.',ts:NOW-5*24*H,answered:true}],
+ circles:['c1'],lessonsSeen:[],plans:{},goals:[{id:'g1',t:'Read one chapter a day',done:false},{id:'g2',t:'Memorize Psalm 119:105',done:false}],savedDevos:[],savedVerses:['Psalm 46:10'],appeals:[],reports:[],account:{status:'Active'},
+ notifPrefs:{amen:true,reply:true,share:true,follow:true,mention:true,circle:true,mod:true},privacy:{showJourney:true,replies:'everyone'},
+ modQueue:[
+  {id:'q1',src:'AI-flagged',a:'promo_bot_77',t:'Buy 1,000 followers now and grow your ministry FAST!!! http://example.invalid',reason:'Spam / scam link',state:'pending'},
+  {id:'q2',src:'User report',a:'stormcloud',t:"You're an idiot if you actually believe that.",reason:'Harassment',state:'pending'},
+  {id:'q3',src:'AI-flagged',a:'tiredmama',t:"I struggle with anger and I hate how I talk to my kids lately. Please pray for me.",reason:'Possible hostile language (likely false positive)',state:'pending'}],
+ modLog:[],modStatuses:{promo_bot_77:'Active',stormcloud:'Warned',tiredmama:'Active'},modViolations:{promo_bot_77:0,stormcloud:1,tiredmama:0}}}
+let V={view:'landing',arg:null,filter:'foryou',guest:false,pending:null,modal:null,menu:null,pop:null,replyTo:null,ptab:'seeds',closetFilter:'All',closetQ:'',q:'',memo:0,drawer:false,notifTab:'all'};
+const persist=()=>{try{const o={...S};if(!S.remember)o.user=null;localStorage.setItem(KEY,JSON.stringify(o));if(!S.remember&&S.user)sessionStorage.setItem(KEY+'-u',JSON.stringify(S.user));else sessionStorage.removeItem(KEY+'-u')}catch(e){}};
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)return {...fresh(),...JSON.parse(raw)}}catch(e){}return null}
+const me=()=>S.user?.username||null;
+function profile(u){if(u===me())return {name:S.user.first+' '+S.user.last,bio:S.user.bio||'',verse:S.user.verse||'',journey:S.user.journey,color:'#49654B',cover:S.user.cover||'#A6B59A',testimony:S.user.testimony||'',self:true};return USERS[u]||{name:u,bio:'',journey:'disciple',color:'#777',cover:'#A6B59A'}}
+const initials=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const avatar=(u,cls='')=>{const p=profile(u);return `<button class="avatar ${cls}" style="background:${p.color}" data-act="profile" data-arg="${esc(u)}" aria-label="View ${esc(p.name)}'s profile">${esc(initials(p.name))}</button>`};
+const journeyName=j=>CONFIG.journeys[j]?.name||'';
+
+/* ============ moderation (SIMULATED — demonstration only) ============ */
+const MOD={reject:[[/\bidiot\b|\bstupid\b|\bloser\b|\bworthless\b|\bshut up\b/i,'Bullying and harassment'],[/\bi hate you\b|\bkill you\b|\bhurt you\b/i,'Threats and hostility'],[/\bf+u+c+k|\bsh[i1]t\b|\bb[i1]tch\b/i,'Abusive profanity'],[/\bbuy \d[\d,]* followers\b|\bwire me\b|\bsend (me )?gift cards?\b/i,'Spam and scams']],
+ hold:[[/https?:\/\//i,'Contains a link'],[/\bcrypto\b|\binvestment opportunit|\bguaranteed (income|returns)\b/i,'Possible financial solicitation']]};
+function moderate(text){
+ // Production: if the moderation service is unavailable, hold for review instead of publishing.
+ for(const [re,why] of MOD.reject)if(re.test(text))return {d:'reject',why};
+ for(const [re,why] of MOD.hold)if(re.test(text))return {d:'hold',why};
+ const letters=text.replace(/[^A-Za-z]/g,'');if(letters.length>24&&letters.replace(/[^A-Z]/g,'').length/letters.length>.7)return {d:'hold',why:'Excessive capital letters'};
+ return {d:'approve'}}
+const canPost=()=>!['Posting Restricted','Temporarily Suspended','Permanently Banned','Pending Review'].includes(S.account.status);
+
+/* ============ toast & persistence glue ============ */
+let tt;function toast(m){const t=byId('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;persist()}
+const isDark=()=>{const a=document.documentElement.dataset.theme;if(a==='dark'||a==='light')return a==='dark';return matchMedia('(prefers-color-scheme: dark)').matches};
+const unread=()=>S.notifs.filter(n=>!n.read).length;
+
+/* ============ navigation ============ */
+const AUTH_ONLY=['prayer','notifications','saved','settings'];
+function go(view,arg=null){V.view=view;V.arg=arg;V.menu=null;V.drawer=false;if(view!=='seed')V.replyTo=null;render();scrollTo(0,0);const h=document.querySelector('#app h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
+function needAccount(what){if(S.user)return false;V.modal={type:'needAccount',what};render();return true}
+
+/* ============ VIEWS: landing ============ */
+function themeBtn(){const d=isDark();return `<button class="iconbtn" data-act="theme" aria-label="Switch to ${d?'light':'dark'} mode" title="Switch to ${d?'light':'dark'} mode">${ic(d?'sun':'moon')}</button>`}
+function hills(){return `<svg class="hills" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150Q240 70 480 130T960 110T1440 120V260H0z" fill="color-mix(in srgb,var(--sage) 45%,transparent)"/><path d="M0 200Q300 140 640 190T1440 170V260H0z" fill="color-mix(in srgb,var(--forest) 30%,transparent)"/></svg>`}
+function landing(){const v=votd();const d=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ return `<div class="lp-wrap">${hills()}
+ <header class="lp-top"><a class="hlogo" href="#" data-act="go" data-arg="landing" aria-label="The Garden home">${markSVG()}${wordmark()}</a><div class="row">${themeBtn()}<button class="btn primary" data-act="go" data-arg="login">Log in</button></div></header>
+ <main>
+ <section class="lp-hero" aria-labelledby="votd">
+  <div class="fade"><span class="votd-label">${ic('sun')}Scripture of the day · ${esc(d)}</span></div>
+  <blockquote class="verse fade" id="votd">“${esc(v.t)}”</blockquote>
+  <p class="fade"><span class="verse-ref">${esc(v.ref)}</span> <span class="muted">· King James Version</span></p>
+  <div class="fade" style="margin-top:28px">${markSVG()}<h1 class="lp-name">${CONFIG.name}</h1><p class="lp-tag">${CONFIG.tagline}</p></div>
+ </section>
+ <section class="journey" aria-labelledby="jq"><h2 id="jq">Where are you in your walk with Christ?</h2>
+  <div class="jcards">${['new','disciple'].map(j=>{const J=CONFIG.journeys[j];return `<button class="jcard" data-act="pickJourney" data-arg="${j}" aria-label="${J.name}: ${J.btn}">${j==='new'?nbLogo():dcLogo()}<h3>${J.name}</h3><div class="jt">${J.tag}</div><div class="jv">Inspired by ${J.insp}</div><p>“${esc(J.desc)}”</p><span class="btn ${j==='new'?'primary':'gold'}">${J.btn}</span></button>`}).join('')}</div>
+ </section>
+ <p class="lp-foot">Already have an account? <a href="#" data-act="go" data-arg="login">Log in.</a></p>
+ <section class="found"><q>${CONFIG.foundational.t}</q><p class="small muted" style="margin-top:6px">${CONFIG.foundational.ref} (${CONFIG.foundational.tr})</p><p class="small"><a href="#" data-act="go" data-arg="guidelines">Community Guidelines</a> · <a href="#" data-act="go" data-arg="brand">Brand assets</a></p><span class="sim">Interactive preview: sign-in, data and moderation are simulated in your browser.</span></section>
+ </main></div>`}
+
+/* ============ VIEWS: auth ============ */
+function pwField(id,label,ac){return `<div class="field"><label for="${id}">${label}</label><div class="pwwrap"><input class="input" id="${id}" type="password" autocomplete="${ac}" data-nokeep="1"><button type="button" data-act="pwToggle" data-arg="${id}" aria-label="Show password" aria-controls="${id}">Show</button></div><div class="err" data-for="${id}"></div></div>`}
+function login(){return `<div class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade">
+ <div style="text-align:center"><button class="hlogo" data-act="go" data-arg="landing" aria-label="Back to The Garden home" style="justify-content:center">${markSVG()}</button></div>
+ <h1>Welcome Back</h1><p class="sub">Welcome back. Continue growing in your walk with Christ.</p>
+ <form data-form="login" novalidate>
+ <div class="err" data-for="form" role="alert" style="margin-bottom:10px"></div>
+ <div class="field"><label for="li-id">Email address or username</label><input class="input" id="li-id" autocomplete="username"><div class="err" data-for="li-id"></div></div>
+ ${pwField('li-pw','Password','current-password')}
+ <div class="row between" style="margin-bottom:16px"><label class="check"><input type="checkbox" id="li-rem" checked> Remember me</label><a href="#" data-act="forgot">Forgot password?</a></div>
+ <button class="btn primary" style="width:100%" type="submit" id="li-btn">Log in</button>
+ </form>
+ <p class="small" style="text-align:center;margin-top:16px">New to The Garden? <a href="#" data-act="go" data-arg="register">Create an account</a></p>
+ <p class="sim" style="margin-top:6px">Simulated sign-in. Try <b>hannah</b> (Disciple of Christ) or <b>newleaf</b> (New Believer), password <b>Garden123!</b>, or any account you create here.</p>
+ </div></div>`}
+function register(){const pj=V.pending;return `<div class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade" style="width:min(100%,520px)">
+ <div style="text-align:center"><button class="hlogo" data-act="go" data-arg="landing" aria-label="Back to The Garden home">${markSVG()}</button></div>
+ <h1>Create Your Account</h1><p class="sub">${CONFIG.tagline}</p>
+ <form data-form="register" novalidate>
+ <div class="err" data-for="form" role="alert"></div>
+ <div class="grid2" style="gap:0 12px"><div class="field"><label for="rg-first">First name</label><input class="input" id="rg-first" autocomplete="given-name"><div class="err" data-for="rg-first"></div></div>
+ <div class="field"><label for="rg-last">Last name</label><input class="input" id="rg-last" autocomplete="family-name"><div class="err" data-for="rg-last"></div></div></div>
+ <div class="field"><label for="rg-user">Username</label><input class="input" id="rg-user" autocomplete="username" placeholder="letters, numbers, underscores"><div class="err" data-for="rg-user"></div></div>
+ <div class="field"><label for="rg-email">Email address</label><input class="input" id="rg-email" type="email" autocomplete="email"><div class="err" data-for="rg-email"></div></div>
+ ${pwField('rg-pw','Password','new-password').replace('</div><div class="err"','</div><ul class="req" id="pwreq" aria-live="polite"><li data-r="len">At least 8 characters</li><li data-r="up">An uppercase letter</li><li data-r="low">A lowercase letter</li><li data-r="num">A number</li></ul><div class="err"')}
+ ${pwField('rg-pw2','Confirm password','new-password')}
+ <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Your walk with Christ</legend>
+ <div class="chooser">${['new','disciple'].map(j=>`<label><input type="radio" name="rg-j" value="${j}" ${pj===j?'checked':''} style="accent-color:var(--forest)">${j==='new'?nbLogo(''):dcLogo('')}${CONFIG.journeys[j].name}</label>`).join('')}</div><div class="err" data-for="rg-j"></div></fieldset>
+ <label class="check" style="margin-bottom:8px"><input type="checkbox" id="rg-tos"> <span>I agree to the <a href="#" data-act="modalTerms">Terms of Service</a>.</span></label><div class="err" data-for="rg-tos" style="margin:-4px 0 8px 30px"></div>
+ <label class="check" style="margin-bottom:8px"><input type="checkbox" id="rg-cg"> <span>I agree to follow the <a href="#" data-act="modalGuidelines">Community Guidelines</a>.</span></label><div class="err" data-for="rg-cg" style="margin:-4px 0 8px 30px"></div>
+ <button class="btn primary" style="width:100%;margin-top:8px" type="submit" id="rg-btn">Create Account</button>
+ </form>
+ <p class="small" style="text-align:center;margin-top:16px">Already have an account? <a href="#" data-act="go" data-arg="login">Log in.</a></p>
+ <p class="sim">Simulated registration: your account is stored only in this browser. Email verification and secure password storage arrive with the backend.</p>
+ </div></div>`}
+
+/* ============ shell ============ */
+const NAV=[['home','Home','home'],['feed',T.feed,'feed'],['explore','Explore','explore'],['study','Bible Study','study'],['devotionals','Devotionals','devo'],['circles',T.groups,'circles'],['prayer',T.journal,'closet'],['notifications','Notifications','bell'],['saved',T.saved,'SavedSeedIcon'],['profile','Profile','user'],['settings','Settings','gear']];
+function navLinks(extra=''){return NAV.map(([v,l,i])=>`<a href="#" data-act="go" data-arg="${v}" ${V.view===v||(v==='profile'&&V.view==='profile'&&V.arg===me())?'aria-current="page"':''}>${ic(i)}<span class="lbl">${l}</span>${v==='notifications'?`<span class="nbadge">${unread()||''}</span>`:''}</a>`).join('')+extra}
+function shell(content){const u=me();
+ const chip=u?`<div class="me-chip">${avatar(u,'sm')}<div class="who"><b>${esc(profile(u).name)}</b><span>@${esc(u)}</span></div><button class="iconbtn" data-act="logout" aria-label="Log out" title="Log out">${ic('logout')}</button></div>`:`<div class="me-chip"><div class="who"><b>Exploring as a guest</b><span>${journeyName(V.pending)||'The Garden'}</span></div><button class="btn primary sm" data-act="go" data-arg="register">Join</button></div>`;
+ return `<div class="shell">
+ <aside class="lnav" aria-label="Main navigation"><a class="hlogo" href="#" data-act="go" data-arg="home">${markSVG()}${wordmark(22)}</a>
+ <nav class="nav">${navLinks(`<a href="#" data-act="go" data-arg="moderation" ${V.view==='moderation'?'aria-current="page"':''}>${ic('shield')}<span class="lbl">Moderator demo</span></a>`)}</nav>
+ <button class="btn primary plant" data-act="compose" aria-label="${T.plant}">${sv(ICON.SeedIcon)}<span class="lbl">${T.plant}</span></button>
+ <div class="row" style="padding:10px 6px">${themeBtn()}<span class="tiny muted simnote">Preview · data is simulated</span></div>
+ ${chip}</aside>
+ <header class="mtop"><button class="iconbtn" data-act="drawer" aria-label="Open menu">${ic('menu')}</button><a class="hlogo" href="#" data-act="go" data-arg="home">${markSVG()}${wordmark(20)}</a>${themeBtn()}</header>
+ <main class="center" id="main">${content}</main>
+ <aside class="rrail" aria-label="Community">${rail()}</aside>
+ <nav class="bnav" aria-label="Primary">${[['home','Home','home'],['feed','Feed','feed'],['explore','Explore','explore'],['notifications','Alerts','bell'],['profile','Profile','user']].map(([v,l,i])=>`<a href="#" data-act="go" data-arg="${v}" ${V.view===v?'aria-current="page"':''}>${ic(i)}${l}${v==='notifications'?`<span class="nbadge">${unread()||''}</span>`:''}</a>`).join('')}</nav>
+ <button class="fab" data-act="compose" aria-label="${T.plant}" title="${T.plant}">${ic('plus')}</button>
+ ${V.drawer?`<div class="drawer" data-act="closeDrawer"><div class="panel" data-stop="1" role="dialog" aria-label="Menu"><div class="row between" style="padding:0 6px 10px"><span class="hlogo">${markSVG()}${wordmark(20)}</span><button class="iconbtn" data-act="closeDrawer" aria-label="Close menu">${ic('x')}</button></div><nav class="nav">${navLinks(`<a href="#" data-act="go" data-arg="moderation">${ic('shield')}<span class="lbl">Moderator demo</span></a><a href="#" data-act="go" data-arg="brand">${ic('palette')}<span class="lbl">Brand assets</span></a>`)}${u?`<button data-act="logout">${ic('logout')}<span class="lbl">Log out</span></button>`:`<a href="#" data-act="go" data-arg="register">${ic('user')}<span class="lbl">Create account</span></a>`}</nav><p class="sim" style="margin:12px 6px">Preview · data is simulated</p></div></div>`:''}
+ </div>`}
+function rail(){const grow=liveSeeds().filter(s=>!s.share).sort((a,b)=>b.amens-a.amens).slice(0,3);const sug=Object.keys(USERS).filter(u=>!S.follows.includes(u)&&!S.blocked.includes(u)).slice(0,3);
+ return `<div class="card" style="background:var(--hero);color:#F5F2E8;border-color:var(--hero-line)"><h3 style="color:var(--gold)">Daily encouragement</h3><p class="serif" style="font-size:20px;line-height:1.3;margin:0">${esc(ENC[dayIdx()%ENC.length])}</p></div>
+ <div class="card"><h3>${T.trending}</h3>${grow.map(s=>`<div class="ritem"><div class="grow"><span>${esc(s.cat)} · ${sv(ICON.PrayingHandsIcon)} ${s.amens}</span><b style="font-weight:500"><a href="#" data-act="openSeed" data-arg="${s.id}" style="color:inherit;text-decoration:none">${esc(s.t.slice(0,80))}${s.t.length>80?'…':''}</a></b></div></div>`).join('')}</div>
+ <div class="card"><h3>Suggested connections</h3>${sug.length?sug.map(u=>`<div class="ritem">${avatar(u,'sm')}<div class="grow"><b>${esc(USERS[u].name)}</b><span>@${u}</span></div><button class="btn sm" data-act="follow" data-arg="${u}">Follow</button></div>`).join(''):'<p class="small muted">You are connected with everyone suggested.</p>'}</div>
+ <div class="card"><h3>${T.groups}</h3>${CIRCLES.slice(0,3).map(c=>`<div class="ritem"><div class="grow"><b><a href="#" data-act="openCircle" data-arg="${c.id}" style="color:inherit;text-decoration:none">${c.name}</a></b><span>${c.kind} · ${c.members} members</span></div></div>`).join('')}</div>
+ <div class="card"><h3>Bible study groups</h3><div class="ritem"><div class="grow"><b>Romans Road Study</b><span>Thursdays · 7pm Eastern</span></div></div><div class="ritem"><div class="grow"><b>New Roots Q&amp;A</b><span>Sundays · 5pm Eastern</span></div></div></div>
+ <div class="card"><h3>Community announcements</h3><p class="small" style="margin:0">Welcome to the preview of The Garden. Sample groups and Seeds are fictional; nothing here is posted publicly.</p></div>`}
+
+/* ============ seeds ============ */
+function liveSeeds(){return S.seeds.filter(s=>(s.status==='live'||s.a===me())&&!S.blocked.includes(s.a)&&!S.muted.includes(s.a))}
+const findSeed=id=>S.seeds.find(s=>s.id===id);
+const orig=s=>s.share?findSeed(s.share.of):s;
+function seedActions(o){const p=a=>V.pop===o.id+a?' pop':'';const sp=V.pop===o.id+'share'?' sprouting':'';
+ return `<div class="acts">
+ <button class="act amen${p('amen')}" data-act="amen" data-arg="${o.id}" aria-pressed="${o.amened}" aria-label="Amen, ${o.amens} ${o.amens===1?'reaction':'reactions'}" title="Amen">${sv(ICON.PrayingHandsIcon)}<span>${o.amens}</span></button>
+ <button class="act reply" data-act="openSeed" data-arg="${o.id}" aria-label="Replies, ${o.replies.length}" title="Replies">${sv(ICON.CloudReplyIcon)}<span>${o.replies.length}</span></button>
+ <button class="act share${sp}" data-act="share" data-arg="${o.id}" aria-pressed="${o.shared}" aria-label="${o.shared?'Undo share':'Share a Seed'}, ${o.sharesN} shares" title="${o.shared?'Undo share':'Share a Seed'}">${sv(ICON.SeedIcon)}<span>${o.sharesN}</span></button>
+ <button class="act save${p('save')}" data-act="save" data-arg="${o.id}" aria-pressed="${o.saved}" aria-label="${o.saved?'Remove from Saved Seeds':'Save Seed'}" title="${o.saved?'Saved':'Save Seed'}">${sv(ICON.SavedSeedIcon)}</button></div>`}
+function seedInner(o,{quote=false}={}){const p=profile(o.a);
+ return `${o.status==='held'?`<span class="tag warn pending">Held for review (simulated). Only you can see this.</span>`:''}
+ <p class="stext">${esc(o.t)}</p>${o.ref?`<div><span class="sref">${ic('book')}${esc(o.ref)}</span></div>`:''}
+ ${o.img?`<div class="simg">${o.img.svg?scene(o.img.svg):`<img src="${esc(o.img.src)}" alt="${esc(o.img.alt||'Image attached to Seed')}">`}</div>`:''}`}
+function seedCard(s,{main=false}={}){
+ const o=orig(s);if(!o)return '';
+ if(s.share&&!s.share.refl){return `<div style="position:relative"><div class="sharedby" style="padding:12px 18px 0;margin:0">${sv(ICON.SeedIcon)} ${s.a===me()?'You':esc(profile(s.a).name)} shared</div>${seedCard(o)}</div>`}
+ const author=s.share?s.a:o.a;const P=profile(author);const ownS=author===me();
+ const body=s.share?`<p class="stext">${esc(s.share.refl)}</p><div class="quote" data-act="openSeed" data-arg="${o.id}" role="link" tabindex="0" aria-label="Open shared Seed by ${esc(profile(o.a).name)}"><div class="shead"><b>${esc(profile(o.a).name)}</b><span class="un">@${esc(o.a)}</span><span class="tm">· ${ago(o.ts)}</span></div>${seedInner(o)}</div>`:seedInner(o);
+ return `<article class="seed${main?' main':''}" style="position:relative" aria-label="Seed by ${esc(P.name)}">${avatar(author)}<div class="body">
+ <div class="shead"><button class="nm" data-act="profile" data-arg="${esc(author)}">${esc(P.name)}</button><span class="un">@${esc(author)}</span><span class="tm">· <time datetime="${new Date(s.ts).toISOString()}">${ago(s.ts)}</time></span>${s.share?'<span class="tag">Shared with reflection</span>':`<span class="tag">${esc(o.cat)}</span>`}${o.edited&&!s.share?'<span class="tiny muted">edited</span>':''}
+ <button class="iconbtn more" data-act="menu" data-arg="${s.id}" aria-label="More options" aria-haspopup="menu" aria-expanded="${V.menu===s.id}">${ic('more')}</button></div>
+ ${body}${seedActions(o)}</div>
+ ${V.menu===s.id?seedMenu(s,ownS):''}</article>`}
+function seedMenu(s,own){const a=s.share?s.a:s.a;return `<div class="menu" role="menu">${own?`${!s.share?`<button role="menuitem" data-act="editSeed" data-arg="${s.id}">${ic('edit')}Edit Seed</button>`:''}<button role="menuitem" class="danger" data-act="delSeed" data-arg="${s.id}">${ic('trash')}${s.share?'Remove share':'Delete Seed'}</button>`:`<button role="menuitem" data-act="follow" data-arg="${a}">${ic('user')}${S.follows.includes(a)?'Unfollow':'Follow'} @${esc(a)}</button><button role="menuitem" data-act="mute" data-arg="${a}">${ic('mute')}Mute @${esc(a)}</button><button role="menuitem" data-act="block" data-arg="${a}">${ic('block')}Block @${esc(a)}</button><button role="menuitem" class="danger" data-act="report" data-arg="${s.id}">${ic('flag')}Report Seed</button>`}</div>`}
+
+/* composer */
+const cimg={};
+function composer(cid,{edit=null}={}){const u=me();const e=edit||{};
+ if(u&&!canPost())return `<div class="composer"><div class="result no" style="margin:0"><b>Your account is ${esc(S.account.status.toLowerCase())}.</b> ${S.account.status==='Posting Restricted'?'You can read and send Amens, but you cannot plant Seeds or reply for 24 hours.':'Planting Seeds is unavailable during this period.'} <a href="#" data-act="go" data-arg="settings">See account status and appeal</a>.</div></div>`;
+ return `<form class="composer" data-form="plant" data-cid="${cid}" ${edit?`data-edit="${edit.id}"`:''} novalidate>
+ <div class="cmp-row">${u?avatar(u):`<span class="avatar" style="background:var(--sage)" aria-hidden="true">${ic('user')}</span>`}<label class="sr" for="${cid}-text">What has God placed on your heart today?</label><textarea id="${cid}-text" class="input" placeholder="What has God placed on your heart today?" data-count="${cid}">${esc(e.t||'')}</textarea></div>
+ <div class="err cmp-sub" data-for="${cid}-text"></div>
+ <div class="cmp-fields"><select class="input" id="${cid}-cat" aria-label="Seed category"><option value="">Category…</option>${CONFIG.categories.map(c=>`<option ${e.cat===c?'selected':''}>${c}</option>`).join('')}</select><input class="input" id="${cid}-ref" placeholder="Scripture reference (optional), e.g. John 3:16" aria-label="Scripture reference" value="${esc(e.ref||'')}"></div>
+ <div class="err cmp-sub" data-for="${cid}-cat"></div><div class="err cmp-sub" data-for="${cid}-ref"></div>
+ <div id="${cid}-imgprev">${cimg[cid]?imgPrev(cid):''}</div><div class="err cmp-sub" data-for="${cid}-img"></div>
+ <div id="${cid}-preview"></div>
+ <div class="cmp-bar"><label class="iconbtn" title="Attach image" style="color:var(--accent-ink)">${ic('image')}<span class="sr">Attach image</span><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="sr" data-img="${cid}"></label><button type="button" class="btn ghost sm" data-act="previewSeed" data-arg="${cid}">${ic('eye')}Preview</button><span class="count" id="${cid}-count" aria-live="polite">${(e.t||'').length} / ${CONFIG.charLimit}</span><button class="btn primary" type="submit" id="${cid}-btn">${edit?'Save changes':T.plant}</button></div>
+ <div id="${cid}-result" aria-live="polite"></div>
+ ${!u?'':`<p class="tiny muted cmp-sub" style="margin-top:8px">Moderation is simulated in this preview. Try “you’re an idiot” to see a rejection, or include a link to see a Seed held for review.</p>`}
+ </form>`}
+const imgPrev=cid=>`<div class="cmp-img"><img src="${cimg[cid].src}" alt="Selected image preview"><button type="button" class="iconbtn" data-act="rmImg" data-arg="${cid}" aria-label="Remove image">${ic('x')}</button></div>`;
+
+/* ============ VIEWS: app pages ============ */
+const phead=(t,back)=>`<div class="phead">${back?`<button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button>`:''}<h1>${t}</h1></div>`;
+function votdMini(){const v=votd();return `<section class="votd-mini" aria-label="Scripture of the day"><span class="votd-label">${ic('sun')}Scripture of the day</span><p class="serif" style="margin:8px 0">“${esc(v.t)}”</p><span class="verse-ref">${esc(v.ref)}</span> <span style="opacity:.75;font-size:14px">· KJV</span> <button class="btn sm" style="float:right;background:transparent;color:#F5F2E8;border-color:rgba(245,242,232,.35)" data-act="saveVerse" data-arg="${esc(v.ref)}">${S.savedVerses.includes(v.ref)?'Saved':'Save verse'}</button></section>`}
+function feedList(list){if(!list.length)return `<div class="empty">${sv(ICON.SeedIcon)}<p><b>No Seeds here yet.</b></p><p class="small">${V.filter==='following'?'Follow a few believers to fill this space, or plant the first Seed yourself.':'Be the first to plant one.'}</p></div>`;return list.map(s=>seedCard(s)).join('')}
+function filtered(){let L=liveSeeds();const f=V.filter;
+ if(f==='following')return L.filter(s=>S.follows.includes(s.a)||s.a===me()).sort((a,b)=>b.ts-a.ts);
+ if(f!=='foryou')return L.filter(s=>!s.share&&s.cat===f).sort((a,b)=>b.ts-a.ts);
+ const sc=s=>{const o=orig(s)||s;return (s.a===me()&&Date.now()-s.ts<36e5?1e6:0)+Math.log10(o.amens+1)*6+o.replies.length*.5-(Date.now()-s.ts)/H*.35};
+ return L.sort((a,b)=>sc(b)-sc(a))}
+function feed(){return phead(T.feed)+votdMini()+`<div class="filters" role="toolbar" aria-label="Feed filters">${CONFIG.filters.map(([k,l])=>`<button class="chip" data-act="filter" data-arg="${esc(k)}" aria-pressed="${V.filter===k}">${l}</button>`).join('')}</div>`+(V.filter==='following'?'<p class="tiny muted" style="padding:8px 18px 0;margin:0">Newest first from your Connections.</p>':'')+composer('c1')+`<div id="feedlist">${V.loading?'<div class="sect">'+'<div class="skel"></div>'.repeat(6)+'</div>':feedList(filtered())}</div>`}
+function home(){const j=S.user?.journey||V.pending||'new';const name=S.user?.first;
+ const greet=`<div class="welcome"><p class="votd-label" style="margin:0">${journeyName(j)} · ${j==='new'?CONFIG.journeys.new.tag:CONFIG.journeys.disciple.tag}</p><h1>${name?`Welcome, ${esc(name)}.`:'Welcome to The Garden.'}</h1><p class="muted">${j==='new'?'We are so glad you are here. Take your time; there is no rush and no score.':'Grow deeper today: in the Word, in prayer, and with one another.'}</p>${!S.user?`<div class="row"><button class="btn primary" data-act="go" data-arg="register">Create my account</button><span class="small muted">You are exploring as a guest.</span></div>`:''}</div>`;
+ return phead('Home')+greet+votdMini()+(j==='new'?homeNew():homeDisc())}
+function homeNew(){const seen=S.lessonsSeen;return `
+ <div class="sec-h"><h2>My Journey With Christ</h2></div>
+ <p class="note">Take these at your own pace. Your relationship with God rests on His grace, not on finishing lessons. The leaf marks are only bookmarks so you can find your place.</p>
+ <ol class="path">${LESSONS.map(l=>`<li class="${seen.includes(l.id)?'seen':''}"><span class="dot" aria-hidden="true">${seen.includes(l.id)?ic('sprout'):ic('book')}</span><button class="plink" data-act="lesson" data-arg="${l.id}"><b>${l.t}</b><span>${esc(l.s.split('. ')[0])}.${seen.includes(l.id)?' · Read':''}</span></button></li>`).join('')}</ol>
+ <div class="sec-h"><h2>Beginner reading plans</h2></div><div class="dgrid">${PLANS.new.map(planTile).join('')}</div>
+ <div class="sec-h"><h2>Daily encouragement</h2></div><div class="dgrid"><div class="card"><p class="serif" style="font-size:21px;line-height:1.35;margin:0">${esc(ENC[(dayIdx()+1)%ENC.length])}</p></div></div>
+ <div class="sec-h"><h2>Frequently asked questions</h2></div>${FAQ.map(([q,a])=>`<details class="faq"><summary>${q}</summary><div>${esc(a)}</div></details>`).join('')}
+ <div class="dgrid" style="margin-top:14px"><button class="tile" data-act="go" data-arg="feed">${sv(ICON.SeedIcon)}<b>Visit the ${T.feed}</b><span>See what believers are sharing today.</span></button><button class="tile" data-act="openCircle" data-arg="c3">${ic('circles')}<b>Join New Roots</b><span>A ${T.groups.slice(0,-1)} for new believers to ask anything.</span></button></div>
+ <p class="note">Placeholder: the full New Believer journey (lesson pages, videos, church finder) is still being designed.</p>`}
+function planTile(p){const d=S.plans[p.id]||0;return `<div class="card"><b>${p.n}</b><p class="small muted" style="margin:2px 0 10px">${p.d} days · Day ${Math.min(d+1,p.d)}${d>=p.d?' · Complete':''}</p><div class="plan"><div class="bar" role="img" aria-label="${d} of ${p.d} days read"><i style="width:${d/p.d*100}%"></i></div><button class="btn sm" data-act="planDay" data-arg="${p.id}" ${d>=p.d?'disabled':''}>Mark today read</button></div></div>`}
+function homeDisc(){const dv=DEVOS[dayIdx()%DEVOS.length];return `
+ <div class="sec-h"><h2>Today’s devotional</h2><a href="#" data-act="go" data-arg="devotionals" class="small">All devotionals</a></div>
+ <div class="dgrid"><div class="card">${devo(dv,true)}</div></div>
+ <div class="sec-h"><h2>Grow in the Word</h2></div>
+ <div class="dgrid">${[['study','study','Individual Bible studies','SOAP method, topics and books'],['circles','circles','Group Bible studies','Romans Road Study meets Thursdays'],['prayer','closet',T.journal,'Private prayers and reflections'],['memo','sprout','Scripture memorization','Psalm 119:105 this week']].map(([v,i,t,s])=>`<button class="tile" data-act="${v==='memo'?'go':'go'}" data-arg="${v==='memo'?'study':v}">${ic(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>
+ <div class="sec-h"><h2>Reading plans</h2></div><div class="dgrid">${PLANS.disciple.map(planTile).join('')}</div>
+ <div class="sec-h"><h2>Personal spiritual goals</h2></div><div class="dgrid"><div class="card">${goals()}</div></div>
+ <div class="sec-h"><h2>Saved Scriptures</h2></div><div class="dgrid"><div class="card">${S.savedVerses.length?S.savedVerses.map(r=>`<div class="vq">${esc(VTEXT[r]||'')}<cite>${esc(r)} · KJV</cite></div>`).join(''):'<p class="muted small">Save a verse from Scripture of the day to keep it here.</p>'}</div></div>
+ <div class="dgrid" style="margin-top:4px"><button class="tile" data-act="go" data-arg="feed">${sv(ICON.SeedIcon)}<b>Open the ${T.feed}</b><span>Encourage someone today.</span></button><button class="tile" data-act="go" data-arg="circles">${ic('circles')}<b>${T.groups}</b><span>${S.circles.length} joined</span></button></div>
+ <p class="note">Placeholder: group study tools, study libraries and devotional series are still being designed.</p>`}
+function goals(){return `<ul style="list-style:none;padding:0;margin:0 0 10px">${S.goals.map(g=>`<li><label class="check" style="padding:6px 0"><input type="checkbox" data-goal="${g.id}" ${g.done?'checked':''}><span ${g.done?'style="text-decoration:line-through;color:var(--muted)"':''}>${esc(g.t)}</span></label></li>`).join('')}</ul><form data-form="goal" class="row"><label class="sr" for="goal-new">New goal</label><input class="input" id="goal-new" placeholder="Add a goal, e.g. Pray before work" style="flex:1"><button class="btn sm" type="submit">Add</button></form>`}
+function devo(d,short){const saved=S.savedDevos.includes(d.id);return `<p class="votd-label" style="margin:0">Devotional</p><h3 class="serif" style="font-size:26px;margin:4px 0 6px">${esc(d.t)}</h3><div class="vq">${esc(VTEXT[d.ref])}<cite>${esc(d.ref)} · KJV</cite></div><p>${esc(short?d.body.slice(0,220)+'…':d.body)}</p><p class="small"><b>Reflect:</b> ${esc(d.prompt)}</p><div class="row">${short?`<button class="btn sm" data-act="go" data-arg="devotionals">Read more</button>`:''}<button class="btn sm ${saved?'primary':''}" data-act="saveDevo" data-arg="${d.id}" aria-pressed="${saved}">${saved?'Saved':'Save devotional'}</button></div><p class="tiny muted" style="margin-top:8px">Sample devotional written for this preview.</p>`}
+function devotionals(){return phead('Devotionals')+`<div class="sect stack">${DEVOS.map(d=>`<div class="card">${devo(d,false)}</div>`).join('')}<h2>Saved devotionals</h2>${S.savedDevos.length?S.savedDevos.map(id=>`<div class="card"><b>${esc(DEVOS.find(d=>d.id===id).t)}</b></div>`).join(''):'<div class="empty"><p>No saved devotionals yet.</p></div>'}</div>`}
+function study(){const words=VTEXT['Psalm 119:105'].split(' ');
+ return phead('Bible Study')+`<div class="sect stack">
+ <div class="card"><h2>SOAP Bible study</h2><p class="small muted">Scripture, Observation, Application, Prayer. Entries save privately to your ${T.journal}.</p>
+ <form data-form="soap"><div class="field"><label for="soap-s">Scripture</label><input class="input" id="soap-s" placeholder="e.g. John 15:5"></div><div class="err" data-for="soap-s"></div>
+ <div class="field"><label for="soap-o">Observation</label><textarea class="input" id="soap-o" placeholder="What does the passage say?"></textarea></div>
+ <div class="field"><label for="soap-a">Application</label><textarea class="input" id="soap-a" placeholder="How does it apply to my life today?"></textarea></div>
+ <div class="field"><label for="soap-p">Prayer</label><textarea class="input" id="soap-p" placeholder="Respond to God in prayer."></textarea></div>
+ <button class="btn primary" type="submit">${ic('lock')}Save to ${T.journal}</button></form></div>
+ <div class="card memo"><h2>Scripture memorization</h2><p class="small muted">Hide words step by step and recite from memory.</p><p class="serif" style="font-size:24px;line-height:1.4">${words.map((w,i)=>`<span class="w ${V.memo&&(V.memo===2||i%2===1)?'hid':''}">${esc(w)}</span>`).join(' ')}</p><p class="small"><b>Psalm 119:105</b> · KJV</p><div class="row" role="group" aria-label="Memorization level">${['Show all','Hide some','Hide all'].map((l,i)=>`<button class="chip" data-act="memo" data-arg="${i}" aria-pressed="${V.memo===i}">${l}</button>`).join('')}</div></div>
+ <div class="card"><h2>Studies by topic</h2><div class="chipset">${TOPICS.map(t=>`<button class="chip" data-act="placeholder" data-arg="${t} study">${t}</button>`).join('')}</div>
+ <h2 style="margin-top:18px">Studies by book</h2><div class="chipset">${BOOKSTUDY.map(t=>`<button class="chip" data-act="placeholder" data-arg="${t} study">${t}</button>`).join('')}</div></div>
+ <div class="card"><h2>Group Bible studies</h2>${CIRCLES.filter(c=>/study|New/.test(c.kind)).map(c=>`<div class="ritem"><div class="grow"><b>${c.name}</b><span>${esc(c.about)}</span></div><button class="btn sm" data-act="openCircle" data-arg="${c.id}">View</button></div>`).join('')}</div>
+ <div class="card"><h2>Reading plans</h2><div class="stack">${[...PLANS.disciple,...PLANS.new].map(planTile).join('')}</div></div>
+ <p class="note" style="margin:0">Placeholder: full study libraries and Bible text browsing will connect to a licensed or public-domain Bible source.</p></div>`}
+function lesson(){const l=LESSONS.find(x=>x.id===V.arg);if(!l)return phead('Lesson',1)+'<div class="empty">Lesson not found.</div>';
+ if(S.user&&!S.lessonsSeen.includes(l.id)){S.lessonsSeen.push(l.id);persist()}
+ const i=LESSONS.indexOf(l),nx=LESSONS[i+1];
+ return phead(l.t,1)+`<div class="sect"><div class="card"><h2 class="serif" style="font-size:30px">${l.t}</h2><p>${esc(l.s)}</p>${l.v.map(([r,t])=>`<div class="vq">${esc(t)}<cite>${r} · KJV</cite></div>`).join('')}
+ <div class="field" style="margin-top:16px"><label for="lesson-note">A question or thought to bring to God</label><textarea class="input" id="lesson-note" placeholder="Write anything. This stays private."></textarea></div>
+ <div class="row"><button class="btn primary" data-act="lessonNote" data-arg="${l.id}">${ic('lock')}Save to ${T.journal}</button>${nx?`<button class="btn" data-act="lesson" data-arg="${nx.id}">Next: ${nx.t}</button>`:''}</div>
+ <p class="tiny muted" style="margin-top:12px">Placeholder lesson summary for the preview. Full lessons are in development.</p></div></div>`}
+function explore(){const q=V.q.trim().toLowerCase();
+ const people=Object.keys(USERS).filter(u=>!q||u.includes(q)||USERS[u].name.toLowerCase().includes(q));
+ const seeds=q?liveSeeds().filter(s=>!s.share&&(s.t.toLowerCase().includes(q)||(s.ref||'').toLowerCase().includes(q)||s.cat.toLowerCase().includes(q))):liveSeeds().filter(s=>!s.share).sort((a,b)=>b.amens-a.amens).slice(0,4);
+ return phead('Explore')+`<div class="sect" style="padding-bottom:6px"><label class="sr" for="q">Search The Garden</label><input class="input" id="q" type="search" placeholder="Search Seeds, people, Scripture…" value="${esc(V.q)}" data-search="1"></div>
+ <div id="exres"><div class="sec-h"><h2>${q?'Seeds':T.trending}</h2></div>${seeds.length?seeds.map(s=>seedCard(s)).join(''):'<div class="empty"><p>No Seeds match your search.</p></div>'}
+ <div class="sec-h"><h2>People</h2></div>${people.map(u=>`<div class="circle">${avatar(u)}<div style="flex:1"><b>${esc(USERS[u].name)}</b> <span class="muted small">@${u}</span><p class="small muted" style="margin:0">${esc(USERS[u].bio)}</p></div><button class="btn sm ${S.follows.includes(u)?'':'primary'}" data-act="follow" data-arg="${u}">${S.follows.includes(u)?'Following':'Follow'}</button></div>`).join('')||'<div class="empty"><p>No people match.</p></div>'}</div>`}
+function seedPage(){const s=findSeed(V.arg);const o=s&&orig(s);if(!o)return phead('Seed',1)+'<div class="empty"><p>This Seed is no longer available.</p></div>';
+ const to=V.replyTo||o.a;
+ return phead(T.replies,1)+`<div class="thread">${seedCard(o,{main:true})}
+ ${S.user?(canPost()?`<form class="composer" data-form="reply" data-seed="${o.id}" novalidate><p class="replying">Replying to <b>@${esc(to)}</b>${V.replyTo?` <a href="#" data-act="replyTo" data-arg="">(reply to the Seed instead)</a>`:''}</p><div class="cmp-row">${avatar(me())}<label class="sr" for="rp-text">Write a reply</label><textarea class="input" id="rp-text" placeholder="Write a gracious reply…" data-count="rp"></textarea></div><div class="err cmp-sub" data-for="rp-text"></div><div class="cmp-bar"><span class="count" id="rp-count">0 / ${CONFIG.charLimit}</span><button class="btn primary" type="submit" id="rp-btn">Reply</button></div><div id="rp-result"></div></form>`:`<div class="composer"><div class="result no" style="margin:0">Replying is unavailable while your account is ${esc(S.account.status.toLowerCase())}.</div></div>`):`<div class="composer"><button class="btn primary" data-act="go" data-arg="register">Create an account to reply</button></div>`}
+ ${o.replies.length?o.replies.filter(r=>!S.blocked.includes(r.a)&&!S.muted.includes(r.a)).map(r=>`<article class="seed reply-item">${avatar(r.a,'sm')}<div class="body"><div class="shead"><button class="nm" data-act="profile" data-arg="${esc(r.a)}">${esc(profile(r.a).name)}</button><span class="un">@${esc(r.a)}</span><span class="tm">· ${ago(r.ts)}</span>${r.status==='held'?'<span class="tag warn">Held for review (simulated)</span>':''}</div>${r.to?`<p class="replying" style="margin:2px 0 0">Replying to @${esc(r.to)}</p>`:''}<p class="stext">${esc(r.t)}</p><button class="act reply" data-act="replyTo" data-arg="${esc(r.a)}" aria-label="Reply to ${esc(profile(r.a).name)}">${sv(ICON.CloudReplyIcon)}<span>Reply</span></button></div></article>`).join(''):`<div class="empty">${sv(ICON.CloudReplyIcon)}<p>No replies yet. Offer the first word of encouragement.</p></div>`}</div>`}
+function profilePage(){const u=V.arg||me();if(!u)return phead('Profile')+gate('your profile');const P=profile(u);const own=u===me();const fol=S.follows.includes(u);
+ const mine=S.seeds.filter(s=>s.a===u&&!s.share&&(s.status==='live'||own));const shared=S.seeds.filter(s=>s.a===u&&s.share);
+ const conns=own?S.follows:Object.keys(USERS).filter(x=>x!==u).slice(0,4);
+ const blocked=S.blocked.includes(u);
+ return phead(esc(P.name),!own)+`<div class="cover">${coverSVG(P.color,P.cover||'#A6B59A')}</div><div class="pinfo">
+ <span class="avatar lg" style="background:${P.color}" aria-hidden="true">${esc(initials(P.name))}</span>
+ <div class="pactions">${own?`<button class="btn sm" data-act="editProfile">${ic('edit')}Edit Profile</button>`:`<button class="btn sm ${fol?'':'primary'}" data-act="follow" data-arg="${u}">${fol?'Unfollow':'Follow'}</button><button class="iconbtn" data-act="menu" data-arg="p:${u}" aria-label="More options for @${u}" aria-haspopup="menu">${ic('more')}</button>`}</div>
+ ${V.menu==='p:'+u?`<div class="menu" role="menu" style="top:56px"><button role="menuitem" data-act="mute" data-arg="${u}">${ic('mute')}${S.muted.includes(u)?'Unmute':'Mute'}</button><button role="menuitem" data-act="block" data-arg="${u}">${ic('block')}${blocked?'Unblock':'Block'}</button><button role="menuitem" class="danger" data-act="reportUser" data-arg="${u}">${ic('flag')}Report @${u}</button></div>`:''}
+ <h1>${esc(P.name)}</h1><p class="muted" style="margin:0 0 8px">@${esc(u)}${P.journey&&(own?S.privacy.showJourney:true)?` · <span class="tag ${P.journey==='new'?'':'gold'}">${journeyName(P.journey)}</span>`:''}</p>
+ ${P.bio?`<p>${esc(P.bio)}</p>`:own?'<p class="muted">Add a short bio so others can get to know you.</p>':''}
+ ${P.verse?`<div class="vq" style="font-size:18px">${esc(VTEXT[P.verse]||'')}<cite>Favorite verse · ${esc(P.verse)}${VTEXT[P.verse]?' · KJV':''}</cite></div>`:''}
+ ${P.testimony?`<details class="faq" style="margin:10px 0"><summary>Testimony</summary><div>${esc(P.testimony)}</div></details>`:''}
+ <p class="small"><b>${own?S.follows.length:12+u.length*3}</b> <span class="muted">${T.followers}</span></p></div>
+ ${blocked?'<div class="empty"><p>You have blocked this account. Their Seeds are hidden.</p></div>':`<div class="tabs" role="tablist">${[['seeds','Seeds'],['shared','Shared Seeds'],['conn',T.followers]].map(([k,l])=>`<button role="tab" aria-selected="${V.ptab===k}" data-act="ptab" data-arg="${k}">${l}</button>`).join('')}</div>
+ ${V.ptab==='seeds'?(mine.length?mine.sort((a,b)=>b.ts-a.ts).map(s=>seedCard(s)).join(''):`<div class="empty">${sv(ICON.SeedIcon)}<p>No Seeds planted yet.</p></div>`):V.ptab==='shared'?(shared.length?shared.map(s=>seedCard(s)).join(''):`<div class="empty"><p>No shared Seeds yet.</p></div>`):(conns.map(c=>`<div class="circle">${avatar(c)}<div style="flex:1"><b>${esc(profile(c).name)}</b> <span class="small muted">@${esc(c)}</span></div></div>`).join('')||'<div class="empty"><p>No Connections yet.</p></div>')}`}
+ ${own?`<p class="note" style="margin-top:14px">${ic('lock')} Your ${T.journal}, ${T.saved} and account details are never shown on your public profile.</p>`:''}`}
+function gate(what){return `<div class="empty">${ic('lock')}<p><b>Create an account to use ${what}.</b></p><p class="small">Private spaces need an account so they stay yours alone.</p><button class="btn primary" data-act="go" data-arg="register">Create an account</button> <button class="btn" data-act="go" data-arg="login">Log in</button></div>`}
+function saved(){if(!S.user)return phead(T.saved)+gate(T.saved);const L=S.seeds.filter(s=>!s.share&&s.saved);return phead(T.saved)+`<div class="lock">${ic('lock')}Only you can see your ${T.saved}.</div>`+(L.length?L.map(s=>seedCard(s)).join(''):`<div class="empty">${sv(ICON.SavedSeedIcon)}<p><b>No ${T.saved} yet.</b></p><p class="small">Tap the bookmark under any Seed to keep it here privately.</p></div>`)}
+function notifications(){if(!S.user)return phead('Notifications')+gate('notifications');const L=S.notifs.filter(n=>S.notifPrefs[n.type]!==false).filter(n=>V.notifTab==='all'||!n.read);
+ const nic={amen:'PrayingHandsIcon',reply:'CloudReplyIcon',share:'SeedIcon',follow:'user',mention:'at',circle:'megaphone',mod:'shield'};
+ return `<div class="phead"><h1>Notifications</h1><button class="btn sm ghost" data-act="readAll">${ic('check')}Mark all read</button></div><div class="tabs" role="tablist"><button role="tab" aria-selected="${V.notifTab==='all'}" data-act="ntab" data-arg="all">All</button><button role="tab" aria-selected="${V.notifTab==='unread'}" data-act="ntab" data-arg="unread">Unread</button></div>`+
+ (L.length?L.sort((a,b)=>b.ts-a.ts).map(n=>`<button class="notif ${n.read?'':'unread'}" data-act="notif" data-arg="${n.id}"><span class="nic ${n.type}">${sv(ICON[nic[n.type]],n.type==='amen'?'':'')}</span><span style="flex:1"><span>${n.from&&USERS[n.from]?`<b>${esc(USERS[n.from].name)}</b> `:''}${esc(n.text)}</span><span class="tiny muted" style="display:block">${ago(n.ts)}${n.read?'':' · New'}</span></span></button>`).join(''):`<div class="empty">${ic('bell')}<p>You're all caught up.</p></div>`)+'<p class="note" style="margin-top:14px">Sample notifications. Real-time delivery arrives with the backend.</p>'}
+function prayer(){if(!S.user)return phead(T.journal)+gate('your '+T.journal);const q=V.closetQ.toLowerCase();const kinds=['All','Prayer','Reflection','Scripture','Study','Answered'];
+ const L=S.prayers.filter(p=>(V.closetFilter==='All'||p.kind===V.closetFilter||(V.closetFilter==='Answered'&&p.answered))&&(!q||(p.title+p.body).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
+ return phead(T.journal)+`<div class="lock">${ic('lock')}Private by default. Entries here are never shown publicly or used for feed recommendations.</div>
+ <form class="sect" data-form="prayer" style="padding-top:0" novalidate><div class="card"><h2>New entry</h2><div class="grid2" style="gap:0 12px"><div class="field"><label for="pc-title">Title</label><input class="input" id="pc-title" placeholder="e.g. Peace for this week"><div class="err" data-for="pc-title"></div></div><div class="field"><label for="pc-kind">Type</label><select class="input" id="pc-kind">${kinds.slice(1).filter(k=>k!=='Answered'&&k!=='Study').map(k=>`<option>${k}</option>`).join('')}</select></div></div>
+ <div class="field"><label for="pc-body">Your prayer or reflection</label><textarea class="input" id="pc-body" placeholder="Pour out your heart to God…"></textarea><div class="err" data-for="pc-body"></div></div><button class="btn primary" type="submit">${ic('lock')}Save privately</button></div></form>
+ <div class="sect" style="padding-top:0"><label class="sr" for="pc-q">Search entries</label><input class="input" id="pc-q" type="search" placeholder="Search your entries" value="${esc(V.closetQ)}" data-closetq="1"></div>
+ <div class="filters" role="toolbar" aria-label="Entry types" style="border-top:1px solid var(--line)">${kinds.map(k=>`<button class="chip" data-act="closetFilter" data-arg="${k}" aria-pressed="${V.closetFilter===k}">${k}</button>`).join('')}</div>
+ <div id="closetlist">${L.length?L.map(p=>`<div class="entry"><div class="row between"><h3>${esc(p.title)}</h3><span class="tag ${p.answered?'gold':''}">${p.answered?'Answered':esc(p.kind)}</span></div><p style="white-space:pre-wrap;margin:4px 0 6px">${esc(p.body)}</p><div class="row"><span class="tiny muted">${new Date(p.ts).toLocaleDateString()}</span>${p.answered?'':`<button class="btn sm ghost" data-act="answered" data-arg="${p.id}">${ic('check')}Mark answered</button>`}<button class="btn sm ghost danger" data-act="delPrayer" data-arg="${p.id}">${ic('trash')}Delete</button></div></div>`).join(''):'<div class="empty"><p>No entries match.</p></div>'}</div>`}
+function circles(){return phead(T.groups)+`<p class="note" style="margin-top:14px">Sample groups for the preview. Detailed circle features are still being defined.</p>`+CIRCLES.map(c=>{const j=S.circles.includes(c.id);return `<div class="circle"><span class="cic" style="background:${c.color}">${c.icon in ICON?sv(ICON[c.icon]):''}</span><div style="flex:1"><b><a href="#" data-act="openCircle" data-arg="${c.id}" style="color:inherit">${c.name}</a></b><p class="small muted" style="margin:0">${c.kind} · ${c.members+(j?1:0)} members</p><p class="small" style="margin:2px 0 0">${esc(c.about)}</p></div><button class="btn sm ${j?'':'primary'}" data-act="joinCircle" data-arg="${c.id}" aria-pressed="${j}">${j?'Joined':'Join'}</button></div>`}).join('')}
+function circlePage(){const c=CIRCLES.find(x=>x.id===V.arg);if(!c)return '';const j=S.circles.includes(c.id);
+ return phead(c.name,1)+`<div class="cover">${coverSVG(c.color,'#D9C496')}</div><div class="pinfo"><span class="cic avatar lg" style="background:${c.color};border-radius:24px">${sv(ICON[c.icon])}</span><div class="pactions"><button class="btn sm ${j?'':'primary'}" data-act="joinCircle" data-arg="${c.id}">${j?'Leave circle':'Join circle'}</button></div><h1>${c.name}</h1><p class="muted">${c.kind} · ${c.members+(j?1:0)} members</p><p>${esc(c.about)}</p></div>
+ <div class="sect stack"><div class="card"><h3>${ic('megaphone')} Announcement</h3><p style="margin:0">${esc(c.ann)}</p></div><div class="card"><h3>Group prayer requests</h3><p class="small muted">Placeholder: members will share requests visible only to this circle.</p></div><div class="card"><h3>Group study</h3><p class="small muted">Placeholder: shared reading schedule and discussion threads.</p></div></div>`}
+function settings(){if(!S.user)return phead('Settings')+gate('settings');const u=S.user;const st=S.account.status;
+ const tg=(k,l,obj='notifPrefs')=>`<label class="toggle"><span>${l}</span><input type="checkbox" data-pref="${obj}.${k}" ${S[obj][k]?'checked':''}></label>`;
+ return phead('Settings')+`
+ <div class="setg"><h2>Account information</h2><p class="small" style="margin:0"><b>${esc(u.first)} ${esc(u.last)}</b> · @${esc(u.username)} · ${esc(u.email)}</p><div class="row" style="margin-top:10px"><button class="btn sm" data-act="editProfile">${ic('edit')}Edit profile</button><button class="btn sm" data-act="changePw">${ic('lock')}Change password</button></div></div>
+ <div class="setg"><h2>Spiritual journey</h2><p class="small muted">Switching changes your Home dashboard only. Your Seeds, Connections, ${T.saved}, ${T.journal} entries and study history stay exactly as they are.</p>${['new','disciple'].map(j=>`<label class="radio"><input type="radio" name="sj" value="${j}" ${u.journey===j?'checked':''} data-journey="1">${j==='new'?`<span style="width:36px;height:36px;display:inline-block">${nbLogo('')}</span>`:`<span style="width:36px;height:36px;display:inline-block">${dcLogo('')}</span>`}<span><b>${CONFIG.journeys[j].name}</b><br><span class="small muted">${CONFIG.journeys[j].tag}</span></span></label>`).join('')}</div>
+ <div class="setg"><h2>Appearance</h2><label class="toggle"><span>Dark mode</span><input type="checkbox" data-act="themeToggle" ${isDark()?'checked':''}></label></div>
+ <div class="setg"><h2>Notification preferences</h2>${tg('amen','Amens on my Seeds')}${tg('reply','Replies')}${tg('share','Shared Seeds')}${tg('follow','New Connections')}${tg('mention','Mentions')}${tg('circle',T.groups+' announcements')}${tg('mod','Account and moderation updates')}</div>
+ <div class="setg"><h2>Privacy</h2>${tg('showJourney','Show my spiritual journey on my profile','privacy')}<div class="field" style="margin-top:8px"><label for="pv-rep">Who can reply to my Seeds</label><select class="input" id="pv-rep" data-pref="privacy.replies"><option value="everyone" ${S.privacy.replies==='everyone'?'selected':''}>Everyone</option><option value="connections" ${S.privacy.replies==='connections'?'selected':''}>My Connections</option></select></div><p class="small muted" style="margin:0">${T.journal} entries and ${T.saved} are always private.</p></div>
+ <div class="setg"><h2>Blocked users</h2>${S.blocked.length?S.blocked.map(b=>`<div class="ritem"><div class="grow"><b>${esc(profile(b).name)}</b><span>@${esc(b)}</span></div><button class="btn sm" data-act="block" data-arg="${esc(b)}">Unblock</button></div>`).join(''):'<p class="small muted" style="margin:0">No blocked accounts.</p>'}</div>
+ <div class="setg"><h2>Muted users</h2>${S.muted.length?S.muted.map(b=>`<div class="ritem"><div class="grow"><b>${esc(profile(b).name)}</b><span>@${esc(b)}</span></div><button class="btn sm" data-act="mute" data-arg="${esc(b)}">Unmute</button></div>`).join(''):'<p class="small muted" style="margin:0">No muted accounts.</p>'}</div>
+ <div class="setg"><h2>Community Guidelines</h2><p class="small" style="margin:0"><a href="#" data-act="go" data-arg="guidelines">Read the Community Guidelines</a></p></div>
+ <div class="setg"><h2>Account status</h2><p><span class="tag ${st==='Active'?'':st==='Warned'?'warn':'danger'}">${esc(st)}</span></p>${st!=='Active'?`<div class="result ${st==='Warned'?'hold':'no'}" style="margin:0 0 10px"><b>Why:</b> Bullying and harassment (Community Guidelines §2).<br><b>Duration:</b> ${st==='Posting Restricted'?'24 hours':st==='Temporarily Suspended'?'7 days':st==='Warned'?'No restriction; a reminder only':'Until review'}<br><button class="btn sm" style="margin-top:8px" data-act="appeal">Submit an appeal</button></div>`:'<p class="small muted">Your account is in good standing.</p>'}
+ <p class="sim">Demo: preview how statuses look and how restrictions are enforced in the interface.</p><div class="chipset" style="margin-top:8px">${['Active','Warned','Posting Restricted'].map(x=>`<button class="chip" data-act="demoStatus" data-arg="${x}" aria-pressed="${st===x}">${x}</button>`).join('')}</div></div>
+ <div class="setg"><h2>Appeal history</h2>${S.appeals.length?S.appeals.map(a=>`<div class="ritem"><div class="grow"><b>${esc(a.what)}</b><span>${new Date(a.ts).toLocaleString()} · ${a.state}</span></div></div>`).join(''):'<p class="small muted" style="margin:0">No appeals submitted.</p>'}</div>
+ <div class="setg"><h2>Session</h2><div class="row"><button class="btn" data-act="logout">${ic('logout')}Log out</button><button class="btn danger" data-act="delAccount">${ic('trash')}Delete account</button></div></div>
+ <div class="setg"><h2>Brand</h2><a href="#" data-act="go" data-arg="brand">View logo variations and colors</a></div>`}
+function guidelines(){const out=!S.user&&!V.guest;const c=`${phead('Community Guidelines',1)}<div class="sect stack"><div class="card"><p>The Garden is a place to encourage one another in Christ. These proposed standards protect that purpose. They focus on content and behavior, never on who someone is.</p>
+ <div class="vq">${esc(VTEXT['Ephesians 4:29'])}<cite>Ephesians 4:29 · KJV</cite></div>
+ <h3>1. Speak with grace</h3><p class="small">No abusive profanity or vulgar language.</p><h3>2. No bullying, harassment or threats</h3><p class="small">Including religious harassment and targeting people for their beliefs or identity.</p><h3>3. No hate speech or discrimination</h3><h3>4. Keep it clean</h3><p class="small">No pornography or sexually explicit content.</p><h3>5. No spam, scams or fraud</h3><h3>6. No promotion of violence</h3><h3>7. Struggles, questions and doubts are welcome</h3><p class="small">Asking sincere questions, expressing doubt, confessing struggles, seeking forgiveness or guidance, and respectfully disagreeing about interpretation are never violations.</p>
+ <div class="vq">${esc(VTEXT['Galatians 6:1'])}<cite>Galatians 6:1 · KJV</cite></div><p class="small">Our approach to correction also draws on Matthew 18:15–17: address issues directly, privately first where possible, with a path to restoration.</p>
+ <h3>Disciplinary steps (proposed)</h3><ul class="small">${CONFIG.discipline.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul><p class="small muted">Every decision includes an explanation and an appeal option. Permanent bans always require human review.</p></div></div>`;
+ return out?`<div style="max-width:760px;margin:0 auto">${c}</div>`:c}
+function brand(){const L={cross:'#253E32',leaf:'#49654B',leaf2:'#A6B59A',ring:'#D9C496'},D={cross:'#F5F2E8',leaf:'#A6B59A',leaf2:'#49654B',ring:'#D9C496'};
+ const items=[['Full logo','var(--surface)',`<div style="text-align:center">${markSVG().replace('class="mark"','class="mark" style="width:84px;height:84px"')}<div>${wordmark(28)}</div><div class="tiny muted">${CONFIG.tagline}</div></div>`],['Standalone symbol','var(--surface)',markSVG().replace('class="mark"','class="mark" style="width:110px;height:110px"')],['Horizontal navigation','var(--surface)',`<span class="hlogo">${markSVG()}${wordmark()}</span>`],['Light mode','#F5F2E8',`<span class="hlogo" style="color:#253E32">${markSVG(L).replace('class="mark"','class="mark" style="width:56px;height:56px"')}<b style="font-family:var(--serif);font-size:28px;color:#253E32">The Garden</b></span>`],['Dark mode','#253E32',`<span class="hlogo">${markSVG(D).replace('class="mark"','class="mark" style="width:56px;height:56px"')}<b style="font-family:var(--serif);font-size:28px;color:#F5F2E8">The Garden</b></span>`],['Favicon (32 × 32)','var(--surface)',`<div class="row"><img src="${favURL}" width="32" height="32" alt="Favicon at actual size"><img src="${favURL}" width="96" height="96" alt="Favicon enlarged"></div>`],['Mobile app icon','var(--surface)',`<div style="width:120px;height:120px">${appIconSVG()}</div>`],['New Believer','var(--surface)',`<div style="width:110px">${nbLogo()}</div>`],['Disciple of Christ','var(--surface)',`<div style="width:110px">${dcLogo()}</div>`]];
+ const icons=[['PrayingHandsIcon','Amen'],['CloudReplyIcon','Replies'],['SeedIcon','Share a Seed'],['SavedSeedIcon','Save Seed']];
+ const wrap=c=>!S.user&&!V.guest?`<div style="max-width:980px;margin:0 auto">${c}</div>`:c;
+ return wrap(phead('Brand assets',1)+`<div class="brandgrid">${items.map(([n,bg,art])=>`<figure><div class="art" style="background:${bg}">${art}</div><figcaption>${n}</figcaption></figure>`).join('')}</div>
+ <div class="sec-h"><h2>Interaction icons</h2></div><div class="brandgrid">${icons.map(([k,l])=>`<figure><div class="art" style="height:120px"><div class="row" style="gap:20px"><span class="act" style="pointer-events:none">${sv(ICON[k])}</span><span class="act ${k==='PrayingHandsIcon'?'amen':k==='SavedSeedIcon'?'save':'share'}" aria-pressed="true" style="pointer-events:none">${sv(ICON[k])}</span></div></div><figcaption>${k} · ${l} <span class="muted tiny">(inactive / active)</span></figcaption></figure>`).join('')}</div>
+ <div class="sec-h"><h2>Palette</h2></div><div class="swatches">${Object.entries(CONFIG.palette).map(([k,v])=>`<div><i style="background:${v}"></i><span><b>${k}</b><br>${v}</span></div>`).join('')}</div>
+ <div class="sec-h"><h2>Type</h2></div><div class="sect" style="padding-top:0"><p class="serif" style="font-size:30px;margin:0">Cormorant Garamond for Scripture</p><p style="font-size:18px">Figtree for Seeds, navigation and interface text.</p></div>`)}
+function moderation(){const Q=S.modQueue;const pend=Q.filter(q=>q.state==='pending').length;
+ return phead('Moderator demo')+`<div class="sect stack"><p class="sim">Demonstration only. This interface has no real administrator privileges. In production, roles and every action below are enforced on the server and recorded in a secure audit log.</p>
+ <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="stat"><b>${pend}</b><span class="small muted">Pending review</span></div><div class="stat"><b>${Q.filter(q=>q.state==='approved').length}</b><span class="small muted">Approved</span></div><div class="stat"><b>${Q.filter(q=>q.state==='removed').length}</b><span class="small muted">Removed</span></div><div class="stat"><b>${S.appeals.length}</b><span class="small muted">Appeals</span></div></div>
+ <h2>Review queue</h2>${Q.length?Q.map(q=>{const st=S.modStatuses[q.a]||'Active';return `<div class="qitem"><div class="row between"><span class="row"><span class="tag ${q.src==='AI-flagged'?'gold':'warn'}">${esc(q.src)}</span><b>@${esc(q.a)}</b><span class="tag ${st==='Active'?'':'danger'}">${esc(st)}</span></span><span class="tag ${q.state==='pending'?'':q.state==='approved'?'':'danger'}">${esc(q.state)}</span></div><p style="margin:10px 0 4px">“${esc(q.t)}”</p><p class="small muted">Reason: ${esc(q.reason)} · Prior violations: ${S.modViolations[q.a]||0}</p>${q.state==='pending'?`<div class="row"><button class="btn sm primary" data-act="mod" data-arg="${q.id}|approve">Approve</button><button class="btn sm" data-act="mod" data-arg="${q.id}|remove">Remove content</button><button class="btn sm" data-act="mod" data-arg="${q.id}|warn">Remove + warn</button><button class="btn sm" data-act="mod" data-arg="${q.id}|restrict">Restrict 24h</button><button class="btn sm" data-act="mod" data-arg="${q.id}|suspend">Suspend 7d</button><button class="btn sm danger" data-act="mod" data-arg="${q.id}|ban">Permanent ban…</button></div>`:`<button class="btn sm ghost" data-act="mod" data-arg="${q.id}|restore">Restore / reopen</button>`}</div>`}).join(''):'<div class="empty"><p>The queue is empty.</p></div>'}
+ <h2>Appeals</h2>${S.appeals.length?S.appeals.map(a=>`<div class="qitem"><b>${esc(a.what)}</b><p class="small muted" style="margin:4px 0">${new Date(a.ts).toLocaleString()} · ${esc(a.state)}</p>${a.state==='Submitted'?`<div class="row"><button class="btn sm primary" data-act="appealDecide" data-arg="${a.id}|Upheld for user">Grant appeal</button><button class="btn sm" data-act="appealDecide" data-arg="${a.id}|Decision upheld">Deny</button></div>`:''}</div>`).join(''):'<p class="small muted">No appeals yet. Trigger a rejected Seed or a demo account restriction, then appeal it.</p>'}
+ <h2>Disciplinary rules</h2><div class="card">${CONFIG.discipline.map(([a,b],i)=>`<div class="field"><label for="dr${i}">${a}</label><select class="input" id="dr${i}" data-rule="${i}">${['Warning','24-hour posting restriction','7-day suspension','Permanent ban after human review','Immediate restriction pending review'].map(o=>`<option ${o===b?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}<p class="tiny muted" style="margin:0">Administrators can configure these rules. AI alone can never issue a permanent ban.</p></div>
+ <h2>Audit log</h2><div class="card">${S.modLog.length?S.modLog.slice().reverse().map(l=>`<div class="log">${new Date(l.ts).toLocaleTimeString()} · demo-moderator · ${esc(l.msg)}</div>`).join(''):'<p class="small muted" style="margin:0">No actions recorded yet.</p>'}</div></div>`}
+
+/* ============ modal ============ */
+function modal(){const m=V.modal;if(!m)return '';let b='';
+ if(m.type==='journeyNext'){const J=CONFIG.journeys[m.j];b=`<h2 id="mt">${J.btn}</h2><div style="width:80px;margin:0 0 10px">${m.j==='new'?nbLogo():dcLogo()}</div><p class="muted">You chose <b>${J.name}</b>. We'll remember this choice so you only make it once.</p><button class="opt" data-act="go" data-arg="register">${ic('user')}<span><b>Create my account</b><span>Save your journey, plant Seeds and use your ${T.journal}.</span></span></button><button class="opt" data-act="guest">${ic('explore')}<span><b>Explore as a guest</b><span>Look around first. You can join anytime.</span></span></button>`}
+ else if(m.type==='compose'){b=`<h2 id="mt">${T.plant}</h2>${composer('c2')}`}
+ else if(m.type==='edit'){const s=findSeed(m.id);b=`<h2 id="mt">Edit Seed</h2>${composer('c3',{edit:s})}`}
+ else if(m.type==='share'){const o=findSeed(m.id);b=`<h2 id="mt">${T.share}</h2><p class="muted small">Your share keeps ${esc(profile(o.a).name)}'s name on the original Seed.</p><button class="opt" data-act="doShare" data-arg="${o.id}">${sv(ICON.SeedIcon)}<span><b>Share to my Connections</b><span>Share the original Seed as it is.</span></span></button><form data-form="shareRefl" data-id="${o.id}"><div class="field"><label for="sh-refl">Or add a personal reflection</label><textarea class="input" id="sh-refl" placeholder="Why did this Seed encourage you?"></textarea><div class="err" data-for="sh-refl"></div></div><button class="btn primary" type="submit">Share with reflection</button></form><div class="quote" style="margin-top:14px;cursor:default"><div class="shead"><b>${esc(profile(o.a).name)}</b><span class="un">@${esc(o.a)}</span></div><p class="stext">${esc(o.t)}</p></div>`}
+ else if(m.type==='report'){b=`<h2 id="mt">Report ${m.user?'@'+esc(m.user):'this Seed'}</h2><p class="muted small">Reports are reviewed by people. The account will not know who reported them.</p><form data-form="report">${['Bullying or harassment','Hate speech or discrimination','Threats or violence','Sexual content','Spam or scam','Something else'].map((r,i)=>`<label class="radio"><input type="radio" name="rr" value="${r}" ${i===0?'checked':''}>${r}</label>`).join('')}<div class="field"><label for="rp-notes">Details (optional)</label><textarea class="input" id="rp-notes"></textarea></div><button class="btn primary" type="submit" id="rp-submit">Submit report</button></form>`}
+ else if(m.type==='needAccount'){b=`<h2 id="mt">Join The Garden</h2><p class="muted">Create an account to ${esc(m.what)}. Your journey choice${V.pending?` (<b>${journeyName(V.pending)}</b>)`:''} will be saved with it.</p><div class="row"><button class="btn primary" data-act="go" data-arg="register">Create an account</button><button class="btn" data-act="go" data-arg="login">Log in</button></div>`}
+ else if(m.type==='forgot'){b=`<h2 id="mt">Reset your password</h2>${m.sent?`<p class="result ok" style="margin:0">If an account exists for that address, a reset link would be on its way. <b>(Simulated: no email is sent in this preview.)</b></p>`:`<form data-form="forgot" novalidate><div class="field"><label for="fp-email">Email address</label><input class="input" id="fp-email" type="email"><div class="err" data-for="fp-email"></div></div><button class="btn primary" type="submit">Send reset link</button></form>`}`}
+ else if(m.type==='profileEdit'){const u=S.user;b=`<h2 id="mt">Edit profile</h2><form data-form="profile"><div class="grid2" style="gap:0 12px"><div class="field"><label for="pe-first">First name</label><input class="input" id="pe-first" value="${esc(u.first)}"><div class="err" data-for="pe-first"></div></div><div class="field"><label for="pe-last">Last name</label><input class="input" id="pe-last" value="${esc(u.last)}"></div></div><div class="field"><label for="pe-bio">Bio</label><textarea class="input" id="pe-bio" maxlength="200">${esc(u.bio||'')}</textarea></div><div class="field"><label for="pe-verse">Favorite Bible verse (reference)</label><input class="input" id="pe-verse" value="${esc(u.verse||'')}" placeholder="e.g. Psalm 46:10"><div class="err" data-for="pe-verse"></div></div><div class="field"><label for="pe-test">Testimony (optional)</label><textarea class="input" id="pe-test">${esc(u.testimony||'')}</textarea></div><div class="field"><label for="pe-cover">Cover color</label><select class="input" id="pe-cover">${[['#A6B59A','Sage'],['#D9C496','Gold'],['#49654B','Forest']].map(([v,n])=>`<option value="${v}" ${u.cover===v?'selected':''}>${n}</option>`).join('')}</select></div><p class="tiny muted">Profile and cover photo uploads arrive with secure media storage. Profile text passes moderation in production.</p><button class="btn primary" type="submit">Save profile</button></form>`}
+ else if(m.type==='changePw'){b=`<h2 id="mt">Change password</h2><form data-form="pw" novalidate>${pwField('cp-old','Current password','current-password')}${pwField('cp-new','New password','new-password')}<button class="btn primary" type="submit">Update password</button><p class="sim" style="margin-top:10px">Simulated. Production uses secure authentication.</p></form>`}
+ else if(m.type==='confirm'){b=`<h2 id="mt">${esc(m.title)}</h2><p>${esc(m.text)}</p><div class="row"><button class="btn ${m.danger?'danger':'primary'}" data-act="${m.act}" data-arg="${esc(m.arg||'')}">${esc(m.ok)}</button><button class="btn ghost" data-act="closeModal">Cancel</button></div>`}
+ else if(m.type==='terms'){b=`<h2 id="mt">Terms of Service</h2><p class="muted">Placeholder. The full Terms of Service will be written with legal counsel before launch.</p>`}
+ else if(m.type==='guidelines'){b=`<h2 id="mt">Community Guidelines</h2><p>Speak with grace. No harassment, threats, hate speech, explicit content, spam or scams. Sincere questions, doubts and struggles are always welcome.</p><a href="#" data-act="go" data-arg="guidelines">Read the full guidelines</a>`}
+ return `<div class="mback" data-act="closeModal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt" data-stop="1"><button class="iconbtn x" data-act="closeModal" aria-label="Close">${ic('x')}</button>${b}</div></div>`}
+
+/* ============ render ============ */
+function render(){
+ const keep={};document.querySelectorAll('#app [id],#modal-root [id]').forEach(e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&e.type!=='file'&&e.type!=='password'&&e.type!=='radio'&&e.type!=='checkbox')keep[e.id]=e.value});
+ const fid=document.activeElement?.id;
+ const app=byId('app');const v=V.view;
+ const authed=S.user||V.guest;
+ if(v==='landing')app.innerHTML=landing();
+ else if(v==='login')app.innerHTML=login();
+ else if(v==='register')app.innerHTML=register();
+ else if(!authed&&(v==='guidelines'||v==='brand'))app.innerHTML=`<div class="lp-top" style="max-width:980px"><a class="hlogo" href="#" data-act="go" data-arg="landing">${markSVG()}${wordmark()}</a>${themeBtn()}</div>`+(v==='brand'?brand():guidelines());
+ else if(!authed){V.view='landing';app.innerHTML=landing()}
+ else{const map={home,feed,explore,study,devotionals,circles,circle:circlePage,prayer,notifications,saved,profile:profilePage,settings,seed:seedPage,lesson,moderation,guidelines,brand};app.innerHTML=shell((map[v]||home)())}
+ byId('modal-root').innerHTML=modal();
+ for(const id in keep){const e=byId(id);if(e&&keep[id]&&!e.value)e.value=keep[id]}
+ document.querySelectorAll('[data-count]').forEach(t=>count(t));
+ if(fid&&byId(fid)&&!V.modal)byId(fid).focus({preventScroll:true});
+ if(V.modal&&!V.modalFocused){V.modalFocused=1;const f=document.querySelector('.mbox textarea,.mbox input:not([type=radio]),.mbox .opt,.mbox button:not(.x)');f?.focus()}
+ V.pop=null;
+}
+function count(t){const c=t.dataset.count,n=t.value.length,el=byId(c+'-count');if(el){el.textContent=`${n} / ${CONFIG.charLimit}`;el.classList.toggle('over',n>CONFIG.charLimit)}}
+function setErr(id,msg){const el=document.querySelector(`.err[data-for="${id}"]`);if(el)el.textContent=msg||'';const f=byId(id);if(f){f.classList.toggle('invalid',!!msg);if(msg)f.setAttribute('aria-invalid','true');else f.removeAttribute('aria-invalid');if(el&&msg){el.id=el.id||'e-'+id;f.setAttribute('aria-describedby',el.id)}}}
+function busy(btn,on,label){if(!btn)return;if(on){btn.dataset.l=btn.innerHTML;btn.innerHTML=`<span class="spin" aria-hidden="true"></span>${label||'Working…'}`;btn.disabled=true}else{btn.innerHTML=btn.dataset.l||btn.innerHTML;btn.disabled=false}}
+function openModal(m){V.modal=m;V.modalFocused=0;V.lastFocus=document.activeElement?.id||null;render()}
+function closeModal(){V.modal=null;render()}
+function notify(n){S.notifs.push({id:uid(),ts:Date.now(),read:false,...n});persist();document.querySelectorAll('.nbadge').forEach(b=>b.textContent=unread()||'')}
+
+/* ============ actions ============ */
+const A={
+ go:a=>{if(a==='profile'){V.ptab='seeds';return go('profile',me())}V.modal=null;if(a==='login'||a==='register'||a==='landing'){V.drawer=false}go(a)},
+ back:()=>{const prev=V.hist?.pop();go(prev?.[0]||'feed',prev?.[1]||null)},
+ theme:()=>{setTheme(isDark()?'light':'dark');render()},
+ themeToggle:(a,el)=>{setTheme(el.checked?'dark':'light');render()},
+ pickJourney:j=>{V.pending=j;try{sessionStorage.setItem(KEY+'-pj',j)}catch(e){}openModal({type:'journeyNext',j})},
+ guest:()=>{V.guest=true;V.modal=null;toast(`Exploring as a guest · ${journeyName(V.pending)}`);go('home')},
+ pwToggle:(id,b)=>{const i=byId(id);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password')},
+ forgot:()=>openModal({type:'forgot'}),
+ modalTerms:()=>openModal({type:'terms'}),modalGuidelines:()=>openModal({type:'guidelines'}),
+ closeModal:()=>closeModal(),
+ drawer:()=>{V.drawer=true;render();document.querySelector('.drawer .iconbtn')?.focus()},closeDrawer:()=>{V.drawer=false;render()},
+ logout:()=>{S.user=null;V.guest=false;V.pending=null;try{sessionStorage.removeItem(KEY+'-pj')}catch(e){}persist();V.modal=null;toast('You have been logged out. Grace and peace.');go('landing')},
+ compose:()=>{if(needAccount('plant a Seed'))return;openModal({type:'compose'})},
+ filter:f=>{V.filter=f;V.loading=true;render();setTimeout(()=>{V.loading=false;const fl=byId('feedlist');if(fl)fl.innerHTML=feedList(filtered())},350)},
+ amen:id=>{if(needAccount('give an Amen'))return;const o=findSeed(id);o.amened=!o.amened;o.amens+=o.amened?1:-1;V.pop=o.amened?id+'amen':null;persist();render()},
+ save:id=>{if(needAccount('save Seeds'))return;const o=findSeed(id);o.saved=!o.saved;V.pop=o.saved?id+'save':null;persist();toast(o.saved?`Added to your ${T.saved}`:`Removed from ${T.saved}`);render()},
+ share:id=>{if(needAccount('share Seeds'))return;const o=findSeed(id);if(o.shared){S.seeds=S.seeds.filter(s=>!(s.share&&s.share.of===id&&s.a===me()));o.shared=false;o.sharesN--;persist();toast('Share undone');render()}else openModal({type:'share',id})},
+ doShare:id=>doShare(id,''),
+ openSeed:id=>{const s=findSeed(id);if(!s)return;pushHist();V.replyTo=null;go('seed',orig(s).id)},
+ replyTo:u=>{V.replyTo=u||null;render();byId('rp-text')?.focus()},
+ profile:u=>{V.ptab='seeds';go('profile',u)},
+ menu:id=>{V.menu=V.menu===id?null:id;render();document.querySelector('.menu button')?.focus()},
+ follow:u=>{if(needAccount('connect with believers'))return;const i=S.follows.indexOf(u);if(i>-1){S.follows.splice(i,1);toast(`Unfollowed @${u}`)}else{S.follows.push(u);toast(`You are now connected with ${profile(u).name}`)}V.menu=null;persist();render()},
+ mute:u=>{if(needAccount('mute accounts'))return;const i=S.muted.indexOf(u);if(i>-1){S.muted.splice(i,1);toast(`Unmuted @${u}`)}else{S.muted.push(u);toast(`Muted @${u}. You won't see their Seeds.`)}V.menu=null;persist();render()},
+ block:u=>{if(needAccount('block accounts'))return;const i=S.blocked.indexOf(u);if(i>-1){S.blocked.splice(i,1);toast(`Unblocked @${u}`);V.menu=null;persist();render()}else openModal({type:'confirm',title:`Block @${u}?`,text:'They will not be able to see your Seeds or interact with you, and their Seeds will be hidden from you.',ok:'Block',danger:1,act:'doBlock',arg:u})},
+ doBlock:u=>{S.blocked.push(u);S.follows=S.follows.filter(x=>x!==u);V.menu=null;V.modal=null;persist();toast(`Blocked @${u}`);render()},
+ report:id=>{if(needAccount('report content'))return;V.menu=null;openModal({type:'report',id})},
+ reportUser:u=>{if(needAccount('report accounts'))return;V.menu=null;openModal({type:'report',user:u})},
+ editSeed:id=>{V.menu=null;cimg.c3=findSeed(id).img&&!findSeed(id).img.svg?findSeed(id).img:null;openModal({type:'edit',id})},
+ delSeed:id=>{V.menu=null;const s=findSeed(id);openModal({type:'confirm',title:s.share?'Remove share?':'Delete Seed?',text:s.share?'This removes your share. The original Seed is not affected.':'This permanently deletes your Seed and its replies. This cannot be undone.',ok:s.share?'Remove':'Delete',danger:1,act:'doDel',arg:id})},
+ doDel:id=>{const s=findSeed(id);if(s.share){const o=findSeed(s.share.of);if(o){o.shared=false;o.sharesN--}}else{S.seeds.filter(x=>x.share&&x.share.of===id).forEach(x=>x.dead=1);S.seeds=S.seeds.filter(x=>!x.dead)}S.seeds=S.seeds.filter(x=>x.id!==id);V.modal=null;persist();toast(s.share?'Share removed':'Seed deleted');if(V.view==='seed')go('feed');else render()},
+ rmImg:cid=>{delete cimg[cid];byId(cid+'-imgprev').innerHTML=''},
+ previewSeed:cid=>{const t=byId(cid+'-text').value.trim(),cat=byId(cid+'-cat').value,ref=byId(cid+'-ref').value.trim();const pv=byId(cid+'-preview');if(pv.innerHTML){pv.innerHTML='';return}if(!t){setErr(cid+'-text','Write something to preview.');return}
+  pv.innerHTML=`<div class="preview"><p class="tiny muted" style="padding:8px 14px 0;margin:0">Preview · not yet planted</p><article class="seed" style="border:0">${avatar(me())}<div class="body"><div class="shead"><b>${esc(profile(me()).name)}</b><span class="un">@${esc(me())}</span><span class="tm">· now</span>${cat?`<span class="tag">${esc(cat)}</span>`:''}</div>${seedInner({t,ref,img:cimg[cid]||null,status:'live'})}</div></article></div>`},
+ lesson:id=>go('lesson',id),
+ lessonNote:id=>{if(needAccount('save private notes'))return;const t=byId('lesson-note').value.trim();if(!t){toast('Write a note first.');return}S.prayers.push({id:uid(),kind:'Reflection',title:'Notes: '+LESSONS.find(l=>l.id===id).t,body:t,ts:Date.now()});byId('lesson-note').value='';persist();toast(`Saved privately to your ${T.journal}`)},
+ planDay:id=>{if(needAccount('track reading plans'))return;S.plans[id]=(S.plans[id]||0)+1;persist();toast('Marked as read. Keep going at your own pace.');render()},
+ saveDevo:id=>{if(needAccount('save devotionals'))return;const i=S.savedDevos.indexOf(id);i>-1?S.savedDevos.splice(i,1):S.savedDevos.push(id);persist();render()},
+ saveVerse:r=>{if(needAccount('save Scriptures'))return;const i=S.savedVerses.indexOf(r);i>-1?S.savedVerses.splice(i,1):S.savedVerses.push(r);persist();toast(i>-1?'Removed from Saved Scriptures':'Saved to your Scriptures');render()},
+ memo:i=>{V.memo=+i;render()},
+ placeholder:t=>toast(`${t}: in development (placeholder)`),
+ openCircle:id=>go('circle',id),
+ joinCircle:id=>{if(needAccount('join '+T.groups))return;const i=S.circles.indexOf(id);i>-1?S.circles.splice(i,1):S.circles.push(id);persist();toast(i>-1?'You left the circle':'Welcome to the circle!');render()},
+ closetFilter:k=>{V.closetFilter=k;render()},
+ answered:id=>{const p=S.prayers.find(x=>x.id===id);p.answered=true;persist();toast('Praise God! Marked as answered.');render()},
+ delPrayer:id=>openModal({type:'confirm',title:'Delete entry?',text:'This private entry will be permanently deleted. This cannot be undone.',ok:'Delete',danger:1,act:'doDelPrayer',arg:id}),
+ doDelPrayer:id=>{S.prayers=S.prayers.filter(p=>p.id!==id);V.modal=null;persist();render()},
+ ptab:k=>{V.ptab=k;render()},ntab:k=>{V.notifTab=k;render()},
+ notif:id=>{const n=S.notifs.find(x=>x.id===id);n.read=true;persist();if(n.seed){pushHist();go('seed',n.seed)}else if(n.type==='circle'){pushHist();go('circle',n.from)}else if(n.type==='follow'){pushHist();go('profile',n.from)}else if(n.type==='mod')go('guidelines');else render()},
+ readAll:()=>{S.notifs.forEach(n=>n.read=true);persist();render()},
+ editProfile:()=>openModal({type:'profileEdit'}),changePw:()=>openModal({type:'changePw'}),
+ appeal:()=>{S.appeals.push({id:uid(),what:'Account status: '+S.account.status,ts:Date.now(),state:'Submitted'});persist();toast('Appeal submitted. A person will review it (simulated).');render()},
+ appealSeed:()=>{S.appeals.push({id:uid(),what:'Rejected Seed: '+(V.lastRejected||'').slice(0,60),ts:Date.now(),state:'Submitted'});persist();toast('Appeal submitted. A moderator will review it (simulated).')},
+ appealDecide:arg=>{const [id,st]=arg.split('|');const a=S.appeals.find(x=>x.id===id);a.state=st;S.modLog.push({ts:Date.now(),msg:`Appeal "${a.what}" → ${st}`});if(st==='Upheld for user'&&a.what.startsWith('Account status'))S.account.status='Active';notify({type:'mod',text:`Your appeal was reviewed: ${st==='Upheld for user'?'granted':'the original decision stands'}.`});persist();render()},
+ demoStatus:s=>{S.account.status=s;if(s!=='Active')notify({type:'mod',text:`Demo: your account status is now ${s}. Reason: Bullying and harassment (§2).`});persist();render()},
+ delAccount:()=>openModal({type:'confirm',title:'Delete your account?',text:'In this preview, this erases your simulated account and all local data in this browser. This cannot be undone.',ok:'Delete account',danger:1,act:'doDelAccount'}),
+ doDelAccount:()=>{try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(e){}S=fresh();V.guest=false;V.modal=null;toast('Account deleted');go('landing')},
+ mod:arg=>{const [id,act]=arg.split('|');const q=S.modQueue.find(x=>x.id===id);
+  if(act==='ban'&&!arg.endsWith('confirmed')){openModal({type:'confirm',title:`Permanently ban @${q.a}?`,text:'Permanent bans require human review. Confirm you have reviewed the violation history and this content. The user will be notified and may appeal.',ok:'I have reviewed · Ban',danger:1,act:'mod',arg:id+'|ban|confirmed'});return}
+  const V2=S.modViolations;const set=s=>S.modStatuses[q.a]=s;
+  if(act==='approve'){q.state='approved'}else if(act==='restore'){q.state='pending'}else{q.state='removed';if(act!=='remove')V2[q.a]=(V2[q.a]||0)+1;if(act==='warn')set('Warned');if(act==='restrict')set('Posting Restricted');if(act==='suspend')set('Temporarily Suspended');if(act==='ban')set('Permanently Banned')}
+  S.modLog.push({ts:Date.now(),msg:`${act} · item ${id} · @${q.a}${q.src==='AI-flagged'?' · AI-flagged':''}`});V.modal=null;persist();toast(`Recorded: ${act} (demo)`);render()}
+};
+function pushHist(){V.hist=V.hist||[];V.hist.push([V.view,V.arg]);if(V.hist.length>30)V.hist.shift()}
+function doShare(id,refl){const o=findSeed(id);S.seeds.unshift({id:uid(),a:me(),ts:Date.now(),share:{of:id,refl},status:'live',replies:[],amens:0,sharesN:0});o.shared=true;o.sharesN++;V.pop=id+'share';V.modal=null;persist();toast(`Seed shared with your ${T.followers}`);render()}
+
+/* ============ forms ============ */
+const F={
+ async login(f){const id=byId('li-id').value.trim(),pw=byId('li-pw').value;let ok=true;setErr('form','');
+  setErr('li-id',id?'':'Enter your email address or username.');setErr('li-pw',pw?'':'Enter your password.');if(!id||!pw)return;
+  const btn=byId('li-btn');busy(btn,1,'Signing in…');await sleep(800);busy(btn,0);
+  const all={...DEMO_ACCOUNTS,...S.accounts};const acct=Object.values(all).find(a=>a.username.toLowerCase()===id.toLowerCase()||a.email.toLowerCase()===id.toLowerCase());
+  if(!acct||acct.pw!==hashPw(pw)){setErr('form','That username or email and password don’t match. Please try again.');byId('li-pw').value='';byId('li-pw').focus();return}
+  S.remember=byId('li-rem').checked;const {pw:_,...u}=acct;S.user={...u};if(!S.accounts[u.username])S.accounts[u.username]=acct;V.guest=false;V.pending=null;persist();toast(`Welcome back, ${u.first}.`);go('home')},
+ async register(){const g=i=>byId(i).value.trim();const first=g('rg-first'),last=g('rg-last'),user=g('rg-user'),email=g('rg-email'),pw=byId('rg-pw').value,pw2=byId('rg-pw2').value;const j=document.querySelector('[name=rg-j]:checked')?.value;
+  const all={...DEMO_ACCOUNTS,...S.accounts};const taken=Object.keys(all).some(k=>k.toLowerCase()===user.toLowerCase())||Object.keys(USERS).includes(user.toLowerCase());
+  const e={'rg-first':first?'':'First name is required.','rg-last':last?'':'Last name is required.','rg-user':!user?'Choose a username.':!/^[A-Za-z0-9_]{3,20}$/.test(user)?'Use 3–20 letters, numbers or underscores.':taken?'That username is already taken.':'','rg-email':!email?'Email address is required.':!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)?'Enter a valid email address.':Object.values(all).some(a=>a.email.toLowerCase()===email.toLowerCase())?'An account with this email already exists.':'','rg-pw':pwOk(pw)?'':'Password does not meet the requirements below.','rg-pw2':!pw2?'Confirm your password.':pw!==pw2?'Passwords do not match.':'','rg-j':j?'':'Choose where you are in your walk with Christ.','rg-tos':byId('rg-tos').checked?'':'Please agree to the Terms of Service.','rg-cg':byId('rg-cg').checked?'':'Please agree to the Community Guidelines.'};
+  let first_bad=null;for(const k in e){setErr(k,e[k]);if(e[k]&&!first_bad)first_bad=k}if(first_bad){(byId(first_bad)||document.querySelector(`[name=${first_bad}]`))?.focus();return}
+  const btn=byId('rg-btn');busy(btn,1,'Creating your account…');await sleep(900);
+  const acct={first,last,username:user,email,pw:hashPw(pw),journey:j,bio:'',verse:'',joined:Date.now()};S.accounts[user]=acct;const {pw:_,...u}=acct;S.user=u;S.remember=true;V.guest=false;V.pending=null;try{sessionStorage.removeItem(KEY+'-pj')}catch(x){}
+  notify({type:'mod',text:'Welcome to The Garden! Verify your email to unlock public posting (simulated in this preview).'});persist();toast(`Welcome to The Garden, ${first}!`);go('home')},
+ forgot(){const e=byId('fp-email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){setErr('fp-email','Enter a valid email address.');return}V.modal={type:'forgot',sent:1};render()},
+ async plant(f){if(needAccount('plant a Seed'))return;const cid=f.dataset.cid,editId=f.dataset.edit;const t=byId(cid+'-text').value.trim(),cat=byId(cid+'-cat').value,ref=byId(cid+'-ref').value.trim();
+  const e={[cid+'-text']:!t?'Write something before planting your Seed.':t.length>CONFIG.charLimit?`Seeds can be up to ${CONFIG.charLimit} characters (${t.length-CONFIG.charLimit} over).`:'',[cid+'-cat']:cat?'':'Choose a category.',[cid+'-ref']:ref&&!validRef(ref)?'Use a valid reference, like John 3:16 or Psalm 23.':''};
+  let bad=0;for(const k in e){setErr(k,e[k]);if(e[k])bad=1}if(bad)return;
+  const btn=byId(cid+'-btn'),res=byId(cid+'-result');res.innerHTML='';busy(btn,1,'Checking…');await sleep(900);busy(btn,0);
+  const m=moderate(t+' '+ref);
+  if(m.d==='reject'){V.lastRejected=t;res.innerHTML=`<div class="result no" role="alert"><b>Your Seed could not be published because it may violate The Garden's Community Guidelines.</b> Please review your content and try again.<br><span class="small">Reason (simulated check): ${esc(m.why)} · <a href="#" data-act="go" data-arg="guidelines">Community Guidelines</a> · <a href="#" data-act="appealSeed">Request a review</a></span></div>`;return}
+  const img=cimg[cid]||null;
+  if(editId){const s=findSeed(editId);Object.assign(s,{t,cat,ref,img:img||(s.img&&s.img.svg?s.img:null),edited:true,status:m.d==='hold'?'held':'live'});delete cimg[cid];V.modal=null;persist();toast(m.d==='hold'?'Changes saved and held for review (simulated)':'Seed updated');render();return}
+  const s={id:uid(),a:me(),t,cat,ref,img,ts:Date.now(),amens:0,amened:false,saved:false,shared:false,sharesN:0,replies:[],status:m.d==='hold'?'held':'live'};S.seeds.unshift(s);delete cimg[cid];byId(cid+'-text').value='';byId(cid+'-ref').value='';byId(cid+'-cat').value='';persist();
+  if(m.d==='hold'){V.modal=null;render();toast('Held for review (simulated)');const r=byId('c1-result');if(r)r.innerHTML=`<div class="result hold" role="status"><b>Your Seed is being reviewed.</b> ${esc(m.why)}. A moderator will look at it before it becomes public. Only you can see it for now. (Simulated)</div>`;return}
+  V.modal=null;V.filter=V.view==='feed'?V.filter:'foryou';render();toast('Your Seed has been planted');const r=byId('c1-result');if(r)r.innerHTML=`<div class="result ok" role="status">Your Seed has been planted. It passed the simulated moderation check.</div>`;
+  setTimeout(()=>{s.amens++;notify({type:'amen',from:'graceinbloom',text:'gave your Seed an Amen (simulated)',seed:s.id})},5000)},
+ async reply(f){const id=f.dataset.seed,t=byId('rp-text').value.trim();const e=!t?'Write a reply first.':t.length>CONFIG.charLimit?`Replies can be up to ${CONFIG.charLimit} characters.`:'';setErr('rp-text',e);if(e)return;
+  const btn=byId('rp-btn');busy(btn,1,'Checking…');await sleep(700);busy(btn,0);const m=moderate(t);
+  if(m.d==='reject'){V.lastRejected=t;byId('rp-result').innerHTML=`<div class="result no" role="alert" style="margin-left:0"><b>Your reply could not be published because it may violate The Garden's Community Guidelines.</b> <span class="small">Reason (simulated): ${esc(m.why)} · <a href="#" data-act="go" data-arg="guidelines">Guidelines</a></span></div>`;return}
+  const o=findSeed(id);o.replies.push({id:uid(),a:me(),t,ts:Date.now(),to:V.replyTo||undefined,status:m.d==='hold'?'held':'live'});byId('rp-text').value='';V.replyTo=null;persist();render();toast(m.d==='hold'?'Reply held for review (simulated)':'Reply posted')},
+ shareRefl(f){const t=byId('sh-refl').value.trim();if(!t){setErr('sh-refl','Add a reflection, or use “Share to my Connections”.');return}const m=moderate(t);if(m.d==='reject'){setErr('sh-refl','This reflection may violate the Community Guidelines (simulated check).');return}doShare(f.dataset.id,t)},
+ report(f){const r=document.querySelector('[name=rr]:checked').value;const m=V.modal;const s=m.id&&findSeed(m.id);S.modQueue.unshift({id:uid(),src:'User report',a:m.user||(s&&s.a),t:s?orig(s).t:'(account report)',reason:r,state:'pending'});S.reports.push({ts:Date.now(),r});V.modal=null;persist();render();toast('Thank you. Your report was sent to the moderator queue (simulated).')},
+ prayer(){const t=byId('pc-title').value.trim(),b=byId('pc-body').value.trim();setErr('pc-title',t?'':'Give your entry a title.');setErr('pc-body',b?'':'Write your prayer or reflection.');if(!t||!b)return;S.prayers.push({id:uid(),kind:byId('pc-kind').value,title:t,body:b,ts:Date.now(),answered:false});byId('pc-title').value='';byId('pc-body').value='';persist();render();toast('Saved privately')},
+ soap(){const s=byId('soap-s').value.trim();if(!s||!validRef(s)){setErr('soap-s','Enter a valid Scripture reference, like John 15:5.');return}setErr('soap-s','');if(needAccount('save studies'))return;const g=i=>byId(i).value.trim();S.prayers.push({id:uid(),kind:'Study',title:'SOAP: '+s,body:`Observation: ${g('soap-o')||'—'}\nApplication: ${g('soap-a')||'—'}\nPrayer: ${g('soap-p')||'—'}`,ts:Date.now()});['soap-s','soap-o','soap-a','soap-p'].forEach(i=>byId(i).value='');persist();toast(`Study saved to your ${T.journal}`)},
+ goal(){const t=byId('goal-new').value.trim();if(!t)return;if(needAccount('set goals'))return;S.goals.push({id:uid(),t,done:false});byId('goal-new').value='';persist();render()},
+ profile(){const g=i=>byId(i).value.trim();if(!g('pe-first')){setErr('pe-first','First name is required.');return}const v=g('pe-verse');if(v&&!validRef(v)){setErr('pe-verse','Use a valid reference, like Psalm 46:10.');return}Object.assign(S.user,{first:g('pe-first'),last:g('pe-last'),bio:g('pe-bio'),verse:v,testimony:g('pe-test'),cover:byId('pe-cover').value});if(S.accounts[S.user.username])Object.assign(S.accounts[S.user.username],S.user);V.modal=null;persist();render();toast('Profile updated')},
+ pw(){const o=byId('cp-old').value,n=byId('cp-new').value;const acct={...DEMO_ACCOUNTS,...S.accounts}[S.user.username];setErr('cp-old',acct&&acct.pw===hashPw(o)?'':'Current password is incorrect.');setErr('cp-new',pwOk(n)?'':'Use 8+ characters with upper- and lowercase letters and a number.');if(acct.pw!==hashPw(o)||!pwOk(n))return;S.accounts[S.user.username]={...acct,pw:hashPw(n)};persist();V.modal=null;render();toast('Password updated (simulated)')}
+};
+const pwOk=p=>p.length>=8&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/\d/.test(p);
+
+/* ============ events ============ */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');
+ if(V.menu&&!e.target.closest('.menu')&&!(t&&t.dataset.act==='menu')){V.menu=null;if(!t){render();return}}
+ if(!t)return;
+ if((t.classList.contains('mback')||t.classList.contains('drawer'))&&e.target!==t)return;
+ if(t.tagName==='A'||t.tagName==='BUTTON'||t.classList.contains('mback')||t.classList.contains('drawer')||t.classList.contains('quote'))e.preventDefault();
+ if(t.type==='checkbox'&&t.dataset.act==='themeToggle'){A.themeToggle(null,t);return}
+ const f=A[t.dataset.act];if(f){if(['go','lesson','openCircle','profile'].includes(t.dataset.act)&&V.view!=='landing')pushHist();f(t.dataset.arg,t,e)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(V.modal)closeModal();else if(V.menu){V.menu=null;render()}else if(V.drawer){V.drawer=false;render()}}
+ if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('quote')){e.preventDefault();A.openSeed(e.target.dataset.arg)}
+ if(e.key==='Tab'&&V.modal){const box=document.querySelector('.mbox');if(!box)return;const fs=[...box.querySelectorAll('button,a,input,select,textarea,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!fs.length)return;const a=fs[0],z=fs[fs.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();F[f.dataset.form]?.(f)});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.count)count(t);
+ if(t.id==='rg-pw'){const p=t.value,r={len:p.length>=8,up:/[A-Z]/.test(p),low:/[a-z]/.test(p),num:/\d/.test(p)};document.querySelectorAll('#pwreq li').forEach(li=>li.classList.toggle('ok',r[li.dataset.r]))}
+ if(t.classList.contains('invalid')&&t.value)setErr(t.id,'');
+ if(t.dataset.search){V.q=t.value;const tmp=document.createElement('div');tmp.innerHTML=explore();byId('exres').replaceWith(tmp.querySelector('#exres'))}
+ if(t.dataset.closetq){V.closetQ=t.value;const tmp=document.createElement('div');tmp.innerHTML=prayer();byId('closetlist').replaceWith(tmp.querySelector('#closetlist'))}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.img){const cid=t.dataset.img,file=t.files[0];setErr(cid+'-img','');if(!file)return;
+  if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type)){setErr(cid+'-img','Please choose a PNG, JPEG, GIF or WebP image.');t.value='';return}
+  if(file.size>CONFIG.maxImageMB*1048576){setErr(cid+'-img',`Images must be ${CONFIG.maxImageMB} MB or smaller.`);t.value='';return}
+  const r=new FileReader();r.onload=()=>{cimg[cid]={src:r.result,alt:file.name};byId(cid+'-imgprev').innerHTML=imgPrev(cid)};r.readAsDataURL(file)}
+ if(t.dataset.goal){const g=S.goals.find(x=>x.id===t.dataset.goal);g.done=t.checked;persist();render()}
+ if(t.dataset.pref){const [o,k]=t.dataset.pref.split('.');S[o][k]=t.type==='checkbox'?t.checked:t.value;persist();toast('Preference saved')}
+ if(t.dataset.journey){S.user.journey=t.value;if(S.accounts[S.user.username])S.accounts[S.user.username].journey=t.value;persist();toast(`Journey changed to ${journeyName(t.value)}. Everything else is preserved.`);render()}
+ if(t.dataset.rule){CONFIG.discipline[+t.dataset.rule][1]=t.value;S.modLog.push({ts:Date.now(),msg:`Rule changed: ${CONFIG.discipline[+t.dataset.rule][0]} → ${t.value}`});persist();render()}});
+
+/* ============ boot ============ */
+const favURL='data:image/svg+xml,'+encodeURIComponent(faviconSVG());
+{const l=document.createElement('link');l.rel='icon';l.href=favURL;document.head.appendChild(l)}
+function start(d){S=load()||fresh();
+ try{if(!S.user){const su=sessionStorage.getItem(KEY+'-u');if(su)S.user=JSON.parse(su)}const pj=sessionStorage.getItem(KEY+'-pj');if(pj)V.pending=pj}catch(e){}
+ if(d&&d.V){Object.assign(V,d.V,{modal:null,menu:null,drawer:false})}
+ if(S.theme)document.documentElement.dataset.theme=S.theme;
+ if(S.user&&['landing','login','register'].includes(V.view))V.view='home'; // authenticated users bypass journey selection
+ render()}
+new MutationObserver(()=>{const d=isDark();document.querySelectorAll('[data-act=theme]').forEach(x=>{x.innerHTML=ic(d?'sun':'moon');x.setAttribute('aria-label',`Switch to ${d?'light':'dark'} mode`);x.title=x.getAttribute('aria-label')});document.querySelectorAll('[data-act=themeToggle]').forEach(x=>x.checked=d)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.claude?.hot?.snapshot?.(()=>({V:{view:V.view,arg:V.arg,filter:V.filter,guest:V.guest,pending:V.pending,ptab:V.ptab}}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
