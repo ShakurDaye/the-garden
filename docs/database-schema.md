@@ -1,0 +1,45 @@
+# Database schema
+
+`supabase/migrations/0001_initial_schema.sql` (Postgres 15+ / Supabase). Reference data: `supabase/seed.sql`. It is tested by `tests/integration/rls.test.sql` against real Postgres in CI.
+
+## Tables by area
+
+| Area | Tables |
+|---|---|
+| People and access | `profiles`, `user_roles`, `permissions`, `role_permissions`, `staff_permissions` |
+| Feature flags | `feature_flags`, `feature_flag_configs` (per environment), `feature_flag_history` |
+| Social | `seeds`, `replies`, `reactions`, `reposts`, `connections`, `user_blocks`, `user_mutes`, `saved_seeds`, `notifications` |
+| Private spaces | `prayer_journals`, `bible_studies` |
+| Community | `fellowship_circles`, `circle_members` |
+| Issues | `website_issues`, `issue_attachments`, `issue_assignments`, `issue_status_history`, `issue_comments`, `issue_internal_notes`, `qa_verification_results`, `issue_feature_flag_links`; view `issue_audit_logs` |
+| Moderation | `content_reports`, `moderation_decisions`, `account_restrictions`, `appeals` |
+| Audit | `admin_audit_logs` (append-only) |
+
+## Key relationships
+
+- `profiles.id` → `auth.users.id`; nearly everything references `profiles`.
+- `website_issues.reporter_id` / `assignee_id` → `profiles`. Child tables (`issue_*`, `qa_verification_results`) cascade with the issue, **except attachments** (`on delete restrict`, so they are preserved).
+- `feature_flag_configs` (flag × environment) → `feature_flags`; `issue_id` → `website_issues` links a change to a defect.
+- `issue_feature_flag_links` is the many-to-many between issues and flags.
+- `admin_audit_logs.issue_id` → `website_issues` (optional).
+
+## Integrity enforced by the database
+
+- **Unique constraints:** one Amen per user per Seed (`reactions` primary key), one repost per user per Seed, unique usernames, unique issue tracking IDs (`GRD-0001`, from a sequence).
+- **Checks:** text lengths (Seeds ≤ 500), rollout 0–100, attachment type and size ≤ 10 MB, a user can't follow themselves, an automated decision cannot be a ban.
+- **Triggers:** QA pass required before `Resolved`/`Closed` (`enforce_qa_before_closure`); audit log update/delete forbidden; `updated_at` maintenance.
+- **Indexes** on feed order, author timelines, issue status/priority, reporter, history and audit time.
+
+## Row-level security summary
+
+RLS is enabled on every table. Highlights:
+
+- Seeds, replies and reposts are inserted as `held`. Only the moderation service (service role) makes them `live`. Restricted accounts can't insert (`can_post()`).
+- Issues: members insert while `website_issue_reporting` is on and read their own while `my_reported_issues` is on. Staff read all with `issues.read.all` while `issue_management` is on, and the Owner always can.
+- Attachments: insert only on your own issue while `issue_attachments` is on.
+- Internal notes: staff only. Prayer journals, Saved Seeds and Bible studies: owner only (no staff policy).
+- Audit logs: read with `audit.read`. No client insert policy, so only server code writes them.
+
+## Changing the schema
+
+Add a new numbered migration; never edit an applied one. Review destructive changes (drops, type changes) for impact first, back up before applying, and include a rollback migration. Demo/fictional data is never loaded into shared environments.
