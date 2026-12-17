@@ -1,0 +1,54 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { S } from '../../src/lib/store.js';
+import { can, roleOf, requirePermission } from '../../src/lib/auth/permissions.js';
+import { changeFlag } from '../../src/lib/feature-flags.js';
+import { resetState, OWNER, ADMIN, MODERATOR, MEMBER } from '../fixtures/state.js';
+
+beforeEach(() => resetState());
+
+test('roles come from account data and default to member', () => {
+  assert.equal(roleOf(OWNER()), 'owner');
+  assert.equal(roleOf({ username: 'x' }), 'member');
+  assert.equal(roleOf({ username: 'x', role: 'superuser' }), 'member');
+});
+
+test('owner holds every permission', () => {
+  for (const p of ['issues.read.all', 'features.manage', 'audit.read', 'moderation.ban'])
+    assert.equal(can(OWNER(), p), true, p);
+});
+
+test('moderators do not receive Issue Management permissions', () => {
+  assert.equal(can(MODERATOR(), 'moderation.review'), true);
+  assert.equal(can(MODERATOR(), 'issues.read.all'), false);
+  assert.equal(can(MODERATOR(), 'issues.manage'), false);
+});
+
+test('members can report and read only their own issues', () => {
+  assert.equal(can(MEMBER(), 'issues.create'), true);
+  assert.equal(can(MEMBER(), 'issues.read.own'), true);
+  assert.equal(can(MEMBER(), 'issues.read.all'), false);
+  assert.equal(can(null, 'issues.create'), false);
+});
+
+test('administrators need an explicit grant to manage flags; members cannot be granted staff powers', () => {
+  assert.equal(can(ADMIN(), 'features.manage'), false);
+  S.grants = { joyadmin: ['features.manage'], hannah: ['features.manage'] };
+  assert.equal(can(ADMIN(), 'features.manage'), true);
+  assert.equal(can(MEMBER(), 'features.manage'), false);
+});
+
+test('feature flags never grant permissions', () => {
+  changeFlag(OWNER(), {
+    key: 'issue_management',
+    env: 'production',
+    patch: { targeting: { mode: 'users', roles: [], users: ['hannah'] } },
+    reason: 'Targeting test',
+  });
+  assert.equal(can(MEMBER(), 'issues.read.all'), false);
+});
+
+test('requirePermission distinguishes signed-out from forbidden', () => {
+  assert.throws(() => requirePermission(null, 'issues.create'), /log in/);
+  assert.throws(() => requirePermission(MEMBER(), 'issues.manage'), /permission/);
+});

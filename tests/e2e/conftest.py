@@ -1,0 +1,97 @@
+"""Shared Playwright fixtures: a local static server and a fresh browser page per test."""
+import os
+import socket
+import subprocess
+import time
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+SHOTS = ROOT / "screenshots"
+
+
+def _free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="session")
+def base_url():
+    if os.environ.get("GARDEN_URL"):
+        yield os.environ["GARDEN_URL"].rstrip("/") + "/"
+        return
+    port = _free_port()
+    srv = subprocess.Popen(["python3", "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=ROOT,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(0.8)
+    yield f"http://127.0.0.1:{port}/"
+    srv.terminate()
+
+
+@pytest.fixture(scope="session")
+def browser():
+    SHOTS.mkdir(exist_ok=True)
+    with sync_playwright() as p:
+        kwargs = {}
+        if os.environ.get("CHROME_PATH"):
+            kwargs = {"executable_path": os.environ["CHROME_PATH"], "args": ["--no-sandbox"]}
+        b = p.chromium.launch(**kwargs)
+        yield b
+        b.close()
+
+
+@pytest.fixture
+def errors():
+    return []
+
+
+def _page(browser, base_url, errors, **ctx):
+    context = browser.new_context(**ctx)
+    page = context.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    # Fonts are optional; block them so tests do not depend on the network.
+    page.route("**/fonts.googleapis.com/**", lambda r: r.abort())
+    page.route("**/fonts.gstatic.com/**", lambda r: r.abort())
+    page.goto(base_url)
+    page.wait_for_timeout(400)
+    return page
+
+
+@pytest.fixture
+def page(browser, base_url, errors):
+    p = _page(browser, base_url, errors, viewport={"width": 1400, "height": 900})
+    yield p
+    p.context.close()
+
+
+@pytest.fixture
+def make_page(browser, base_url, errors):
+    pages = []
+
+    def factory(**ctx):
+        p = _page(browser, base_url, errors, **ctx)
+        pages.append(p)
+        return p
+
+    yield factory
+    for p in pages:
+        p.context.close()
+
+
+def login(page, username, password="Garden123!"):
+    """Sign in through the real login form (simulated authentication)."""
+    if page.locator(".lnav [data-act=logout]").count():
+        page.locator(".lnav [data-act=logout]").first.click()
+    page.get_by_role("button", name="Log in").first.click()
+    page.fill("#li-id", username)
+    page.fill("#li-pw", password)
+    page.get_by_role("button", name="Log in", exact=True).last.click()
+    page.wait_for_timeout(1100)
+
+
+def nav(page, label):
+    page.locator(".lnav a", has_text=label).first.click()
+    page.wait_for_timeout(150)
