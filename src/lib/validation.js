@@ -10,3 +10,6 @@ export function validRef(r) {
   return BOOKS.includes(b);
 }
 export const pwOk = (p) => p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /\d/.test(p);
+
+/** A plausible email address (the real check is the verification email in production). */
+export const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value).trim());

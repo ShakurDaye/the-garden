@@ -7,7 +7,9 @@ import * as global from './global.actions.js';
 import * as shell from '../components/layout/shell.js';
 import * as landing from '../features/landing/landing.view.js';
 import * as auth from '../features/authentication/auth.view.js';
-import * as seeds from '../features/seeds/seeds.view.js';
+import * as seedCardActions from '../features/seeds/seed-actions.js';
+import * as seedComposer from '../features/seeds/composer.view.js';
+import * as seedThread from '../features/seeds/seed-thread.view.js';
 import * as feed from '../features/garden-feed/feed.view.js';
 import * as study from '../features/bible-study/study.view.js';
 import * as devotionals from '../features/devotionals/devotionals.view.js';
@@ -33,7 +35,9 @@ const MODULES = [
   shell,
   landing,
   auth,
-  seeds,
+  seedCardActions,
+  seedComposer,
+  seedThread,
   feed,
   study,
   devotionals,
@@ -95,7 +99,7 @@ export const VIEWS = {
   saved: saved.saved,
   profile: profiles.profilePage,
   settings: settings.settings,
-  seed: seeds.seedPage,
+  seed: seedThread.seedPage,
   guidelines: guidelines.guidelines,
   brand: brand.brand,
   moderation: moderation.moderation,

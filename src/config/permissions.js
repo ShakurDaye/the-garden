@@ -74,9 +74,7 @@ export const ROLES = Object.freeze({
 
 /** Permissions the Owner may grant to an individual staff member, by role. */
 export const GRANTABLE = Object.freeze({
-  developer: ['features.manage.production'],
-  administrator: ['staff.manage', 'moderation.ban'],
+  developer: Object.freeze(['features.manage.production']),
+  // staff.manage stays Owner-only: granting it would let others hand out permissions (audit H-3).
+  administrator: Object.freeze(['moderation.ban']),
 });
-
-/** Roles that can open Feature Management. Kept here so docs and tests can refer to it. */
-export const FEATURE_MANAGEMENT_ROLES = Object.freeze(['owner', 'developer']);

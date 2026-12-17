@@ -50,13 +50,6 @@ function placeMenu(/** @type {string} */ place) {
   menu.style.top = `${Math.max(8, Math.min(r.top, innerHeight - menu.offsetHeight - 8))}px`;
 }
 
-/** Close without stealing focus (used for Tab and outside clicks). */
-export function closeHelpMenu() {
-  if (!V.helpOpen) return false;
-  V.helpOpen = null;
-  return true;
-}
-
 export const actions = {
   helpToggle: (/** @type {string} */ place) => {
     if (!helpMenuItems().length) return;

@@ -1,3 +1,4 @@
+import { mine } from '../../lib/user-data.js';
 import { needAccount, render } from '../../app/runtime.js';
 import { ICON, ic, sv } from '../../components/icons/icons.js';
 import { phead } from '../../components/ui/ui.js';
@@ -18,7 +19,7 @@ export function home() {
   return phead('Home') + greet + votdMini() + (j === 'new' ? homeNew() : homeDisc());
 }
 export function homeNew() {
-  const seen = S.lessonsSeen;
+  const seen = mine().lessonsSeen;
   return `
  <div class="sec-h"><h2>My Journey With Christ</h2></div>
  <p class="note">Take these at your own pace. Your relationship with God rests on His grace, not on finishing lessons. The leaf marks are only bookmarks so you can find your place.</p>
@@ -53,20 +54,43 @@ export function homeDisc() {
    .join('')}</div>
  <div class="sec-h"><h2>Reading plans</h2></div><div class="dgrid">${PLANS.disciple.map(planTile).join('')}</div>
  <div class="sec-h"><h2>Personal spiritual goals</h2></div><div class="dgrid"><div class="card">${goals()}</div></div>
- <div class="sec-h"><h2>Saved Scriptures</h2></div><div class="dgrid"><div class="card">${S.savedVerses.length ? S.savedVerses.map((r) => `<div class="vq">${esc(VTEXT[r] || '')}<cite>${esc(r)} · KJV</cite></div>`).join('') : '<p class="muted small">Save a verse from Scripture of the day to keep it here.</p>'}</div></div>
- <div class="dgrid" style="margin-top:4px"><button class="tile" data-act="go" data-arg="feed">${sv(ICON.SeedIcon)}<b>Open the ${T.feed}</b><span>Encourage someone today.</span></button><button class="tile" data-act="go" data-arg="circles">${ic('circles')}<b>${T.groups}</b><span>${S.circles.length} joined</span></button></div>
+ <div class="sec-h"><h2>Saved Scriptures</h2></div><div class="dgrid"><div class="card">${
+   mine().savedVerses.length
+     ? mine()
+         .savedVerses.map((r) => `<div class="vq">${esc(VTEXT[r] || '')}<cite>${esc(r)} · KJV</cite></div>`)
+         .join('')
+     : '<p class="muted small">Save a verse from Scripture of the day to keep it here.</p>'
+ }</div></div>
+ <div class="dgrid" style="margin-top:4px"><button class="tile" data-act="go" data-arg="feed">${sv(ICON.SeedIcon)}<b>Open the ${T.feed}</b><span>Encourage someone today.</span></button><button class="tile" data-act="go" data-arg="circles">${ic('circles')}<b>${T.groups}</b><span>${mine().circles.length} joined</span></button></div>
  <p class="note">Placeholder: group study tools, study libraries and devotional series are still being designed.</p>`;
 }
 export function goals() {
-  return `<ul style="list-style:none;padding:0;margin:0 0 10px">${S.goals.map((g) => `<li><label class="check" style="padding:6px 0"><input type="checkbox" data-goal="${g.id}" ${g.done ? 'checked' : ''}><span ${g.done ? 'style="text-decoration:line-through;color:var(--muted)"' : ''}>${esc(g.t)}</span></label></li>`).join('')}</ul><form data-form="goal" class="row"><label class="sr" for="goal-new">New goal</label><input class="input" id="goal-new" placeholder="Add a goal, e.g. Pray before work" style="flex:1"><button class="btn sm" type="submit">Add</button></form>`;
+  return `<ul style="list-style:none;padding:0;margin:0 0 10px">${mine()
+    .goals.map(
+      (g) =>
+        `<li><label class="check" style="padding:6px 0"><input type="checkbox" data-change="goalToggle" data-goal="${g.id}" ${g.done ? 'checked' : ''}><span ${g.done ? 'style="text-decoration:line-through;color:var(--muted)"' : ''}>${esc(g.t)}</span></label></li>`,
+    )
+    .join(
+      '',
+    )}</ul><form data-form="goal" class="row"><label class="sr" for="goal-new">New goal</label><input class="input" id="goal-new" placeholder="Add a goal, e.g. Pray before work" style="flex:1"><button class="btn sm" type="submit">Add</button></form>`;
 }
 export const forms = {
   goal() {
     const t = byId('goal-new').value.trim();
     if (!t) return;
     if (needAccount('set goals')) return;
-    S.goals.push({ id: uid(), t, done: false });
+    mine().goals.push({ id: uid(), t, done: false });
     byId('goal-new').value = '';
+    persist();
+    render();
+  },
+};
+
+export const changes = {
+  goalToggle: (t) => {
+    const g = mine().goals.find((x) => x.id === t.dataset.goal);
+    if (!g) return;
+    g.done = t.checked;
     persist();
     render();
   },

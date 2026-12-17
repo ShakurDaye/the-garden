@@ -6,6 +6,42 @@
 import { S } from '../../lib/store.js';
 import { can, isOwner } from '../../lib/auth/permissions.js';
 import { isEnabled } from '../../lib/feature-flags.js';
+import { T } from '../../config/branding.js';
+import { V } from '../../lib/store.js';
+
+/**
+ * Main navigation, defined once. `mobile` gives the short label for the phone's bottom bar;
+ * items without it are reached from the menu drawer on phones.
+ * @type {readonly {view:string, label:string, icon:string, mobile?:string}[]}
+ */
+export const MEMBER_NAV = Object.freeze([
+  { view: 'home', label: 'Home', icon: 'home', mobile: 'Home' },
+  { view: 'feed', label: T.feed, icon: 'feed', mobile: 'Feed' },
+  { view: 'explore', label: 'Explore', icon: 'explore', mobile: 'Explore' },
+  { view: 'study', label: 'Bible Study', icon: 'study' },
+  { view: 'devotionals', label: 'Devotionals', icon: 'devo' },
+  { view: 'circles', label: T.groups, icon: 'circles' },
+  { view: 'prayer', label: T.journal, icon: 'closet' },
+  { view: 'notifications', label: 'Notifications', icon: 'bell', mobile: 'Alerts' },
+  { view: 'saved', label: T.saved, icon: 'SavedSeedIcon' },
+  { view: 'profile', label: 'Profile', icon: 'user', mobile: 'Profile' },
+  { view: 'settings', label: 'Settings', icon: 'gear' },
+]);
+
+/** Detail pages highlight the section they belong to. */
+const SECTION_OF = Object.freeze({
+  seed: 'feed',
+  lesson: 'study',
+  circle: 'circles',
+  'my-issue': 'my-issues',
+  'admin-issue': 'admin-issues',
+});
+
+/** Is `view` the current section? Used by the sidebar, drawer and bottom bar alike. @param {string} view */
+export function isActiveNav(view) {
+  if (view === 'profile') return V.view === 'profile' && (!V.arg || V.arg === S.user?.username);
+  return (SECTION_OF[/** @type {keyof typeof SECTION_OF} */ (V.view)] || V.view) === view;
+}
 
 /** @typedef {[view:string, label:string, icon:string]} NavItem */
 

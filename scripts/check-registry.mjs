@@ -11,6 +11,7 @@ const keys = new Set(FEATURE_REGISTRY.map((f) => f.key));
 const problems = [];
 for (const f of FEATURE_REGISTRY) {
   if (!existsSync(f.source)) problems.push(`${f.key}: source ${f.source} missing`);
+  for (const s of f.services) if (!existsSync(s)) problems.push(`${f.key}: service ${s} missing`);
   for (const t of f.tests) if (!existsSync(t)) problems.push(`${f.key}: test ${t} missing`);
   for (const r of f.routes) if (!ROUTES[r]) problems.push(`${f.key}: route ${r} not in config/routes.js`);
   for (const fl of f.flags) if (!flagKeys.has(fl)) problems.push(`${f.key}: flag ${fl} not defined`);

@@ -1,3 +1,4 @@
+import { mine } from '../../lib/user-data.js';
 import { openModal, render } from '../../app/runtime.js';
 import { ic } from '../../components/icons/icons.js';
 import { gate, phead, setErr, toast } from '../../components/ui/ui.js';
@@ -9,8 +10,8 @@ export function prayer() {
   if (!S.user) return phead(T.journal) + gate('your ' + T.journal);
   const q = V.closetQ.toLowerCase();
   const kinds = ['All', 'Prayer', 'Reflection', 'Scripture', 'Study', 'Answered'];
-  const L = S.prayers
-    .filter(
+  const L = mine()
+    .prayers.filter(
       (p) =>
         (V.closetFilter === 'All' || p.kind === V.closetFilter || (V.closetFilter === 'Answered' && p.answered)) &&
         (!q || (p.title + p.body).toLowerCase().includes(q)),
@@ -25,7 +26,7 @@ export function prayer() {
    .map((k) => `<option>${k}</option>`)
    .join('')}</select></div></div>
  <div class="field"><label for="pc-body">Your prayer or reflection</label><textarea class="input" id="pc-body" placeholder="Pour out your heart to God…"></textarea><div class="err" data-for="pc-body"></div></div><button class="btn primary" type="submit">${ic('lock')}Save privately</button></div></form>
- <div class="sect" style="padding-top:0"><label class="sr" for="pc-q">Search entries</label><input class="input" id="pc-q" type="search" placeholder="Search your entries" value="${esc(V.closetQ)}" data-closetq="1"></div>
+ <div class="sect" style="padding-top:0"><label class="sr" for="pc-q">Search entries</label><input class="input" id="pc-q" type="search" placeholder="Search your entries" value="${esc(V.closetQ)}" data-input="closetSearch"></div>
  <div class="filters" role="toolbar" aria-label="Entry types" style="border-top:1px solid var(--line)">${kinds.map((k) => `<button class="chip" data-act="closetFilter" data-arg="${k}" aria-pressed="${V.closetFilter === k}">${k}</button>`).join('')}</div>
  <div id="closetlist">${L.length ? L.map((p) => `<div class="entry"><div class="row between"><h3>${esc(p.title)}</h3><span class="tag ${p.answered ? 'gold' : ''}">${p.answered ? 'Answered' : esc(p.kind)}</span></div><p style="white-space:pre-wrap;margin:4px 0 6px">${esc(p.body)}</p><div class="row"><span class="tiny muted">${new Date(p.ts).toLocaleDateString()}</span>${p.answered ? '' : `<button class="btn sm ghost" data-act="answered" data-arg="${p.id}">${ic('check')}Mark answered</button>`}<button class="btn sm ghost danger" data-act="delPrayer" data-arg="${p.id}">${ic('trash')}Delete</button></div></div>`).join('') : '<div class="empty"><p>No entries match.</p></div>'}</div>`
   );
@@ -36,7 +37,7 @@ export const actions = {
     render();
   },
   answered: (id) => {
-    const p = S.prayers.find((x) => x.id === id);
+    const p = mine().prayers.find((x) => x.id === id);
     p.answered = true;
     persist();
     toast('Praise God! Marked as answered.');
@@ -53,7 +54,7 @@ export const actions = {
       arg: id,
     }),
   doDelPrayer: (id) => {
-    S.prayers = S.prayers.filter((p) => p.id !== id);
+    mine().prayers = mine().prayers.filter((p) => p.id !== id);
     V.modal = null;
     persist();
     render();
@@ -66,11 +67,20 @@ export const forms = {
     setErr('pc-title', t ? '' : 'Give your entry a title.');
     setErr('pc-body', b ? '' : 'Write your prayer or reflection.');
     if (!t || !b) return;
-    S.prayers.push({ id: uid(), kind: byId('pc-kind').value, title: t, body: b, ts: Date.now(), answered: false });
+    mine().prayers.push({ id: uid(), kind: byId('pc-kind').value, title: t, body: b, ts: Date.now(), answered: false });
     byId('pc-title').value = '';
     byId('pc-body').value = '';
     persist();
     render();
     toast('Saved privately');
+  },
+};
+
+export const inputs = {
+  closetSearch: (t) => {
+    V.closetQ = t.value;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = prayer();
+    byId('closetlist').replaceWith(tmp.querySelector('#closetlist'));
   },
 };

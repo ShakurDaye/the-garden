@@ -7,7 +7,7 @@
  * → user targeting → rollout percentage → dependencies.
  * Flags never grant permissions; callers check authorization separately.
  */
-import { FLAG_DEFINITIONS, getFlagDefinition } from '../config/feature-flags.js';
+import { getFlagDefinition } from '../config/feature-flags.js';
 import { ENVIRONMENT_LABELS } from '../config/environment.js';
 import { S, persist } from './store.js';
 import { requirePermission, roleOf, isOwner, can } from './auth/permissions.js';
@@ -163,8 +163,6 @@ export const targetLabel = (t) =>
     : t.mode === 'users'
       ? `users: ${t.users.join(', ') || 'none'}`
       : 'everyone';
-
-export const allFlags = () => FLAG_DEFINITIONS;
 
 /** May this actor change flags in `env`? (Views use this to enable controls; changeFlag enforces it.) */
 export const canManageFlags = (/** @type {any} */ actor, /** @type {string} */ env) =>

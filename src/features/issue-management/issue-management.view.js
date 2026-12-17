@@ -1,11 +1,11 @@
+import { attempt } from '../../components/ui/service-call.js';
 // Staff Issue Management screens: dashboard (backlog, Kanban, QA queue) and issue details.
 import { S, V } from '../../lib/store.js';
 import { esc } from '../../lib/dom.js';
 import { isEnabled } from '../../lib/feature-flags.js';
 import { isOwner, can as canDo } from '../../lib/auth/permissions.js';
-import { logError } from '../../lib/logger.js';
 import { render, go } from '../../app/runtime.js';
-import { phead, toast, setErr } from '../../components/ui/ui.js';
+import { phead, toast } from '../../components/ui/ui.js';
 import { envBadge, when } from '../../components/ui/admin.js';
 import { ic } from '../../components/icons/icons.js';
 import { FLAG_DEFINITIONS, getFlagDefinition } from '../../config/feature-flags.js';
@@ -194,20 +194,8 @@ function flagChanges(id) {
     : '';
 }
 
-/** Run a service call; show validation messages in place and log anything unexpected. */
-function attempt(fn, fieldMap = {}) {
-  try {
-    fn();
-    return true;
-  } catch (e) {
-    if (e.code === 'validation') {
-      for (const [k, m] of Object.entries(e.fields)) setErr(fieldMap[k] || '', m);
-      toast(Object.values(e.fields)[0] || e.message);
-    } else if (['forbidden', 'feature_unavailable', 'not_found', 'unauthenticated'].includes(e.code)) toast(e.message);
-    else toast(`Something went wrong. Reference: ${logError(e, { view: V.view, user: S.user?.username })}`);
-    return false;
-  }
-}
+/** Run a service call and report whether it succeeded (errors are shown by `attempt`). */
+const succeeded = (fn, fieldIds) => attempt(fn, fieldIds).ok;
 
 export const actions = {
   issueTab: (k) => {
@@ -215,7 +203,7 @@ export const actions = {
     render();
   },
   issueLinkFlag: (id) => {
-    if (attempt(() => linkFlag(S.user, id, document.getElementById('lf-key').value))) {
+    if (succeeded(() => linkFlag(S.user, id, document.getElementById('lf-key').value))) {
       toast('Flag linked');
       render();
     }
@@ -228,7 +216,7 @@ export const changes = {
     render();
   },
   issueField: (el) => {
-    const ok = attempt(() => updateIssue(S.user, V.arg, { [el.dataset.field]: el.value || null }), {
+    const ok = succeeded(() => updateIssue(S.user, V.arg, { [el.dataset.field]: el.value || null }), {
       [el.dataset.field]: el.id,
     });
     if (ok) toast('Issue updated');
@@ -236,7 +224,7 @@ export const changes = {
   },
   issueMove: (el) => {
     if (!el.value) return;
-    if (attempt(() => updateIssue(S.user, el.dataset.id, { status: el.value })))
+    if (succeeded(() => updateIssue(S.user, el.dataset.id, { status: el.value })))
       toast(`${el.dataset.id} moved to ${el.value}`);
     render();
   },
@@ -260,14 +248,14 @@ export const forms = {
       environment: document.getElementById('qa-env').value,
       notes: document.getElementById('qa-notes').value,
     };
-    if (attempt(() => recordQaResult(S.user, f.dataset.id, r), { result: 'qa-result', notes: 'qa-notes' })) {
+    if (succeeded(() => recordQaResult(S.user, f.dataset.id, r), { result: 'qa-result', notes: 'qa-notes' })) {
       toast(`QA ${r.result} recorded`);
       render();
     }
   },
   issueNote(f) {
     if (
-      attempt(() => addInternalNote(S.user, f.dataset.id, document.getElementById('in-text').value), {
+      succeeded(() => addInternalNote(S.user, f.dataset.id, document.getElementById('in-text').value), {
         note: 'in-text',
       })
     ) {
@@ -278,7 +266,7 @@ export const forms = {
   },
   issueComment(f) {
     if (
-      attempt(() => addReporterComment(S.user, f.dataset.id, document.getElementById('ic-text').value), {
+      succeeded(() => addReporterComment(S.user, f.dataset.id, document.getElementById('ic-text').value), {
         comment: 'ic-text',
       })
     ) {

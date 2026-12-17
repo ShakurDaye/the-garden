@@ -1,12 +1,13 @@
 import { ICON, ic, sv } from '../../components/icons/icons.js';
 import { gate, phead } from '../../components/ui/ui.js';
 import { T } from '../../config/branding.js';
-import { seedCard } from '../seeds/seeds.view.js';
+import { seedCard } from '../seeds/seed-card.view.js';
+import { savedSeeds } from '../seeds/seeds.service.js';
 import { S } from '../../lib/store.js';
 
 export function saved() {
   if (!S.user) return phead(T.saved) + gate(T.saved);
-  const L = S.seeds.filter((s) => !s.share && s.saved);
+  const L = savedSeeds();
   return (
     phead(T.saved) +
     `<div class="lock">${ic('lock')}Only you can see your ${T.saved}.</div>` +

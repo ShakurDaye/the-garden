@@ -9,8 +9,11 @@ export function markSVG(o = {}) {
     r = o.ring || 'var(--mark-ring)';
   return `<svg class="mark" viewBox="0 0 64 64" role="img" aria-label="${esc(o.label || 'The Garden logo')}"><circle cx="32" cy="32" r="29" fill="none" stroke="${r}" stroke-width="1.5"/><path d="M32 11v41M23.5 21.5h17" stroke="${c}" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M32 53c-8-2-12.5-8-10.5-14.5 1.4-4.5 6-6.2 8.2-3.6M32 53c8-2 12.5-8 10.5-14.5-1.4-4.5-6-6.2-8.2-3.6" fill="none" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/><g fill="${l}">${leafP(22, 44, -120, 0.95)}${leafP(23.5, 37, -165, 0.8)}${leafP(42, 44, -60, 0.95)}${leafP(40.5, 37, -15, 0.8)}${leafP(30.3, 34.8, -150, 0.6)}${leafP(33.7, 34.8, -30, 0.6)}</g><g fill="${l2}">${leafP(32, 53, -140, 0.7)}${leafP(32, 53, -40, 0.7)}</g></svg>`;
 }
+/** An accessible name for a meaningful image; decorative ones (empty label) are hidden from screen readers. */
+const imgLabel = (label) => (label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true" focusable="false"');
+
 export function nbLogo(label = 'New Believer logo') {
-  return `<svg viewBox="0 0 64 64" role="img" aria-label="${label}"><circle cx="32" cy="32" r="29" fill="color-mix(in srgb,#A6B59A 18%,transparent)" stroke="#A6B59A" stroke-width="1.6"/><path d="M32 12v22M25 19h14" stroke="var(--mark-leaf)" stroke-width="3" stroke-linecap="round"/><path d="M19 48.5c8-3 18-3 26 0" stroke="#A6B59A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 47v-9" stroke="var(--mark-leaf)" stroke-width="2" stroke-linecap="round"/><g fill="#A6B59A">${leafP(32, 41, -150, 1.05)}</g><g fill="#49654B">${leafP(32, 40, -30, 1.05)}</g><circle cx="32" cy="32" r="24.5" fill="none" stroke="#F5F2E8" stroke-opacity=".0"/></svg>`;
+  return `<svg viewBox="0 0 64 64" ${imgLabel(label)}><circle cx="32" cy="32" r="29" fill="color-mix(in srgb,#A6B59A 18%,transparent)" stroke="#A6B59A" stroke-width="1.6"/><path d="M32 12v22M25 19h14" stroke="var(--mark-leaf)" stroke-width="3" stroke-linecap="round"/><path d="M19 48.5c8-3 18-3 26 0" stroke="#A6B59A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 47v-9" stroke="var(--mark-leaf)" stroke-width="2" stroke-linecap="round"/><g fill="#A6B59A">${leafP(32, 41, -150, 1.05)}</g><g fill="#49654B">${leafP(32, 40, -30, 1.05)}</g><circle cx="32" cy="32" r="24.5" fill="none" stroke="#F5F2E8" stroke-opacity=".0"/></svg>`;
 }
 export function dcLogo(label = 'Disciple of Christ logo') {
   const rays = [-70, -45, -20, 20, 45, 70]
@@ -23,7 +26,7 @@ export function dcLogo(label = 'Disciple of Christ logo') {
       return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
     })
     .join('');
-  return `<svg viewBox="0 0 64 64" role="img" aria-label="${label}"><circle cx="32" cy="32" r="29" fill="color-mix(in srgb,#D9C496 18%,transparent)" stroke="#D9C496" stroke-width="1.6"/><g stroke="#D9C496" stroke-width="1.6" stroke-linecap="round">${rays}</g><path d="M32 11v24M26 17.5h12" stroke="var(--mark-leaf)" stroke-width="3" stroke-linecap="round"/><path d="M15 40.5c5.5-3 11.5-3 17 0 5.5-3 11.5-3 17 0v8c-5.5-3-11.5-3-17 0-5.5-3-11.5-3-17 0z" fill="#F5F2E8" stroke="var(--mark-leaf)" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 40.5v8M19 43.5c3.5-1.5 7-1.5 10 0M35 43.5c3-1.5 6.5-1.5 10 0" stroke="#A6B59A" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>`;
+  return `<svg viewBox="0 0 64 64" ${imgLabel(label)}><circle cx="32" cy="32" r="29" fill="color-mix(in srgb,#D9C496 18%,transparent)" stroke="#D9C496" stroke-width="1.6"/><g stroke="#D9C496" stroke-width="1.6" stroke-linecap="round">${rays}</g><path d="M32 11v24M26 17.5h12" stroke="var(--mark-leaf)" stroke-width="3" stroke-linecap="round"/><path d="M15 40.5c5.5-3 11.5-3 17 0 5.5-3 11.5-3 17 0v8c-5.5-3-11.5-3-17 0-5.5-3-11.5-3-17 0z" fill="#F5F2E8" stroke="var(--mark-leaf)" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 40.5v8M19 43.5c3.5-1.5 7-1.5 10 0M35 43.5c3-1.5 6.5-1.5 10 0" stroke="#A6B59A" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>`;
 }
 export const wordmark = (size = 24) =>
   `<b style="font-family:var(--serif);font-size:${size}px;font-weight:700">The Garden</b>`;

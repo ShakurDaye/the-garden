@@ -35,6 +35,11 @@ insert into role_permissions (role, permission) values
   ('moderator', 'moderation.review'), ('moderator', 'moderation.suspend'), ('moderator', 'issues.create'), ('moderator', 'issues.read.own'),
   ('member', 'issues.create'), ('member', 'issues.read.own');
 
+-- Individually grantable permissions, by role (mirrors GRANTABLE in src/config/permissions.js).
+insert into grantable_permissions (role, permission) values
+  ('developer', 'features.manage.production'),
+  ('administrator', 'moderation.ban');
+
 insert into feature_flags (key, name, category, description, implemented, depends_on) values
   ('help_support_button', 'Help & Support Button', 'Issue Management', 'Controls the visibility and availability of the Help & Support question mark button within the main application navigation.', true, '{}'),
   ('website_issue_reporting', 'Website Issue Reporting', 'Issue Management', 'Controls whether members can submit technical website issues.', true, '{}'),

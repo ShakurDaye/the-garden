@@ -23,6 +23,7 @@ The preview simulates all four; the Owner can switch which one the preview "runs
 - Branch names: `feature/issue-reporting`, `bugfix/amen-reaction-count`, `hotfix/registration-failure`, `refactor/issue-management`.
 - Commit messages: `type(scope): summary [GRD-0001]`, e.g. `fix(issue-reporting): resolve duplicate submissions [GRD-0001]`.
 - One concern per branch; no unrelated changes in a defect fix.
+- Nothing is pushed, merged or deployed to Production without the Owner's approval. Never force-push or rewrite shared history.
 
 ## Release checklist
 

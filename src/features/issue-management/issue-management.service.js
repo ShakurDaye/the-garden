@@ -5,13 +5,21 @@
  * access when the flag is off. Each change checks its own permission and is audited.
  */
 import { S } from '../../lib/store.js';
+import { userData } from '../../lib/user-data.js';
 import { requirePermission, can, isOwner, roleOf } from '../../lib/auth/permissions.js';
 import { isEnabled } from '../../lib/feature-flags.js';
 import { getFlagDefinition } from '../../config/feature-flags.js';
 import { recordAudit } from '../../lib/audit.js';
 import { FeatureUnavailableError, NotFoundError, ValidationError } from '../../lib/errors.js';
 import { notify } from '../notifications/notifications.service.js';
-import { STATUSES, PRIORITIES, SEVERITIES, VERIFIED_CLOSURE_STATUSES } from '../issue-reporting/issue.schema.js';
+import {
+  CLOSED_STATUSES,
+  NON_DEFECT_CLOSURES,
+  PRIORITIES,
+  SEVERITIES,
+  STATUSES,
+  VERIFIED_CLOSURE_STATUSES,
+} from '../issue-reporting/issue.schema.js';
 import { allIssues, findIssue, saveIssues } from '../issue-reporting/issue.repository.js';
 
 /** Throws unless the actor may use Issue Management right now. */
@@ -72,7 +80,7 @@ export function updateIssue(actor, id, patch) {
   if (patch.status !== undefined && patch.status !== issue.status) {
     requirePermission(
       actor,
-      VERIFIED_CLOSURE_STATUSES.includes(patch.status) || ["Won't Fix", 'Duplicate'].includes(patch.status)
+      VERIFIED_CLOSURE_STATUSES.includes(patch.status) || NON_DEFECT_CLOSURES.includes(patch.status)
         ? 'issues.close'
         : 'issues.manage',
     );
@@ -195,7 +203,7 @@ export function linkFlag(/** @type {any} */ actor, /** @type {string} */ id, /**
 /** Counts for the dashboard header. @param {any} actor */
 export function issueStats(actor) {
   const list = listIssues(actor);
-  const open = list.filter((i) => !['Resolved', 'Closed', "Won't Fix", 'Duplicate'].includes(i.status));
+  const open = list.filter((i) => !CLOSED_STATUSES.includes(i.status));
   return {
     open: open.length,
     critical: open.filter((i) => i.severity === 'Critical' || i.priority === 'P1').length,
@@ -208,6 +216,8 @@ export function issueStats(actor) {
 function notifyReporter(issue, text) {
   const reporter = Object.values(S.accounts || {}).find((a) => a.username === issue.reporter);
   if (!reporter || !isEnabled('issue_notifications', { user: reporter })) return;
+  // Respect the reporter's own notification preference.
+  if (userData(reporter.username).notifPrefs.issue === false) return;
   notify({ type: 'issue', to: issue.reporter, text, issue: issue.id });
 }
 

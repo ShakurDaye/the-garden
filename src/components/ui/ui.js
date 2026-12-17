@@ -20,8 +20,9 @@ export function themeBtn() {
   const d = isDark();
   return `<button class="iconbtn" data-act="theme" aria-label="Switch to ${d ? 'light' : 'dark'} mode" title="Switch to ${d ? 'light' : 'dark'} mode">${ic(d ? 'sun' : 'moon')}</button>`;
 }
-export function pwField(id, label, ac) {
-  return `<div class="field"><label for="${id}">${label}</label><div class="pwwrap"><input class="input" id="${id}" type="password" autocomplete="${ac}" data-nokeep="1"><button type="button" data-act="pwToggle" data-arg="${id}" aria-label="Show password" aria-controls="${id}">Show</button></div><div class="err" data-for="${id}"></div></div>`;
+/** @param {string} [onInput] optional named input handler, e.g. the strength checklist */
+export function pwField(id, label, ac, onInput) {
+  return `<div class="field"><label for="${id}">${label}</label><div class="pwwrap"><input class="input" id="${id}" type="password" autocomplete="${ac}" data-nokeep="1"${onInput ? ` data-input="${onInput}"` : ''}><button type="button" data-act="pwToggle" data-arg="${id}" aria-label="Show password" aria-controls="${id}">Show</button></div><div class="err" data-for="${id}"></div></div>`;
 }
 export const phead = (t, back) =>
   `<div class="phead">${back ? `<button class="iconbtn" data-act="back" aria-label="Back">${ic('back')}</button>` : ''}<h1>${t}</h1></div>`;

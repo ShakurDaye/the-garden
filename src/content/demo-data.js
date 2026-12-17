@@ -68,6 +68,9 @@ export const USERS = {
     testimony: '',
   },
 };
+/** Shared password for every fictional demo account. Public on purpose: the preview shows it on the Log in page. */
+export const DEMO_PASSWORD = 'Garden123!';
+
 /** Fictional demo accounts (simulated sign-in). Passwords are demo-only. Roles come from this data, never from the UI. */
 export const DEMO_ACCOUNTS = {
   gardenowner: {
@@ -75,7 +78,7 @@ export const DEMO_ACCOUNTS = {
     last: 'Stone',
     username: 'gardenowner',
     email: 'owner@thegarden.example',
-    pw: hashPw('Garden123!'),
+    pw: hashPw(DEMO_PASSWORD),
     role: 'owner',
     journey: 'disciple',
     bio: 'Founder and Owner of The Garden (demo account).',
@@ -86,7 +89,7 @@ export const DEMO_ACCOUNTS = {
     last: 'Martin',
     username: 'joyadmin',
     email: 'joy@thegarden.example',
-    pw: hashPw('Garden123!'),
+    pw: hashPw(DEMO_PASSWORD),
     role: 'administrator',
     journey: 'disciple',
     bio: 'Administrator (demo account).',
@@ -97,7 +100,7 @@ export const DEMO_ACCOUNTS = {
     last: 'Ortiz',
     username: 'devlena',
     email: 'lena@thegarden.example',
-    pw: hashPw('Garden123!'),
+    pw: hashPw(DEMO_PASSWORD),
     role: 'developer',
     journey: 'disciple',
     bio: 'Developer (demo account).',
@@ -108,7 +111,7 @@ export const DEMO_ACCOUNTS = {
     last: 'Ward',
     username: 'calebmod',
     email: 'caleb@thegarden.example',
-    pw: hashPw('Garden123!'),
+    pw: hashPw(DEMO_PASSWORD),
     role: 'moderator',
     journey: 'disciple',
     bio: 'Community moderator (demo account).',
@@ -120,7 +123,7 @@ export const DEMO_ACCOUNTS = {
     last: 'Brooks',
     username: 'hannah',
     email: 'hannah@example.com',
-    pw: hashPw('Garden123!'),
+    pw: hashPw(DEMO_PASSWORD),
     journey: 'disciple',
     bio: 'Small-group leader. Gardener in every sense.',
     verse: 'John 15:5',
@@ -131,7 +134,7 @@ export const DEMO_ACCOUNTS = {
     last: 'Lee',
     username: 'newleaf',
     email: 'noah@example.com',
-    pw: hashPw('Garden123!'),
+    pw: hashPw(DEMO_PASSWORD),
     journey: 'new',
     bio: 'Brand new to all of this. Glad to be here.',
     verse: '2 Corinthians 5:17',
@@ -256,9 +259,6 @@ export function sampleSeeds() {
       replies: [],
     },
   ].map((s) => ({
-    amened: false,
-    saved: false,
-    shared: false,
     sharesN: Math.floor(s.amens / 9),
     status: 'live',
     ...s,

@@ -83,6 +83,25 @@ create or replace function is_owner() returns boolean language sql stable as $$
   select current_role_of(auth.uid()) = 'owner'
 $$;
 
+-- Which permissions may be granted individually, by the recipient's role. Mirrors GRANTABLE in
+-- src/config/permissions.js. Owners need no grants; members can never receive staff powers.
+create table grantable_permissions (
+  role app_role not null check (role in ('developer', 'administrator')),
+  permission text not null references permissions (key),
+  primary key (role, permission)
+);
+
+create or replace function validate_staff_grant() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from grantable_permissions where role = current_role_of(new.user_id) and permission = new.permission) then
+    raise exception 'Permission % cannot be granted to a % account', new.permission, current_role_of(new.user_id)
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end $$;
+create trigger staff_permissions_validate before insert or update on staff_permissions for each row execute function validate_staff_grant();
+
 -- ───────────────────────── Feature flags ─────────────────────────
 create table feature_flags (
   key text primary key check (key ~ '^[a-z][a-z0-9_]{2,60}$'),
@@ -335,10 +354,21 @@ create table issue_feature_flag_links (
   primary key (issue_id, flag_key)
 );
 
--- Confirmed defects need a passing QA result before Resolved/Closed — enforced in the
--- database, so it holds even if the QA interface is switched off or the UI is bypassed.
+-- Issue update rules enforced in the database, so they hold even if the UI is bypassed:
+-- closing needs issues.close and assigning needs issues.assign (server code using the service
+-- role has no auth.uid() and enforces these itself); confirmed defects need a passing QA result
+-- before Resolved/Closed, even if the QA interface is switched off.
 create or replace function enforce_qa_before_closure() returns trigger language plpgsql as $$
 begin
+  if auth.uid() is not null then
+    if new.status in ('Resolved', 'Closed', 'Won''t Fix', 'Duplicate') and new.status is distinct from old.status
+       and not has_permission('issues.close') then
+      raise exception 'Closing an issue needs the issues.close permission' using errcode = 'insufficient_privilege';
+    end if;
+    if new.assignee_id is distinct from old.assignee_id and not has_permission('issues.assign') then
+      raise exception 'Assigning an issue needs the issues.assign permission' using errcode = 'insufficient_privilege';
+    end if;
+  end if;
   if new.status in ('Resolved', 'Closed') and new.status is distinct from old.status then
     if coalesce((select result from qa_verification_results where issue_id = new.id order by verified_at desc limit 1), 'Fail') <> 'Pass' then
       raise exception 'Issue % needs a passing QA verification before it can be %', new.tracking_id, new.status using errcode = 'check_violation';
@@ -346,7 +376,7 @@ begin
   end if;
   return new;
 end $$;
-create trigger website_issues_qa_gate before update of status on website_issues for each row execute function enforce_qa_before_closure();
+create trigger website_issues_qa_gate before update of status, assignee_id on website_issues for each row execute function enforce_qa_before_closure();
 
 -- ───────────────────────── Moderation and discipline ─────────────────────────
 create table account_restrictions (
@@ -446,6 +476,7 @@ alter table user_roles enable row level security;
 alter table permissions enable row level security;
 alter table role_permissions enable row level security;
 alter table staff_permissions enable row level security;
+alter table grantable_permissions enable row level security;
 alter table feature_flags enable row level security;
 alter table feature_flag_configs enable row level security;
 alter table feature_flag_history enable row level security;
@@ -491,8 +522,13 @@ create policy profiles_update_own on profiles for update to authenticated using 
 create policy roles_read on user_roles for select to authenticated using (user_id = auth.uid() or has_permission('staff.manage'));
 create policy permissions_read on permissions for select to authenticated using (true);
 create policy role_permissions_read on role_permissions for select to authenticated using (true);
+create policy grantable_read on grantable_permissions for select to authenticated using (true);
 create policy staff_permissions_read on staff_permissions for select to authenticated using (user_id = auth.uid() or has_permission('staff.manage'));
-create policy staff_permissions_write on staff_permissions for all to authenticated using (has_permission('staff.manage')) with check (has_permission('staff.manage'));
+-- Only the Owner grants or removes individual permissions, never to themselves; the trigger
+-- below limits each role to its grantable list (prevents privilege escalation).
+create policy staff_permissions_grant on staff_permissions for insert to authenticated
+  with check (is_owner() and user_id <> auth.uid() and granted_by = auth.uid());
+create policy staff_permissions_revoke on staff_permissions for delete to authenticated using (is_owner());
 
 -- Feature flags: definitions readable; configuration readable by features.read; changes via server.
 create policy flags_read on feature_flags for select to authenticated using (true);

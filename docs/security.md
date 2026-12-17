@@ -26,3 +26,13 @@ The preview demonstrates *where* checks happen (services, route guard), not prod
 - Restricted accounts are blocked at the database (`can_post()`), so direct API calls can't bypass restrictions.
 - Security vulnerability reports go to the protected channel (`SECURITY_CONTACT_EMAIL`), which can't be switched off.
 - Dependency scanning (`npm audit`) in CI; Dependabot recommended.
+
+## Checks already in the preview's code
+
+These run in the browser, so they are not protection, but they mirror what production must enforce:
+
+- Seed edit, delete and un-share check the author; posting and interacting check account restrictions (`seeds.service.js`).
+- Moderation actions check `MODERATION_ACTION_PERMISSION`; rules are Owner-only (`moderation.service.js`).
+- Personal data is stored per account (`user-data.js`).
+- Staff grants are Owner-only and limited to the grantable list (`setStaffGrant()`).
+- Covered by `tests/e2e/test_security_regressions.py` and the unit tests.
