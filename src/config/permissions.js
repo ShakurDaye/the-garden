@@ -1,0 +1,62 @@
+// @ts-check
+/**
+ * Central permission registry. Every protected operation names one of these keys.
+ * Feature flags never grant permissions; they only switch features on or off.
+ */
+
+/** @type {Readonly<Record<string,string>>} */
+export const PERMISSIONS = Object.freeze({
+  'users.read': 'View member accounts',
+  'users.manage': 'Change member accounts',
+  'staff.manage': 'Grant or remove staff permissions',
+  'moderation.review': 'Review reported and flagged content',
+  'moderation.suspend': 'Restrict or suspend accounts',
+  'moderation.ban': 'Permanently ban accounts (after human review)',
+  'issues.read.own': 'View issues you reported',
+  'issues.read.all': 'View every reported issue',
+  'issues.create': 'Report a website issue',
+  'issues.manage': 'Change issue status, priority and severity',
+  'issues.assign': 'Assign issues to staff',
+  'issues.verify': 'Record QA verification results',
+  'issues.close': 'Close issues',
+  'features.read': 'View feature flag configuration',
+  'features.manage': 'Change feature flags',
+  'audit.read': 'View audit and application logs',
+});
+
+/** @typedef {'owner'|'administrator'|'moderator'|'member'} Role */
+
+/**
+ * Default permissions per role. Extra permissions for an individual staff member are
+ * stored as data (state `grants`), never hard-coded per person.
+ * @type {Readonly<Record<Role,{label:string,permissions:readonly string[]}>>}
+ */
+export const ROLES = Object.freeze({
+  owner: { label: 'Owner', permissions: Object.keys(PERMISSIONS) },
+  administrator: {
+    label: 'Administrator',
+    permissions: [
+      'users.read',
+      'moderation.review',
+      'moderation.suspend',
+      'issues.create',
+      'issues.read.own',
+      'issues.read.all',
+      'issues.manage',
+      'issues.assign',
+      'issues.verify',
+      'issues.close',
+      'features.read',
+      'audit.read',
+    ],
+  },
+  // Moderators do not automatically receive Issue Management permissions.
+  moderator: {
+    label: 'Moderator',
+    permissions: ['moderation.review', 'moderation.suspend', 'issues.create', 'issues.read.own'],
+  },
+  member: { label: 'Member', permissions: ['issues.create', 'issues.read.own'] },
+});
+
+/** Permissions the owner may grant to an individual administrator. */
+export const GRANTABLE_TO_ADMINS = Object.freeze(['features.manage', 'staff.manage', 'moderation.ban']);
