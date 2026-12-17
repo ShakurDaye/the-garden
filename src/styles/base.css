@@ -14,7 +14,8 @@
   --accent: light-dark(#49654b, #a6b59a);
   --accent-ink: light-dark(#253e32, #d7e2cc);
   --on-accent: light-dark(#f5f2e8, #16231c);
-  --btn: light-dark(#49654b, #5a7d5d);
+  /* Text colors below are tuned to at least 4.5:1 contrast (WCAG AA) on their backgrounds. */
+  --btn: light-dark(#49654b, #4f7052);
   --on-btn: #f7f4ea;
   --hero-a: light-dark(#253e32, #21382b);
   --hero-b: light-dark(#49654b, #2f4c3a);
@@ -24,9 +25,9 @@
   --toast-ink: light-dark(#f5f2e8, #1b2b22);
   --scrim: light-dark(rgba(10, 20, 15, 0.5), rgba(0, 0, 0, 0.65));
   --av-ring: light-dark(transparent, rgba(240, 236, 224, 0.16));
-  --gold-ink: light-dark(#8a7339, #d9c496);
-  --danger: light-dark(#b03a2e, #f08a7e);
-  --warn: light-dark(#8a6418, #e6c272);
+  --gold-ink: light-dark(#76612c, #d9c496);
+  --danger: light-dark(#9e2f24, #f08a7e);
+  --warn: light-dark(#74540f, #e6c272);
   --shadow:
     light-dark(0 1px 2px rgba(37, 62, 50, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4)),
     light-dark(0 8px 24px rgba(37, 62, 50, 0.07), 0 8px 24px rgba(0, 0, 0, 0.25));
@@ -84,7 +85,8 @@ h1 {
 h2 {
   font-size: 19px;
 }
-h3 {
+h3,
+.h3 {
   font-size: 16px;
 }
 p {
@@ -235,7 +237,7 @@ textarea {
   white-space: nowrap;
 }
 .tag.gold {
-  background: color-mix(in srgb, var(--gold) 40%, transparent);
+  background: color-mix(in srgb, var(--gold) 25%, transparent);
   color: var(--gold-ink);
 }
 .tag.warn {

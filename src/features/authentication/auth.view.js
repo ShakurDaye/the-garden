@@ -12,7 +12,7 @@ import { KEY, S, V, persist } from '../../lib/store.js';
 import { isEmail, pwOk } from '../../lib/validation.js';
 
 export function login() {
-  return `<div class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade">
+  return `<main class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade">
  <div style="text-align:center"><button class="hlogo" data-act="go" data-arg="landing" aria-label="Back to The Garden home" style="justify-content:center">${markSVG()}</button></div>
  <h1>Welcome Back</h1><p class="sub">Welcome back. Continue growing in your walk with Christ.</p>
  <form data-form="login" novalidate>
@@ -37,11 +37,11 @@ export function login() {
        `<button type="button" class="btn sm" data-act="demoLogin" data-arg="${u}"><b>${n}</b>&nbsp;<span class="muted">${r} · @${u}</span></button>`,
    )
    .join('')}</div></div>
- </div></div>`;
+ </div></main>`;
 }
 export function register() {
   const pj = V.pending;
-  return `<div class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade" style="width:min(100%,520px)">
+  return `<main class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade" style="width:min(100%,520px)">
  <div style="text-align:center"><button class="hlogo" data-act="go" data-arg="landing" aria-label="Back to The Garden home">${markSVG()}</button></div>
  <h1>Create Your Account</h1><p class="sub">${CONFIG.tagline}</p>
  <form data-form="register" novalidate>
@@ -60,7 +60,7 @@ export function register() {
  </form>
  <p class="small" style="text-align:center;margin-top:16px">Already have an account? <a href="#" data-act="go" data-arg="login">Log in.</a></p>
  <p class="sim">Simulated registration: your account is stored only in this browser. Email verification and secure password storage arrive with the backend.</p>
- </div></div>`;
+ </div></main>`;
 }
 export const actions = {
   demoLogin: (u) => {

@@ -15,8 +15,8 @@ export const envBadge = () =>
 /** Alternative ways to get help, shown when Issue Reporting is unavailable. */
 export function supportAlternatives() {
   return `<div class="card stack" style="margin-top:14px">
-  ${S.supportAlt ? `<div><h3>Other ways to get help</h3><p class="small" style="margin:0">${esc(S.supportAlt)}</p></div>` : ''}
-  <div><h3>${ic('lock')} Reporting a security vulnerability</h3><p class="small" style="margin:0">${esc(SUPPORT.securityChannel)}</p></div></div>`;
+  ${S.supportAlt ? `<div><h2 class="h3">Other ways to get help</h2><p class="small" style="margin:0">${esc(S.supportAlt)}</p></div>` : ''}
+  <div><h2 class="h3">${ic('lock')} Reporting a security vulnerability</h2><p class="small" style="margin:0">${esc(SUPPORT.securityChannel)}</p></div></div>`;
 }
 
 /**
