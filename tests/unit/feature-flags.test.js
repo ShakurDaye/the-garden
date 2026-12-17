@@ -9,7 +9,7 @@ import {
   setEmergencyOverride,
   rolloutBucket,
 } from '../../src/lib/feature-flags.js';
-import { resetState, OWNER, ADMIN, MEMBER, MODERATOR } from '../fixtures/state.js';
+import { resetState, OWNER, ADMIN, MEMBER, MODERATOR, DEVELOPER } from '../fixtures/state.js';
 
 beforeEach(() => resetState());
 const off = (key, env = 'production', reason = 'Testing a change') =>
@@ -57,35 +57,17 @@ test('role targeting and deterministic rollout', () => {
   assert.equal(isEnabled('issue_notifications', { user: MEMBER() }), false);
 });
 
-test('only owners and explicitly authorized admins can change flags', () => {
-  assert.throws(
-    () =>
-      changeFlag(ADMIN(), {
-        key: 'issue_kanban_board',
-        env: 'production',
-        patch: { enabled: false },
-        reason: 'Try it',
-      }),
-    /permission/,
-  );
-  assert.throws(
-    () =>
-      changeFlag(MODERATOR(), {
-        key: 'issue_kanban_board',
-        env: 'production',
-        patch: { enabled: false },
-        reason: 'Try it',
-      }),
-    /permission/,
-  );
-  S.grants = { joyadmin: ['features.manage'] };
-  changeFlag(ADMIN(), {
-    key: 'issue_kanban_board',
-    env: 'production',
-    patch: { enabled: false },
-    reason: 'Authorized change',
-  });
-  assert.equal(isEnabled('issue_kanban_board', { user: ADMIN() }), false);
+test('only the Owner and Developers can change flags; Production needs the Owner or a grant', () => {
+  const change = (who, env) =>
+    changeFlag(who, { key: 'issue_kanban_board', env, patch: { enabled: false }, reason: 'Permission test' });
+  assert.throws(() => change(ADMIN(), 'staging'), /permission/);
+  assert.throws(() => change(MODERATOR(), 'staging'), /permission/);
+  change(DEVELOPER(), 'staging');
+  assert.equal(isEnabled('issue_kanban_board', { user: DEVELOPER(), env: 'staging' }), false);
+  assert.throws(() => change(DEVELOPER(), 'production'), /permission/);
+  S.grants = { devlena: ['features.manage.production'] };
+  change(DEVELOPER(), 'production');
+  assert.equal(isEnabled('issue_kanban_board', { user: DEVELOPER() }), false);
 });
 
 test('changes need a reason, validate issue IDs, are recorded in history and audit', () => {

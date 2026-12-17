@@ -1,6 +1,6 @@
 // Global event delegation: clicks, forms, inputs and changes are routed to the handlers
 // registered by each feature (see registry.js). Handler failures are logged, never silent.
-import { ACTIONS, FORMS, CHANGES, INPUTS } from './registry.js';
+import { ACTIONS, FORMS, CHANGES, INPUTS, KEYDOWNS } from './registry.js';
 import { S, V, persist } from '../lib/store.js';
 import { byId } from '../lib/dom.js';
 import { render, closeModal, pushHist } from './runtime.js';
@@ -30,6 +30,14 @@ function report(err, where) {
 export function installEventHandlers() {
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act]');
+    // A click anywhere outside an open Help & Support menu closes it.
+    if (V.helpOpen && !e.target.closest('.help-wrap')) {
+      V.helpOpen = null;
+      if (!t) {
+        render();
+        return;
+      }
+    }
     if (V.menu && !e.target.closest('.menu') && !(t && t.dataset.act === 'menu')) {
       V.menu = null;
       if (!t) {
@@ -58,6 +66,7 @@ export function installEventHandlers() {
     }
   });
   document.addEventListener('keydown', (e) => {
+    for (const handler of Object.values(KEYDOWNS)) if (handler(e)) return;
     if (e.key === 'Escape') {
       if (V.modal) closeModal();
       else if (V.menu) {

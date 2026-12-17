@@ -25,7 +25,7 @@ export function requireIssueManagement(/** @type {any} */ actor) {
 export function assignableStaff() {
   const accounts = Object.values(S.accounts || {});
   return accounts
-    .filter((a) => ['owner', 'administrator'].includes(roleOf(a)))
+    .filter((a) => ['owner', 'administrator', 'developer'].includes(roleOf(a)))
     .map((a) => ({ username: a.username, name: `${a.first} ${a.last}` }));
 }
 

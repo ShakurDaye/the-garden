@@ -44,7 +44,7 @@ src/lib/                   Cross-cutting services
   errors.js                AppError, AuthorizationError, FeatureUnavailableError, ValidationError…
   validation.js, dom.js, session.js, theme.js
 src/features/<feature>/    One folder per feature (views, services, schemas, repositories)
-src/components/            Shared UI: ui/, layout/, navigation/, icons/, branding/
+src/components/            Shared UI: ui/, layout/ (two-column shell), navigation/ (nav items, Help & Support menu), icons/, branding/
 src/content/               Fictional demo data and Scripture (KJV), kept apart from code
 src/styles/                CSS by area
 supabase/                  Production migration + reference seed

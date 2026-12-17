@@ -8,7 +8,7 @@ begin;
 create extension if not exists citext;
 
 -- ───────────────────────── Enumerations ─────────────────────────
-create type app_role as enum ('owner', 'administrator', 'moderator', 'member');
+create type app_role as enum ('owner', 'developer', 'administrator', 'moderator', 'member');
 create type journey as enum ('new_believer', 'disciple');
 create type app_environment as enum ('development', 'qa', 'staging', 'production');
 create type content_status as enum ('held', 'live', 'removed');
@@ -497,7 +497,10 @@ create policy staff_permissions_write on staff_permissions for all to authentica
 -- Feature flags: definitions readable; configuration readable by features.read; changes via server.
 create policy flags_read on feature_flags for select to authenticated using (true);
 create policy flag_configs_read on feature_flag_configs for select to authenticated using (has_permission('features.read'));
-create policy flag_configs_write on feature_flag_configs for update to authenticated using (has_permission('features.manage')) with check (has_permission('features.manage') and reason is not null);
+-- Production rows need features.manage.production (Owner, or a developer the Owner authorized).
+create policy flag_configs_write on feature_flag_configs for update to authenticated
+  using (has_permission('features.manage') and (environment <> 'production' or has_permission('features.manage.production')))
+  with check (has_permission('features.manage') and (environment <> 'production' or has_permission('features.manage.production')) and reason is not null);
 create policy flag_history_read on feature_flag_history for select to authenticated using (has_permission('features.read'));
 
 -- Seeds: live content is public to members; authors see their own held content.

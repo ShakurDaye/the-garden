@@ -2,9 +2,11 @@
 
 ## Member
 
+Members reach both pages from the **Help & Support** (question mark) button in the main navigation, below Settings. It's controlled by `help_support_button`. Each menu option follows its own flag, and the button hides when neither option is available. With the button off, the pages still work at `#report-issue` and `#my-issues` when their own flags allow.
+
 1. **Report an Issue** (navigation, when `website_issue_reporting` is on): summary, kind of problem, where, impact, description, optional steps and expected/actual result. Optional attachments (`issue_attachments`) and technical details (`issue_diagnostics`, with a visible list of what's included).
 2. Gets a tracking number such as **GRD-0005**.
-3. **My Reported Issues** (`my_reported_issues`): status timeline and messages from the team. Never internal notes, assignees or QA notes.
+3. **My Reported Issues** (`my_reported_issues`): issue cards with tracking number, status and latest team update, a status timeline and messages on each report, and a centred empty state with a Report an Issue button. Never internal notes, assignees or QA notes. Reports are visible only to the reporter and authorized staff (Owner, Administrators, Developers).
 4. If Issue Notifications is on, the member is notified of status changes and replies.
 
 When reporting is off, the page explains it, shows the alternative support method and the protected security channel, and refuses direct submissions.

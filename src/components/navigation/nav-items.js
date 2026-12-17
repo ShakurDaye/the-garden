@@ -9,10 +9,14 @@ import { isEnabled } from '../../lib/feature-flags.js';
 
 /** @typedef {[view:string, label:string, icon:string]} NavItem */
 
-/** @returns {NavItem[]} */
-export function memberIssueItems() {
+/**
+ * Options in the Help & Support menu, each shown only when its own feature flag and the
+ * member's permissions allow. The menu itself is controlled by `help_support_button`.
+ * @returns {NavItem[]}
+ */
+export function helpMenuItems() {
   const u = S.user;
-  if (!u) return [];
+  if (!u || !isEnabled('help_support_button', { user: u })) return [];
   /** @type {NavItem[]} */
   const items = [];
   if (can(u, 'issues.create') && isEnabled('website_issue_reporting', { user: u }))
@@ -21,6 +25,9 @@ export function memberIssueItems() {
     items.push(['my-issues', 'My Reported Issues', 'list']);
   return items;
 }
+
+/** The button is hidden whenever its menu would be empty. */
+export const showHelpButton = () => helpMenuItems().length > 0;
 
 /** @returns {NavItem[]} */
 export function adminItems() {

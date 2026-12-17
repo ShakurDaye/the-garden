@@ -20,11 +20,12 @@ export const PERMISSIONS = Object.freeze({
   'issues.verify': 'Record QA verification results',
   'issues.close': 'Close issues',
   'features.read': 'View feature flag configuration',
-  'features.manage': 'Change feature flags',
+  'features.manage': 'Change feature flags in Development, QA and Staging',
+  'features.manage.production': 'Change feature flags in Production',
   'audit.read': 'View audit and application logs',
 });
 
-/** @typedef {'owner'|'administrator'|'moderator'|'member'} Role */
+/** @typedef {'owner'|'developer'|'administrator'|'moderator'|'member'} Role */
 
 /**
  * Default permissions per role. Extra permissions for an individual staff member are
@@ -46,7 +47,20 @@ export const ROLES = Object.freeze({
       'issues.assign',
       'issues.verify',
       'issues.close',
+      'audit.read',
+    ],
+  },
+  // Developers run Feature Management (non-production) and investigate defects.
+  // Production flag changes need the Owner, or a per-developer grant from the Owner.
+  developer: {
+    label: 'Developer',
+    permissions: [
+      'issues.create',
+      'issues.read.own',
+      'issues.read.all',
+      'issues.manage',
       'features.read',
+      'features.manage',
       'audit.read',
     ],
   },
@@ -58,5 +72,11 @@ export const ROLES = Object.freeze({
   member: { label: 'Member', permissions: ['issues.create', 'issues.read.own'] },
 });
 
-/** Permissions the owner may grant to an individual administrator. */
-export const GRANTABLE_TO_ADMINS = Object.freeze(['features.manage', 'staff.manage', 'moderation.ban']);
+/** Permissions the Owner may grant to an individual staff member, by role. */
+export const GRANTABLE = Object.freeze({
+  developer: ['features.manage.production'],
+  administrator: ['staff.manage', 'moderation.ban'],
+});
+
+/** Roles that can open Feature Management. Kept here so docs and tests can refer to it. */
+export const FEATURE_MANAGEMENT_ROLES = Object.freeze(['owner', 'developer']);

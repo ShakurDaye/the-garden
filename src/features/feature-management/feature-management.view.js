@@ -5,6 +5,7 @@ import { S, V, persist } from '../../lib/store.js';
 import { esc } from '../../lib/dom.js';
 import { can, isOwner } from '../../lib/auth/permissions.js';
 import {
+  canManageFlags,
   evaluateFlag,
   flagConfig,
   changeFlag,
@@ -57,13 +58,13 @@ function flagCard(def, env, manage) {
 
 export function featureManagement() {
   const env = editingEnv();
-  const manage = can(S.user, 'features.manage');
-  const admins = Object.values(S.accounts || {}).filter((a) => a.role === 'administrator');
+  const manage = canManageFlags(S.user, env);
+  const developers = Object.values(S.accounts || {}).filter((a) => a.role === 'developer');
   const categories = [...new Set(FLAG_DEFINITIONS.map((f) => f.category))];
   const recent = (S.flagHistory || []).slice(-8).reverse();
   return `${phead('Feature Management')}<div class="sect stack">
   <div class="row between">${envBadge()}${simNote('Simulated: flags are stored in this browser. In production they are enforced on the server.')}</div>
-  ${manage ? '' : '<p class="result hold" style="margin:0">You can view flags. Only the Owner and explicitly authorized Administrators can change them.</p>'}
+  ${manage ? '' : `<p class="result hold" style="margin:0">${can(S.user, 'features.manage') ? `You can change flags in Development, QA and Staging. ${esc(ENVIRONMENT_LABELS[env])} changes need the Owner, or the Owner's authorization for your account.` : 'You can view flags but not change them.'}</p>`}
   <div class="card"><div class="grid2" style="gap:0 12px;align-items:end">
    <div class="field" style="margin:0"><label for="fm-env">Environment to configure</label><select class="input" id="fm-env" data-change="fmEnv">${ENVIRONMENTS.map((e) => `<option value="${e}" ${e === env ? 'selected' : ''}>${ENVIRONMENT_LABELS[e]}${e === S.env ? ' (active)' : ''}</option>`).join('')}</select></div>
    ${isOwner(S.user) && env !== S.env ? `<button class="btn" data-act="fmActivate" data-arg="${env}">Run the preview as ${ENVIRONMENT_LABELS[env]}</button>` : '<p class="tiny muted" style="margin:0">Each environment keeps its own flag settings.</p>'}
@@ -81,14 +82,14 @@ export function featureManagement() {
    <div class="field"><label for="fm-alt">Alternative support method (shown when reporting is off)</label><input class="input" id="fm-alt" value="${esc(S.supportAlt || '')}" ${manage ? '' : 'disabled'}></div>
    ${manage ? '<button class="btn sm" data-act="fmSaveAlt">Save</button>' : ''}
    <p class="small" style="margin:12px 0 0"><b>${ic('lock')} Security vulnerability channel</b> (protected, always on): ${esc(SUPPORT.securityChannel)}</p></div>
-  <div class="card"><h2>Who can change feature flags</h2><p class="small">The Owner always can. Administrators can only when the Owner authorizes them.</p>
+  <div class="card"><h2>Who can change feature flags</h2><p class="small">Only the Owner and Developers can open this page. The Owner can change every environment. Developers can change Development, QA and Staging, and Production only when the Owner authorizes them below.</p>
    ${
-     admins
+     developers
        .map((a) => {
-         const on = (S.grants?.[a.username] || []).includes('features.manage');
-         return `<label class="toggle"><span><b>${esc(a.first)} ${esc(a.last)}</b> <span class="small muted">@${esc(a.username)} · ${ROLES.administrator.label}</span></span><input type="checkbox" ${on ? 'checked' : ''} ${can(S.user, 'staff.manage') ? '' : 'disabled'} data-change="fmGrant" data-user="${esc(a.username)}" aria-label="Allow ${esc(a.first)} to manage feature flags"></label>`;
+         const on = (S.grants?.[a.username] || []).includes('features.manage.production');
+         return `<label class="toggle"><span><b>${esc(a.first)} ${esc(a.last)}</b> <span class="small muted">@${esc(a.username)} · ${ROLES.developer.label} · may change Production</span></span><input type="checkbox" ${on ? 'checked' : ''} ${can(S.user, 'staff.manage') ? '' : 'disabled'} data-change="fmGrant" data-user="${esc(a.username)}" aria-label="Allow ${esc(a.first)} to change Production feature flags"></label>`;
        })
-       .join('') || '<p class="small muted">No administrators.</p>'
+       .join('') || '<p class="small muted">No developers.</p>'
    }</div>
   <div class="card"><h2>Recent changes, all environments</h2>${recent.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Change</th><th>Flag</th><th>Environment</th><th>What</th><th>By</th><th>Reason</th><th>Issue</th></tr></thead><tbody>${recent.map((h) => `<tr><td>${esc(h.id)}<br><span class="tiny muted">${when(h.at)}</span></td><td>${esc(getFlagDefinition(h.key)?.name || h.key)}</td><td>${ENVIRONMENT_LABELS[h.env]}</td><td>${esc(describeChange(h.before, h.after))}</td><td>@${esc(h.by)}</td><td>${esc(h.reason)}</td><td>${esc(h.issueId || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted" style="margin:0">No flag changes yet.</p>'}<p class="tiny muted">Every change is also in the <a href="#" data-act="go" data-arg="audit-logs">audit log</a>.</p></div>
   </div>`;
@@ -213,13 +214,13 @@ export const changes = {
     const u = el.dataset.user;
     S.grants ||= {};
     const list = new Set(S.grants[u] || []);
-    el.checked ? list.add('features.manage') : list.delete('features.manage');
+    el.checked ? list.add('features.manage.production') : list.delete('features.manage.production');
     S.grants[u] = [...list];
     recordAudit(S.user, el.checked ? 'staff.permission_granted' : 'staff.permission_revoked', u, {
-      details: 'features.manage',
+      details: 'features.manage.production',
     });
     persist();
-    toast(el.checked ? `@${u} can now manage feature flags` : `@${u} can no longer manage feature flags`);
+    toast(el.checked ? `@${u} can now change Production flags` : `@${u} can no longer change Production flags`);
   },
 };
 

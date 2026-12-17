@@ -14,6 +14,7 @@ export function go(view, arg = null) {
   if (view !== 'report-issue') V.issueSubmitted = null;
   V.view = view;
   V.arg = arg;
+  V.helpOpen = null;
   syncHash();
   V.menu = null;
   V.drawer = false;

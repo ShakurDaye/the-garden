@@ -19,7 +19,8 @@ insert into permissions (key, description) values
   ('issues.verify', 'Record QA verification results'),
   ('issues.close', 'Close issues'),
   ('features.read', 'View feature flag configuration'),
-  ('features.manage', 'Change feature flags'),
+  ('features.manage', 'Change feature flags in Development, QA and Staging'),
+  ('features.manage.production', 'Change feature flags in Production'),
   ('audit.read', 'View audit and application logs');
 
 insert into role_permissions (role, permission)
@@ -28,11 +29,14 @@ insert into role_permissions (role, permission) values
   ('administrator', 'users.read'), ('administrator', 'moderation.review'), ('administrator', 'moderation.suspend'),
   ('administrator', 'issues.create'), ('administrator', 'issues.read.own'), ('administrator', 'issues.read.all'),
   ('administrator', 'issues.manage'), ('administrator', 'issues.assign'), ('administrator', 'issues.verify'),
-  ('administrator', 'issues.close'), ('administrator', 'features.read'), ('administrator', 'audit.read'),
+  ('administrator', 'issues.close'), ('administrator', 'audit.read'),
+  ('developer', 'issues.create'), ('developer', 'issues.read.own'), ('developer', 'issues.read.all'), ('developer', 'issues.manage'),
+  ('developer', 'features.read'), ('developer', 'features.manage'), ('developer', 'audit.read'),
   ('moderator', 'moderation.review'), ('moderator', 'moderation.suspend'), ('moderator', 'issues.create'), ('moderator', 'issues.read.own'),
   ('member', 'issues.create'), ('member', 'issues.read.own');
 
 insert into feature_flags (key, name, category, description, implemented, depends_on) values
+  ('help_support_button', 'Help & Support Button', 'Issue Management', 'Controls the visibility and availability of the Help & Support question mark button within the main application navigation.', true, '{}'),
   ('website_issue_reporting', 'Website Issue Reporting', 'Issue Management', 'Controls whether members can submit technical website issues.', true, '{}'),
   ('issue_management', 'Issue Management Dashboard', 'Issue Management', 'Controls authorized staff access to the centralized issue management dashboard.', true, '{}'),
   ('my_reported_issues', 'My Reported Issues', 'Issue Management', 'Controls member access to their previously submitted issue history.', true, '{}'),

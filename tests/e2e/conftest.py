@@ -95,3 +95,12 @@ def login(page, username, password="Garden123!"):
 def nav(page, label):
     page.locator(".lnav a", has_text=label).first.click()
     page.wait_for_timeout(150)
+
+
+def help_menu(page, option=None):
+    """Open the Help & Support menu in the sidebar; optionally choose an option by its label."""
+    page.locator(".lnav .help-btn").click()
+    page.wait_for_timeout(100)
+    if option:
+        page.locator(".lnav .help-menu [role=menuitem]", has_text=option).click()
+        page.wait_for_timeout(150)

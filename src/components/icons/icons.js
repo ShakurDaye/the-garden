@@ -37,6 +37,7 @@ export const ICON = {
   megaphone: `<path d="M4 10v4h3l8 4V6L7 10zM18 9.5a3.5 3.5 0 0 1 0 5"/>`,
   at: `<circle cx="12" cy="12" r="3.5"/><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.5 6.9"/>`,
   eye: `<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>`,
+  help: `<circle cx="12" cy="12" r="8.75"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.85.85c0 1.65-2.45 2.15-2.45 3.65"/><path d="M12 17.1h.01"/>`,
   list: `<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.75" cy="6.5" r="1"/><circle cx="4.75" cy="12" r="1"/><circle cx="4.75" cy="17.5" r="1"/>`,
   bug: `<rect x="7.5" y="7" width="9" height="13" rx="4.5"/><path d="M9.5 7.5a2.5 2.5 0 0 1 5 0M12 11v9M3.5 13h4M16.5 13h4M4.5 8.5l3.2 2M19.5 8.5l-3.2 2M4.5 19l3.2-2M19.5 19l-3.2-2"/>`,
   toggle: `<rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="3"/>`,
