@@ -24,14 +24,19 @@ export function homeNew() {
  <p class="note">Take these at your own pace. Your relationship with God rests on His grace, not on finishing lessons. The leaf marks are only bookmarks so you can find your place.</p>
  <ol class="path">${LESSONS.map((l) => `<li class="${seen.includes(l.id) ? 'seen' : ''}"><span class="dot" aria-hidden="true">${seen.includes(l.id) ? ic('sprout') : ic('book')}</span><button class="plink" data-act="lesson" data-arg="${l.id}"><b>${l.t}</b><span>${esc(l.s.split('. ')[0])}.${seen.includes(l.id) ? ' · Read' : ''}</span></button></li>`).join('')}</ol>
  <div class="sec-h"><h2>Beginner reading plans</h2></div><div class="dgrid">${PLANS.new.map(planTile).join('')}</div>
- <div class="sec-h"><h2>Daily encouragement</h2></div><div class="dgrid"><div class="card"><p class="serif" style="font-size:21px;line-height:1.35;margin:0">${esc(ENC[(dayIdx() + 1) % ENC.length])}</p></div></div>
+ ${dailyEncouragement()}
  <div class="sec-h"><h2>Frequently asked questions</h2></div>${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><div>${esc(a)}</div></details>`).join('')}
  <div class="dgrid" style="margin-top:14px"><button class="tile" data-act="go" data-arg="feed">${sv(ICON.SeedIcon)}<b>Visit the ${T.feed}</b><span>See what believers are sharing today.</span></button><button class="tile" data-act="openCircle" data-arg="c3">${ic('circles')}<b>Join New Roots</b><span>A ${T.groups.slice(0, -1)} for new believers to ask anything.</span></button></div>
  <p class="note">Placeholder: the full New Believer journey (lesson pages, videos, church finder) is still being designed.</p>`;
 }
+/** Daily encouragement card, shown on both dashboards (it used to live in the right sidebar). */
+export const dailyEncouragement = () =>
+  `<div class="sec-h"><h2>Daily encouragement</h2></div><div class="dgrid"><div class="card"><p class="serif" style="font-size:21px;line-height:1.35;margin:0">${esc(ENC[dayIdx() % ENC.length])}</p></div></div>`;
+
 export function homeDisc() {
   const dv = DEVOS[dayIdx() % DEVOS.length];
   return `
+ ${dailyEncouragement()}
  <div class="sec-h"><h2>Today’s devotional</h2><a href="#" data-act="go" data-arg="devotionals" class="small">All devotionals</a></div>
  <div class="dgrid"><div class="card">${devo(dv, true)}</div></div>
  <div class="sec-h"><h2>Grow in the Word</h2></div>

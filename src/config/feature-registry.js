@@ -236,6 +236,21 @@ export const FEATURE_REGISTRY = Object.freeze([
       'Attachments are kept in browser storage (images under 1.5 MB only). Production uses Supabase Storage with virus scanning.',
   },
   {
+    name: 'Help & Support',
+    key: 'help-support',
+    description:
+      'Question-mark button in the main navigation with a menu linking to Report an Issue and My Reported Issues. Navigation only.',
+    status: 'Preview (simulated)',
+    flags: ['help_support_button'],
+    routes: [],
+    source: 'src/components/navigation/',
+    tables: [],
+    permissions: ['issues.create', 'issues.read.own'],
+    dependsOn: ['issue-reporting', 'feature-management'],
+    tests: ['tests/unit/navigation.test.js', 'tests/e2e/test_help_support.py'],
+    limitations: 'Each menu option still follows its own flag; the button hides when neither option is available.',
+  },
+  {
     name: 'Issue Management',
     key: 'issue-management',
     description: 'Staff backlog, Kanban, QA verification, notes and assignment.',

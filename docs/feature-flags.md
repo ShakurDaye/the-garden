@@ -20,6 +20,7 @@ Flags **never grant permissions**. A member targeted by `issue_management` still
 
 | Key | Controls | Depends on | Holds when off |
 |---|---|---|---|
+| `help_support_button` | Help & Support question-mark button and menu (navigation only) | — | Report an Issue and My Reported Issues keep working at their own links when their own flags allow; all issue data and staff access unaffected. The button also hides automatically when neither menu option is available. |
 | `website_issue_reporting` | Report an Issue button, form and submission | — | All issues, attachments, notes, assignments, QA records preserved. Staff dashboard unaffected. Security channel stays open. Alternative support method shown. |
 | `issue_management` | Staff dashboard | — | Owner keeps essential access. |
 | `my_reported_issues` | Members' report history | — | Reports preserved. |

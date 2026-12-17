@@ -24,6 +24,17 @@ import { ENVIRONMENTS } from './environment.js';
 /** @type {readonly FlagDefinition[]} */
 export const FLAG_DEFINITIONS = Object.freeze([
   {
+    key: 'help_support_button',
+    name: 'Help & Support Button',
+    category: 'Issue Management',
+    description:
+      'Controls the visibility and availability of the Help & Support question mark button within the main application navigation.',
+    implemented: true,
+    defaultEnabled: true,
+    dependsOn: [],
+    note: 'Controls the navigation entry point only. Report an Issue and My Reported Issues keep working at their own links when their own flags allow, and all issue data is kept.',
+  },
+  {
     key: 'website_issue_reporting',
     name: 'Website Issue Reporting',
     category: 'Issue Management',

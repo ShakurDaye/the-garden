@@ -36,6 +36,7 @@ insert into role_permissions (role, permission) values
   ('member', 'issues.create'), ('member', 'issues.read.own');
 
 insert into feature_flags (key, name, category, description, implemented, depends_on) values
+  ('help_support_button', 'Help & Support Button', 'Issue Management', 'Controls the visibility and availability of the Help & Support question mark button within the main application navigation.', true, '{}'),
   ('website_issue_reporting', 'Website Issue Reporting', 'Issue Management', 'Controls whether members can submit technical website issues.', true, '{}'),
   ('issue_management', 'Issue Management Dashboard', 'Issue Management', 'Controls authorized staff access to the centralized issue management dashboard.', true, '{}'),
   ('my_reported_issues', 'My Reported Issues', 'Issue Management', 'Controls member access to their previously submitted issue history.', true, '{}'),

@@ -28,7 +28,7 @@ Password for all of them: `Garden123!` (or use the one-click buttons on the Log 
 
 1. Log in as **gardenowner** and open **Feature Management**.
 2. Switch off **Website Issue Reporting**, giving a reason (optionally link GRD-0001).
-3. Log in as **hannah**: Report an Issue is gone, and `#report-issue` shows "Feature unavailable" with the alternative support and security contacts.
+3. Log in as **hannah** and open **Help & Support** (the question mark below Settings): Report an Issue is gone from the menu, and `#report-issue` shows "Feature unavailable" with the alternative support and security contacts.
 4. Back as the Owner, **Issue Management** still lists every existing report, with attachments and QA records intact.
 5. Switch reporting back on, and Hannah's button and form return.
 6. Switch off **Issue Attachments**: text-only reports still work.

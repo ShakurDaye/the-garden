@@ -1,7 +1,8 @@
 /* shell */
 .shell {
   display: grid;
-  grid-template-columns: 250px minmax(0, 640px) 320px;
+  /* Two columns: navigation and main content. The main column is capped for comfortable reading. */
+  grid-template-columns: 260px minmax(0, 800px);
   justify-content: center;
   gap: 0 24px;
   min-height: 100vh;
@@ -117,23 +118,6 @@
 .sect {
   padding: 18px;
 }
-.rrail {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  padding: 16px 0 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.rrail .card {
-  padding: 16px;
-}
-.rrail h3 {
-  font-size: 16px;
-  margin-bottom: 10px;
-}
 .ritem {
   display: flex;
   gap: 10px;
@@ -160,9 +144,9 @@
 .fab {
   display: none;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1000px) {
   .shell {
-    grid-template-columns: 84px minmax(0, 640px) 300px;
+    grid-template-columns: 84px minmax(0, 1fr);
     gap: 0 16px;
   }
   .lnav .lbl,
@@ -181,8 +165,8 @@
     padding: 0;
     margin: 10px auto 0;
   }
-  .nav a,
-  .nav button {
+  .lnav .nav > a,
+  .lnav .nav > button {
     justify-content: center;
     padding: 10px;
   }
@@ -190,14 +174,6 @@
     justify-content: center;
     border: 0;
     background: none;
-  }
-}
-@media (max-width: 1000px) {
-  .rrail {
-    display: none;
-  }
-  .shell {
-    grid-template-columns: 84px minmax(0, 1fr);
   }
 }
 @media (max-width: 700px) {
@@ -310,5 +286,91 @@
 @keyframes sl {
   from {
     transform: translateX(-100%);
+  }
+}
+/* Help & Support button and menu */
+.help-wrap {
+  position: relative;
+}
+.help-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.help-btn .ic {
+  width: 22px;
+  height: 22px;
+}
+.help-btn:hover,
+.help-btn[aria-expanded='true'] {
+  background: var(--surface2);
+}
+.help-btn[data-active='true'] {
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.help-menu {
+  position: absolute;
+  z-index: 40;
+  left: 8px;
+  top: calc(100% + 4px);
+  min-width: 230px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  animation: fd 0.15s ease;
+}
+.help-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.help-item:hover,
+.help-item:focus-visible {
+  background: var(--surface2);
+}
+.help-item[aria-current='page'] {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+/* In the mobile menu the options open in place rather than floating. */
+.drawer .help-menu {
+  position: static;
+  margin: 4px 0 6px 36px;
+  box-shadow: none;
+}
+@media (max-width: 1000px) {
+  .lnav .help-btn {
+    justify-content: center;
+    padding: 10px;
+  }
+  /* Collapsed icon sidebar: the sidebar scrolls, so the menu is pinned to the screen beside the
+     button (position set by help-support.js) instead of being clipped inside it. */
+  .lnav .help-menu {
+    position: fixed;
   }
 }

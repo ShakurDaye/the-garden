@@ -2,6 +2,22 @@
 
 All notable changes. Dates are in Eastern Time.
 
+## [0.4.0] — 2026-12-16
+
+### Changed
+- **Two-column layout.** The right-hand sidebar was removed. The main column now goes up to 800px wide next to the navigation, and the icon-only sidebar starts below 1000px wide. Its content still lives on its own pages: Daily Encouragement is on both dashboards, Growing Seeds and Suggested Connections are on Explore, and the circles are on Fellowship Circles.
+- **Navigation:** the separate Report an Issue and My Reported Issues links are replaced by one **Help & Support** button (question mark) below Settings. Its menu supports keyboard navigation, tooltips, outside-click and Escape dismissal, and works in the mobile menu, on tablets and in dark mode.
+- **My Reported Issues:** card layout with tracking number, status and latest team update; centered empty state ("No reported issues"); privacy notice now names who can see reports (you, the Owner, Administrators and Developers).
+
+### Fixed
+- Mobile menu items were centered and misaligned, because a rule for the collapsed sidebar also applied inside the drawer.
+
+### Feature flag changes
+- Added `help_support_button` (on). It controls the navigation entry point only.
+
+### Database changes
+- `supabase/seed.sql` adds the `help_support_button` flag definition.
+
 ## [0.3.1] — 2026-12-16
 
 ### Changed

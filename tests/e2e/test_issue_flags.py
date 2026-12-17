@@ -1,5 +1,5 @@
 """Issue reporting + feature flag acceptance tests (spec §17 and the §23 demonstration)."""
-from conftest import login, nav
+from conftest import help_menu, login, nav
 
 
 def set_flag(page, key, on, reason="Acceptance test change", issue=None):
@@ -46,15 +46,18 @@ def test_demo_walkthrough(page, errors):
 
     # 5-6. Member: Report an Issue unavailable everywhere
     login(page, "hannah")
-    assert page.locator(".lnav a", has_text="Report an Issue").count() == 0
+    help_menu(page)
+    assert page.locator(".lnav .help-menu", has_text="Report an Issue").count() == 0, "option hidden"
+    assert page.locator(".lnav .help-menu", has_text="My Reported Issues").count() == 1
+    page.keyboard.press("Escape")
     page.evaluate("location.hash='report-issue'")
     page.wait_for_timeout(250)
     body = page.locator("#main").inner_text()
     assert "Feature unavailable" in body and "security vulnerability" in body.lower() and "support@thegarden.example" in body
     assert api_submit(page) == "feature_unavailable", "direct submission must be rejected"
     # My Reported Issues is independent and still shows earlier reports
-    nav(page, "My Reported Issues")
-    assert page.locator(".notif", has_text="GRD-0001").count() == 1
+    help_menu(page, "My Reported Issues")
+    assert page.locator(".issue-card", has_text="GRD-0001").count() == 1
 
     # 7-8. Owner and administrator still reach existing issues, attachments and QA records
     login(page, "joyadmin")
@@ -71,7 +74,7 @@ def test_demo_walkthrough(page, errors):
     login(page, "gardenowner")
     set_flag(page, "website_issue_reporting", True, "Migration finished")
     login(page, "hannah")
-    nav(page, "Report an Issue")
+    help_menu(page, "Report an Issue")
     page.get_by_role("button", name="Submit report").click()
     page.wait_for_timeout(900)
     assert page.locator(".err[data-for=ri-title]").inner_text() != ""
@@ -87,7 +90,7 @@ def test_demo_walkthrough(page, errors):
     login(page, "gardenowner")
     set_flag(page, "issue_attachments", False, "Upload bug under investigation", issue="GRD-0004")
     login(page, "hannah")
-    nav(page, "Report an Issue")
+    help_menu(page, "Report an Issue")
     assert page.locator("#ri-files").count() == 0
     fill_report(page, "Second report without any files")
     page.get_by_role("button", name="Submit report").click()

@@ -19,6 +19,7 @@ Generated from `src/config/feature-registry.js` by `npm run docs:registry`. Do n
 | Settings | `settings` | Preview (simulated) | `src/features/settings/` |
 | Moderation | `moderation` | Preview (simulated), backend designed | `src/features/moderation/` |
 | Website Issue Reporting | `issue-reporting` | Preview (simulated), backend designed | `src/features/issue-reporting/` |
+| Help & Support | `help-support` | Preview (simulated) | `src/components/navigation/` |
 | Issue Management | `issue-management` | Preview (simulated), backend designed | `src/features/issue-management/` |
 | Feature Management | `feature-management` | Preview (simulated), backend designed | `src/features/feature-management/` |
 | Audit Logs | `audit-logs` | Preview (simulated), backend designed | `src/features/audit-logs/` |
@@ -248,6 +249,21 @@ Members report technical issues and follow their reports.
 - **Depends on:** `feature-management`, `audit-logs`
 - **Tests:** `tests/unit/issues.test.js`, `tests/e2e/test_issue_flags.py`, `tests/integration/rls.test.sql`
 - **Known limitations:** Attachments are kept in browser storage (images under 1.5 MB only). Production uses Supabase Storage with virus scanning.
+
+## Help & Support
+
+Question-mark button in the main navigation with a menu linking to Report an Issue and My Reported Issues. Navigation only.
+
+- **Key:** `help-support`
+- **Status:** Preview (simulated)
+- **Source:** `src/components/navigation/`
+- **Routes:** —
+- **Feature flags:** `help_support_button`
+- **Tables:** —
+- **Permissions:** `issues.create`, `issues.read.own`
+- **Depends on:** `issue-reporting`, `feature-management`
+- **Tests:** `tests/unit/navigation.test.js`, `tests/e2e/test_help_support.py`
+- **Known limitations:** Each menu option still follows its own flag; the button hides when neither option is available.
 
 ## Issue Management
 

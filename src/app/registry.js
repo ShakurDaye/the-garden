@@ -26,6 +26,7 @@ import * as issueReporting from '../features/issue-reporting/issue-reporting.vie
 import * as issueManagement from '../features/issue-management/issue-management.view.js';
 import * as featureManagement from '../features/feature-management/feature-management.view.js';
 import * as auditLogs from '../features/audit-logs/audit-logs.view.js';
+import * as helpSupport from '../components/navigation/help-support.js';
 
 const MODULES = [
   global,
@@ -51,9 +52,10 @@ const MODULES = [
   issueManagement,
   featureManagement,
   auditLogs,
+  helpSupport,
 ];
 
-/** @param {'actions'|'forms'|'modals'|'changes'|'inputs'} kind */
+/** @param {'actions'|'forms'|'modals'|'changes'|'inputs'|'keydowns'} kind */
 function merge(kind) {
   /** @type {Record<string, Function>} */
   const out = {};
@@ -73,6 +75,7 @@ export const FORMS = merge('forms');
 export const MODALS = merge('modals');
 export const CHANGES = merge('changes');
 export const INPUTS = merge('inputs');
+export const KEYDOWNS = merge('keydowns');
 
 /** View name → render function. Access rules for each name live in config/routes.js. */
 export const VIEWS = {

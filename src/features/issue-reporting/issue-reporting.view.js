@@ -2,6 +2,7 @@
 import { S, V } from '../../lib/store.js';
 import { esc, sleep } from '../../lib/dom.js';
 import { isEnabled } from '../../lib/feature-flags.js';
+import { can } from '../../lib/auth/permissions.js';
 import { logError } from '../../lib/logger.js';
 import { render, go } from '../../app/runtime.js';
 import { phead, setErr, busy, toast } from '../../components/ui/ui.js';
@@ -105,10 +106,29 @@ export function myIssues() {
   } catch (e) {
     return `${phead('My Reported Issues')}<div class="empty"><p>${esc(e.message)}</p></div>`;
   }
+  const canReport = can(S.user, 'issues.create') && isEnabled('website_issue_reporting');
+  const reportBtn = canReport
+    ? '<button class="btn primary" data-act="go" data-arg="report-issue">Report an Issue</button>'
+    : '';
   return `${phead('My Reported Issues')}
-  <div class="lock">${ic('lock')}Only you and The Garden team can see your reports.</div>
-  ${list.length ? list.map((i) => `<button class="notif" data-act="go" data-arg="my-issue" data-arg2="${i.id}"><span class="nic">${ic('flag')}</span><span style="flex:1"><span class="row" style="gap:8px"><b>${esc(i.id)}</b>${statusTag(i.status)}</span><span style="display:block">${esc(i.title)}</span><span class="tiny muted">Reported ${when(i.createdAt)} · Updated ${when(i.updatedAt)}</span></span></button>`).join('') : `<div class="empty">${ic('flag')}<p>You have not reported any issues.</p></div>`}
-  ${isEnabled('website_issue_reporting') ? '<div class="sect"><button class="btn primary" data-act="go" data-arg="report-issue">Report an Issue</button></div>' : ''}`;
+  <div class="sect mi">
+  <p class="lock" style="margin:0 0 16px">${ic('lock')}<span>Only you and authorized Garden staff (the Owner, Administrators and Developers) can see your reports.</span></p>
+  ${
+    list.length
+      ? `<ul class="issue-cards">${list
+          .map((i) => {
+            const latest = i.comments.at(-1);
+            return `<li><button class="issue-card" data-act="go" data-arg="my-issue" data-arg2="${esc(i.id)}" aria-label="${esc(i.id)}: ${esc(i.title)}, ${esc(i.status)}">
+            <span class="row between"><b class="issue-id">${esc(i.id)}</b>${statusTag(i.status)}</span>
+            <span class="issue-title">${esc(i.title)}</span>
+            <span class="tiny muted">${esc(i.area)} · Reported ${when(i.createdAt)} · Updated ${when(i.updatedAt)}</span>
+            ${latest ? `<span class="issue-update small"><b>Latest update:</b> ${esc(latest.text)}</span>` : ''}
+          </button></li>`;
+          })
+          .join('')}</ul>${reportBtn ? `<div class="row" style="margin-top:16px">${reportBtn}</div>` : ''}`
+      : `<div class="empty-state">${ic('flag')}<h2>No reported issues</h2><p>You haven't reported any website issues yet.</p>${reportBtn}</div>`
+  }
+  </div>`;
 }
 
 export function myIssue() {
