@@ -13,7 +13,7 @@ import { AuthenticationError, AuthorizationError } from '../errors.js';
 /** @param {{role?:string}|null|undefined} user @returns {Role} */
 export function roleOf(user) {
   const role = user?.role;
-  return role === 'owner' || role === 'administrator' || role === 'moderator' ? role : 'member';
+  return role === 'owner' || role === 'developer' || role === 'administrator' || role === 'moderator' ? role : 'member';
 }
 
 /** @param {{username?:string, role?:string}|null|undefined} user */

@@ -2,7 +2,7 @@
 import { S, V } from '../../lib/store.js';
 import { esc } from '../../lib/dom.js';
 import { isEnabled } from '../../lib/feature-flags.js';
-import { isOwner } from '../../lib/auth/permissions.js';
+import { isOwner, can as canDo } from '../../lib/auth/permissions.js';
 import { logError } from '../../lib/logger.js';
 import { render, go } from '../../app/runtime.js';
 import { phead, toast, setErr } from '../../components/ui/ui.js';
@@ -128,6 +128,7 @@ export function adminIssue() {
   const can = staffAbilities(S.user);
   const staff = assignableStaff();
   const qaOn = isEnabled('issue_qa_verification');
+  const canReadFlags = canDo(S.user, 'features.read');
   const d = i.diagnostics;
   return `${phead(`${esc(i.id)}`, true)}<div class="sect stack">${ownerBanner()}<div class="row between">${envBadge()}<span class="tiny muted">Reported by @${esc(i.reporter)} · ${when(i.createdAt)}</span></div>
   <div class="card"><h2 style="margin-top:0">${esc(i.title)}</h2><p class="small muted">${esc(i.category)} · ${esc(i.area)}</p>
@@ -180,7 +181,7 @@ export function adminIssue() {
   <div class="card"><h3>Related feature flags</h3>
    ${i.linkedFlags.length ? `<ul class="small">${i.linkedFlags.map((k) => `<li><code>${esc(k)}</code> · ${esc(getFlagDefinition(k)?.name || k)} · ${isEnabled(k) ? 'On' : 'Off'}</li>`).join('')}</ul>` : '<p class="small muted">None linked.</p>'}
    ${flagChanges(i.id)}
-   ${can.manage ? `<div class="row"><label class="sr" for="lf-key">Flag to link</label><select class="input" id="lf-key" style="max-width:280px">${FLAG_DEFINITIONS.map((f) => `<option value="${f.key}">${esc(f.name)}</option>`).join('')}</select><button class="btn sm" data-act="issueLinkFlag" data-arg="${i.id}">Link flag</button><button class="btn sm ghost" data-act="go" data-arg="feature-management" data-arg2="${i.id}">Change a flag for this issue</button></div>` : ''}</div>
+   ${can.manage ? `<div class="row"><label class="sr" for="lf-key">Flag to link</label><select class="input" id="lf-key" style="max-width:280px">${FLAG_DEFINITIONS.map((f) => `<option value="${f.key}">${esc(f.name)}</option>`).join('')}</select><button class="btn sm" data-act="issueLinkFlag" data-arg="${i.id}">Link flag</button>${canReadFlags ? `<button class="btn sm ghost" data-act="go" data-arg="feature-management" data-arg2="${i.id}">Change a flag for this issue</button>` : ''}</div>` : ''}</div>
   <div class="card"><h3>History</h3><ol class="timeline">${i.history.map((h) => `<li><b>${esc(h.field)}</b>: ${esc(h.field === 'assignee' ? staffName(h.from) : (h.from ?? '—'))} → ${esc(h.field === 'assignee' ? staffName(h.to) : (h.to ?? '—'))} <span class="tiny muted">${esc(staffName(h.by))} · ${when(h.at)}</span></li>`).join('')}</ol></div>
   </div>`;
 }

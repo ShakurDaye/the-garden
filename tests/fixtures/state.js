@@ -8,6 +8,7 @@ export const account = (username) => {
 };
 export const OWNER = () => account('gardenowner');
 export const ADMIN = () => account('joyadmin');
+export const DEVELOPER = () => account('devlena');
 export const MODERATOR = () => account('calebmod');
 export const MEMBER = () => account('hannah');
 export const OTHER_MEMBER = () => account('newleaf');

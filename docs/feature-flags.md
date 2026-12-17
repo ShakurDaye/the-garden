@@ -34,7 +34,7 @@ Submitting an issue never switches a flag off automatically.
 
 ## Changing a flag
 
-Who can: the Owner, plus Administrators the Owner explicitly authorizes (`features.manage` grant, on the Feature Management page). Everyone with `features.read` can view.
+Who can see the page: **the Owner and Developers only.** Who can change flags: Developers in Development, QA and Staging; **Production** only the Owner, or a developer the Owner authorizes (`features.manage.production`, on the Feature Management page). This is enforced in the flag service and in the database's row-level security.
 
 Every change needs a **reason** (5+ characters) and can be **linked to an issue ID** (`GRD-0001`). Each change:
 

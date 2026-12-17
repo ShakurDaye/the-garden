@@ -2,6 +2,17 @@
 
 All notable changes. Dates are in Eastern Time.
 
+## [0.3.1] — 2026-12-16
+
+### Changed
+- **Feature Management is now visible only to the Owner and Developers.** Administrators no longer have `features.read`.
+- New **Developer** role: changes flags in Development, QA and Staging; investigates and updates issues; reads audit and error logs. Developers don't verify or close issues.
+- New permission `features.manage.production`: Production flag changes need the Owner, or a developer the Owner authorizes on the Feature Management page.
+- Demo account `devlena` (Developer).
+
+### Database changes
+- `app_role` gains `developer`; seed adds `features.manage.production` and developer role permissions; `feature_flag_configs` write policy requires `features.manage.production` for Production rows. (Migration not yet applied anywhere.)
+
 ## [0.3.0] — 2026-12-16
 
 ### Added

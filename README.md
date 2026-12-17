@@ -17,8 +17,9 @@ Password for all of them: `Garden123!` (or use the one-click buttons on the Log 
 
 | Username | Role | Use it to try |
 |---|---|---|
-| `gardenowner` | Owner | Feature Management, Issue Management, Audit Logs, authorizing staff |
-| `joyadmin` | Administrator | Issue triage and QA; can view but not change flags unless the Owner authorizes it |
+| `gardenowner` | Owner | Everything: Feature Management in every environment, Issue Management, Audit Logs, authorizing staff |
+| `devlena` | Developer | Feature Management (Development, QA and Staging; Production only if the Owner authorizes), investigating issues, error logs |
+| `joyadmin` | Administrator | Issue triage, assignment, QA and closing; moderation. No access to Feature Management |
 | `calebmod` | Moderator | Moderation queue (no Issue Management) |
 | `hannah` | Member, Disciple of Christ | Report an Issue, My Reported Issues |
 | `newleaf` | Member, New Believer | New Believer dashboard |

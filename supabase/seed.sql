@@ -19,7 +19,8 @@ insert into permissions (key, description) values
   ('issues.verify', 'Record QA verification results'),
   ('issues.close', 'Close issues'),
   ('features.read', 'View feature flag configuration'),
-  ('features.manage', 'Change feature flags'),
+  ('features.manage', 'Change feature flags in Development, QA and Staging'),
+  ('features.manage.production', 'Change feature flags in Production'),
   ('audit.read', 'View audit and application logs');
 
 insert into role_permissions (role, permission)
@@ -28,7 +29,9 @@ insert into role_permissions (role, permission) values
   ('administrator', 'users.read'), ('administrator', 'moderation.review'), ('administrator', 'moderation.suspend'),
   ('administrator', 'issues.create'), ('administrator', 'issues.read.own'), ('administrator', 'issues.read.all'),
   ('administrator', 'issues.manage'), ('administrator', 'issues.assign'), ('administrator', 'issues.verify'),
-  ('administrator', 'issues.close'), ('administrator', 'features.read'), ('administrator', 'audit.read'),
+  ('administrator', 'issues.close'), ('administrator', 'audit.read'),
+  ('developer', 'issues.create'), ('developer', 'issues.read.own'), ('developer', 'issues.read.all'), ('developer', 'issues.manage'),
+  ('developer', 'features.read'), ('developer', 'features.manage'), ('developer', 'audit.read'),
   ('moderator', 'moderation.review'), ('moderator', 'moderation.suspend'), ('moderator', 'issues.create'), ('moderator', 'issues.read.own'),
   ('member', 'issues.create'), ('member', 'issues.read.own');
 

@@ -271,7 +271,7 @@ export const FEATURE_REGISTRY = Object.freeze([
     routes: ['feature-management'],
     source: 'src/features/feature-management/',
     tables: ['feature_flags', 'feature_flag_configs', 'feature_flag_history'],
-    permissions: ['features.read', 'features.manage', 'staff.manage'],
+    permissions: ['features.read', 'features.manage', 'features.manage.production', 'staff.manage'],
     dependsOn: ['audit-logs'],
     tests: ['tests/unit/feature-flags.test.js', 'tests/e2e/test_issue_flags.py', 'tests/integration/rls.test.sql'],
     limitations: 'Evaluation runs in the browser in the preview; production enforces it on the server and in RLS.',

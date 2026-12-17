@@ -92,6 +92,17 @@ export const DEMO_ACCOUNTS = {
     bio: 'Administrator (demo account).',
     verse: 'Galatians 6:1',
   },
+  devlena: {
+    first: 'Lena',
+    last: 'Ortiz',
+    username: 'devlena',
+    email: 'lena@thegarden.example',
+    pw: hashPw('Garden123!'),
+    role: 'developer',
+    journey: 'disciple',
+    bio: 'Developer (demo account).',
+    verse: 'Proverbs 3:5–6',
+  },
   calebmod: {
     first: 'Caleb',
     last: 'Ward',

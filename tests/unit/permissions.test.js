@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { S } from '../../src/lib/store.js';
 import { can, roleOf, requirePermission } from '../../src/lib/auth/permissions.js';
 import { changeFlag } from '../../src/lib/feature-flags.js';
-import { resetState, OWNER, ADMIN, MODERATOR, MEMBER } from '../fixtures/state.js';
+import { resetState, OWNER, ADMIN, MODERATOR, MEMBER, DEVELOPER } from '../fixtures/state.js';
 
 beforeEach(() => resetState());
 
@@ -31,11 +31,20 @@ test('members can report and read only their own issues', () => {
   assert.equal(can(null, 'issues.create'), false);
 });
 
-test('administrators need an explicit grant to manage flags; members cannot be granted staff powers', () => {
-  assert.equal(can(ADMIN(), 'features.manage'), false);
-  S.grants = { joyadmin: ['features.manage'], hannah: ['features.manage'] };
-  assert.equal(can(ADMIN(), 'features.manage'), true);
-  assert.equal(can(MEMBER(), 'features.manage'), false);
+test('only the Owner and Developers can see Feature Management', () => {
+  assert.equal(can(OWNER(), 'features.read'), true);
+  assert.equal(can(DEVELOPER(), 'features.read'), true);
+  assert.equal(can(ADMIN(), 'features.read'), false);
+  assert.equal(can(MODERATOR(), 'features.read'), false);
+  assert.equal(can(MEMBER(), 'features.read'), false);
+});
+
+test('Production flag changes: Owner always, developers only with a grant, members never', () => {
+  assert.equal(can(OWNER(), 'features.manage.production'), true);
+  assert.equal(can(DEVELOPER(), 'features.manage.production'), false);
+  S.grants = { devlena: ['features.manage.production'], hannah: ['features.manage.production'] };
+  assert.equal(can(DEVELOPER(), 'features.manage.production'), true);
+  assert.equal(can(MEMBER(), 'features.manage.production'), false);
 });
 
 test('feature flags never grant permissions', () => {

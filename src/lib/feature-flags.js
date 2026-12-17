@@ -10,7 +10,7 @@
 import { FLAG_DEFINITIONS, getFlagDefinition } from '../config/feature-flags.js';
 import { ENVIRONMENT_LABELS } from '../config/environment.js';
 import { S, persist } from './store.js';
-import { requirePermission, roleOf, isOwner } from './auth/permissions.js';
+import { requirePermission, roleOf, isOwner, can } from './auth/permissions.js';
 import { recordAudit } from './audit.js';
 import { ValidationError, NotFoundError, AuthorizationError } from './errors.js';
 
@@ -70,6 +70,7 @@ const clone = (/** @type {any} */ o) => JSON.parse(JSON.stringify(o));
  */
 export function changeFlag(actor, { key, env, patch, reason, issueId = null }) {
   requirePermission(actor, 'features.manage');
+  if (env === 'production') requirePermission(actor, 'features.manage.production');
   if (!getFlagDefinition(key)) throw new NotFoundError('Unknown feature flag.');
   /** @type {Record<string,string>} */
   const errors = {};
@@ -164,3 +165,7 @@ export const targetLabel = (t) =>
       : 'everyone';
 
 export const allFlags = () => FLAG_DEFINITIONS;
+
+/** May this actor change flags in `env`? (Views use this to enable controls; changeFlag enforces it.) */
+export const canManageFlags = (/** @type {any} */ actor, /** @type {string} */ env) =>
+  can(actor, 'features.manage') && (env !== 'production' || can(actor, 'features.manage.production'));

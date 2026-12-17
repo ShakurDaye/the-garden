@@ -25,6 +25,7 @@ export function login() {
  <div class="sim" style="margin-top:6px;display:block">Simulated sign-in. Demo password for every demo account: <b>Garden123!</b>
  <div class="democard" role="group" aria-label="Demo accounts">${[
    ['gardenowner', 'Owner', 'Ezra Stone'],
+   ['devlena', 'Developer', 'Lena Ortiz'],
    ['joyadmin', 'Administrator', 'Joy Martin'],
    ['calebmod', 'Moderator', 'Caleb Ward'],
    ['hannah', 'Member · Disciple of Christ', 'Hannah Brooks'],

@@ -129,16 +129,25 @@ def test_access_control(page, errors):
     page.wait_for_timeout(250)
     assert "Not available to your account" in page.locator("#main").inner_text()
 
-    # Administrators can view flags but not change them until the Owner authorizes them
+    # Feature Management: Owner and Developers only. Administrators cannot see it.
     login(page, "joyadmin")
+    assert page.locator(".lnav a", has_text="Feature Management").count() == 0
+    page.evaluate("location.hash='feature-management'")
+    page.wait_for_timeout(250)
+    assert "Not available to your account" in page.locator("#main").inner_text()
+    # Developers change non-production flags; Production needs the Owner's authorization
+    login(page, "devlena")
     nav(page, "Feature Management")
-    assert page.locator("[data-flagtoggle=issue_kanban_board]").is_disabled()
+    assert page.locator("[data-flagtoggle=issue_kanban_board]").is_disabled(), "production locked for developers"
+    page.select_option("#fm-env", "staging")
+    assert not page.locator("[data-flagtoggle=issue_kanban_board]").is_disabled(), "staging editable"
     login(page, "gardenowner")
     nav(page, "Feature Management")
-    page.locator("[data-change=fmGrant][data-user=joyadmin]").check()
-    login(page, "joyadmin")
+    page.locator("[data-change=fmGrant][data-user=devlena]").check()
+    login(page, "devlena")
     nav(page, "Feature Management")
-    assert not page.locator("[data-flagtoggle=issue_kanban_board]").is_disabled()
+    page.select_option("#fm-env", "production")
+    assert not page.locator("[data-flagtoggle=issue_kanban_board]").is_disabled(), "authorized for production"
     assert not errors, errors
 
 

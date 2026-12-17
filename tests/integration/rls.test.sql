@@ -7,16 +7,17 @@ grant select, insert, update, delete on all tables in schema public to authentic
 grant usage, select on all sequences in schema public to authenticated;
 
 -- Fictional test accounts
-insert into auth.users values ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
+insert into auth.users values ('00000000-0000-0000-0000-000000000006'), ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
   ('00000000-0000-0000-0000-000000000003'), ('00000000-0000-0000-0000-000000000004'), ('00000000-0000-0000-0000-000000000005');
 insert into profiles (id, username, first_name, last_name, journey) values
   ('00000000-0000-0000-0000-000000000001', 'owner_t', 'Owen', 'Test', 'disciple'),
   ('00000000-0000-0000-0000-000000000002', 'admin_t', 'Ada', 'Test', 'disciple'),
   ('00000000-0000-0000-0000-000000000003', 'mod_t', 'Moe', 'Test', 'disciple'),
   ('00000000-0000-0000-0000-000000000004', 'member_a', 'Mia', 'Test', 'new_believer'),
-  ('00000000-0000-0000-0000-000000000005', 'member_b', 'Max', 'Test', 'disciple');
+  ('00000000-0000-0000-0000-000000000005', 'member_b', 'Max', 'Test', 'disciple'),
+  ('00000000-0000-0000-0000-000000000006', 'dev_t', 'Dee', 'Test', 'disciple');
 insert into user_roles values ('00000000-0000-0000-0000-000000000001', 'owner'), ('00000000-0000-0000-0000-000000000002', 'administrator'),
-  ('00000000-0000-0000-0000-000000000003', 'moderator');
+  ('00000000-0000-0000-0000-000000000003', 'moderator'), ('00000000-0000-0000-0000-000000000006', 'developer');
 
 create or replace function pg_temp.act_as(uid text) returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', uid, false); execute 'set role authenticated'; end $$;
@@ -136,5 +137,30 @@ do $$ begin
   begin insert into reactions (seed_id, user_id) select id, '00000000-0000-0000-0000-000000000005' from seeds limit 1; raise exception 'duplicate amen allowed';
   exception when unique_violation then null; end;
 end $$;
+
+-- 13. Feature flags: only Owner and Developers can read them; developers need a grant for Production
+select pg_temp.act_as('00000000-0000-0000-0000-000000000002');
+do $$ begin if (select count(*) from feature_flag_configs) <> 0 then raise exception 'administrators must not read flag config'; end if; end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000006');
+do $$
+declare n int;
+begin
+  if (select count(*) from feature_flag_configs) = 0 then raise exception 'developer should read flag config'; end if;
+  update feature_flag_configs set enabled = false, reason = 'dev test', updated_at = now() where flag_key = 'issue_kanban_board' and environment = 'qa';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'developer should change QA flags'; end if;
+  update feature_flag_configs set enabled = false, reason = 'dev test', updated_at = now() where flag_key = 'issue_kanban_board' and environment = 'production';
+  get diagnostics n = row_count; if n <> 0 then raise exception 'developer must not change production without a grant'; end if;
+end $$;
+reset role;
+insert into staff_permissions values ('00000000-0000-0000-0000-000000000006', 'features.manage.production', '00000000-0000-0000-0000-000000000001');
+select pg_temp.act_as('00000000-0000-0000-0000-000000000006');
+do $$
+declare n int;
+begin
+  update feature_flag_configs set enabled = false, reason = 'granted', updated_at = now() where flag_key = 'issue_kanban_board' and environment = 'production';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'granted developer should change production'; end if;
+end $$;
+reset role;
 
 select 'ALL DATABASE TESTS PASSED' as result;

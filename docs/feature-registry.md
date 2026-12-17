@@ -274,7 +274,7 @@ Per-environment feature flags with targeting, rollout, history, rollback and eme
 - **Routes:** `#feature-management`
 - **Feature flags:** —
 - **Tables:** `feature_flags`, `feature_flag_configs`, `feature_flag_history`
-- **Permissions:** `features.read`, `features.manage`, `staff.manage`
+- **Permissions:** `features.read`, `features.manage`, `features.manage.production`, `staff.manage`
 - **Depends on:** `audit-logs`
 - **Tests:** `tests/unit/feature-flags.test.js`, `tests/e2e/test_issue_flags.py`, `tests/integration/rls.test.sql`
 - **Known limitations:** Evaluation runs in the browser in the preview; production enforces it on the server and in RLS.
