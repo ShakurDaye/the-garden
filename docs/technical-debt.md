@@ -36,6 +36,27 @@ Audit for the `refactor/codebase-cleanup` sprint (2026-12-17), against `main` at
 | L-2 | Low | Navigation entries defined in three places (sidebar list, bottom bar, drawer extras). | `src/components/layout/shell.js` | One definition with a `mobile` marker | Fixed |
 | L-3 | Low | Settings "demo status" control lets any member set their own account status, including back to Active. | `settings.view.js` | Shown only in the simulated preview, labelled as such; production has no such control | Mitigated (preview only) |
 
+## After the cleanup
+
+Measured the same way as the baseline, on the branch head.
+
+| Check | Before | After |
+|---|---|---|
+| Prettier, ESLint, TypeScript, registry check | Pass | Pass |
+| Unit tests | 40 / 40 | 56 / 56 |
+| Database tests | 13 scenarios | 15 scenarios, all pass |
+| Browser tests | 12 / 12 | 17 / 17 (adds 3 security regressions and 2 accessibility runs) |
+| `npm audit` | 0 vulnerabilities | 0 vulnerabilities |
+| Accessibility (axe-core, WCAG 2 A/AA and best practices, light and dark) | 5 rule types failing | 0 violations on the 14 screens tested |
+| JS modules / lines | 64 / 6,341 | 70 / 6,963 |
+| CSS lines | 2,281 | 2,286 |
+| Bytes served (unminified) | 342,220 | 367,636 |
+| Largest feature module | `seeds.view.js` 394 lines | `feature-management.view.js` 281 lines (Seeds modules now 58–234) |
+| Amen click re-render (median) | 3.3 ms | 2.2–3.8 ms over three runs |
+| DOMContentLoaded (local) | 422 ms, 69 requests | 326–519 ms over three runs, 75 requests |
+
+The code grew by about 620 lines because the fixes add services, permission checks and per-account storage. Load time is within run-to-run noise; no speed optimisation was made or needed.
+
 ## Requested items that do not exist in the codebase
 
 The sprint brief asks to review these. They have never been built, and adding them would be new features, which this sprint excludes. They're listed so the next feature sprint can plan them:

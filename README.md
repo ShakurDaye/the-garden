@@ -79,7 +79,7 @@ python3 -m http.server 8080    # or: npm start
 npm ci
 npm run check            # Prettier, ESLint, TypeScript, feature registry, unit tests
 pip install pytest playwright && python -m playwright install chromium
-npm run test:e2e         # browser tests
+npm run test:e2e         # browser tests, including accessibility (axe-core)
 npm run test:db          # migration + RLS tests (needs Postgres 15+, psql, PG* env vars)
 ```
 
@@ -116,6 +116,8 @@ Merging to `main` redeploys GitHub Pages. Branching, commit and release rules ar
 - [Testing](docs/testing.md)
 - [Deployment and environments](docs/deployment.md)
 - [Security](docs/security.md)
+- [Technical debt](docs/technical-debt.md)
+- [Standards for contributors and AI assistants](CLAUDE.md)
 - [Changelog](docs/CHANGELOG.md)
 
 ## Known limitations
@@ -125,7 +127,7 @@ Merging to `main` redeploys GitHub Pages. Branching, commit and release rules ar
 - External bug tracker integration is not implemented (its flag stays off).
 - Lessons, devotionals, study libraries and Fellowship Circles are placeholders.
 - Scripture uses the King James Version (public domain). A licensed modern translation is still to be chosen.
-- Older parts of the app (Seeds, feed, profiles, settings) haven't yet been moved to the service/repository pattern used by issue reporting.
+- Feed, profiles, settings, prayer and circles haven't yet been moved to the service pattern used by issue reporting, Seeds and moderation. See [docs/technical-debt.md](docs/technical-debt.md).
 
 ## Scripture
 

@@ -42,6 +42,7 @@ src/lib/                   Cross-cutting services
   audit.js                 Append-only audit log
   logger.js                Error logging with correlation IDs (independent of features)
   errors.js                AppError, AuthorizationError, FeatureUnavailableError, ValidationError…
+  user-data.js             Each account's personal data (prayers, goals, follows, saved Seeds…), keyed by username
   validation.js, dom.js, session.js, theme.js
 src/features/<feature>/    One folder per feature (views, services, schemas, repositories)
 src/components/            Shared UI: ui/, layout/ (two-column shell), navigation/ (nav items, Help & Support menu), icons/, branding/
@@ -53,7 +54,7 @@ tests/unit|integration|e2e|fixtures
 
 ### Rules the code follows
 
-- **Views never touch storage directly for new features.** Issue reporting and issue management go view → service → repository. The service checks authentication, permission and flags on every call, so calling it directly (`gardenPreviewApi` in the browser console) gets the same answer as using the UI.
+- **Views never touch storage directly for new features.** Issue reporting and issue management go view → service → repository. Seeds and moderation go view → service; their writes check ownership and permissions there. Views call services through `attempt()` (`src/components/ui/service-call.js`), which shows field errors and friendly notices and logs anything unexpected with a reference number. The service checks authentication, permission and flags on every call, so calling it directly (`gardenPreviewApi` in the browser console) gets the same answer as using the UI.
 - **Features never import the app layer.** ESLint's `no-restricted-imports` blocks it, which keeps the dependency graph acyclic. Views ask for a re-render through `runtime.js`.
 - **One flag service, one permission service.** No feature reads flag state or role names on its own.
 - **Flags never grant permissions.** Authentication, authorization and account restrictions are separate checks.
@@ -61,9 +62,8 @@ tests/unit|integration|e2e|fixtures
 
 ### Known structural debt (carried over, refactor incrementally)
 
-- Modules extracted from the original file (seeds, feed, profiles, settings, moderation) still update `S` directly instead of going through services and repositories. Each should get a service layer like issue reporting's when its Phase 3 backend is built.
-- The moderation queue still uses a demo-only `modLog`; moderation actions are now also written to the audit log.
-- `seeds.view.js` (≈390 lines) holds the card, composer and thread; split it when Seeds get a backend.
+- Feed, profiles, settings, prayer and circles still update state directly instead of going through services and repositories. Each should get a service layer like Seeds' when its Phase 3 backend is built. Seeds and moderation already have one.
+- See [technical-debt.md](technical-debt.md) for the full list and its priorities.
 
 ## Production mapping (Phase 3)
 
@@ -75,6 +75,8 @@ tests/unit|integration|e2e|fixtures
 | `src/features/issue-reporting/issue-reporting.service.js` | `src/features/issue-reporting/server/issue-reporting.actions.ts` (server actions) |
 | `src/features/issue-reporting/issue.repository.js` | `src/features/issue-reporting/server/issue-reporting.repository.ts` (Supabase client, `server-only`) |
 | `src/features/issue-reporting/issue.schema.js` | `src/features/issue-reporting/schemas/issue-report.schema.ts` (Zod) |
+| `src/features/seeds/seeds.service.js` | `src/features/seeds/server/seeds.actions.ts` |
+| `src/lib/user-data.js` | Per-user tables protected by RLS (`prayer_journals`, `saved_seeds`, `connections`…) |
 | `*.view.js` | `src/features/*/components/*.tsx` |
 | `config/routes.js` | `src/app/(member)/…`, `src/app/(admin)/admin/…` route groups; guards in `layout.tsx` and middleware |
 | `lib/logger.js` | `src/lib/logging/` forwarding to `LOG_ENDPOINT` |

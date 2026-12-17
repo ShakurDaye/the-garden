@@ -2,6 +2,41 @@
 
 All notable changes. Dates are in Eastern Time.
 
+## [Unreleased] — code cleanup and technical debt sprint (branch `refactor/codebase-cleanup`)
+
+No new features and no change to how the site looks or works, apart from the security fixes below and slightly adjusted colours for readability. Full findings: [technical-debt.md](technical-debt.md).
+
+### Security
+- **Personal data is now kept per account.** Previously, everyone signing in on the same browser shared one Prayer Closet, Saved Seeds, follows, goals and preferences. Existing data is kept and given to the next account that signs in.
+- Only a Seed's author can edit, delete or un-share it. Restricted accounts can no longer plant, reply or share through a direct call.
+- Moderation actions and appeal decisions now check the moderator's permissions. Disciplinary rules can be changed by the Owner only. Appeal decisions update the member who appealed, not the reviewer.
+- Database: staff grants are Owner-only, never to yourself, and limited to a per-role list (`grantable_permissions`). Closing an issue needs `issues.close` and reassigning needs `issues.assign`.
+
+### Changed
+- Administrators can no longer be granted `staff.manage`; the only grants are `features.manage.production` (Developer) and `moderation.ban` (Administrator).
+- Moderation writes only to the audit log; older moderation log entries are still shown.
+- The settings "demo status" control appears only in the simulated preview.
+
+### Fixed (accessibility)
+- Text and button colours meet WCAG AA contrast (4.5:1) in light and dark mode.
+- Log in and Create account have a main landmark; decorative logos are hidden from screen readers; heading levels no longer skip on Report an Issue; the hidden notice is no longer read out.
+
+### Refactored
+- `seeds.view.js` split into card, composer, thread and actions modules plus `seeds.service.js`.
+- Event handlers moved out of `events.js` into their features; navigation defined once; shared constants (demo password, email check, closed statuses, grantable permissions) defined once; unused exports removed.
+- One helper (`attempt()`) for calling services from views.
+
+### Tests and tooling
+- New unit tests (Seeds, per-account data, moderation), browser security regressions and an axe-core accessibility test; two new database tests. Feature registry lists each feature's services.
+- New dev dependency: `axe-core` 4.10.3. CI's browser job now runs `npm ci`.
+- New `CLAUDE.md` with the project's standing engineering rules.
+
+### Database changes
+- `0001_initial_schema.sql` (not yet applied anywhere) gains `grantable_permissions`, the `validate_staff_grant` trigger, the `staff_permissions_grant` / `staff_permissions_revoke` policies, and wider checks in `enforce_qa_before_closure`. `seed.sql` adds the grantable rows.
+
+### Feature flag changes
+- None.
+
 ## [0.4.0] — 2026-12-16
 
 ### Changed

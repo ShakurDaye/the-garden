@@ -6,7 +6,7 @@ Registry: `src/config/permissions.js` (mirrored in the `permissions` and `role_p
 |---|:-:|:-:|:-:|:-:|:-:|
 | `users.read` | ✓ | | ✓ | | |
 | `users.manage` | ✓ | | | | |
-| `staff.manage` | ✓ | | grant | | |
+| `staff.manage` | ✓ | | | | |
 | `moderation.review` | ✓ | | ✓ | ✓ | |
 | `moderation.suspend` | ✓ | | ✓ | ✓ | |
 | `moderation.ban` | ✓ | | grant | | |
@@ -22,7 +22,7 @@ Registry: `src/config/permissions.js` (mirrored in the `permissions` and `role_p
 | `features.manage.production` | ✓ | grant | | | |
 | `audit.read` | ✓ | ✓ | ✓ | | |
 
-"grant" means the Owner can give that permission to one person in that role (`staff_permissions`). Grants never apply to members.
+"grant" means the Owner can give that permission to one person in that role (`staff_permissions`). Only these two grants exist: `features.manage.production` for a Developer and `moderation.ban` for an Administrator (`GRANTABLE` in `src/config/permissions.js`, the `grantable_permissions` table in the database). Only the Owner grants or revokes, never to themselves, and never to members. In the preview this goes through `setStaffGrant()`; in the database a trigger (`validate_staff_grant`) and the `staff_permissions_grant` / `staff_permissions_revoke` policies enforce the same rules.
 
 Rules:
 
@@ -31,6 +31,9 @@ Rules:
 - Moderators do **not** get Issue Management permissions.
 - Roles come from account data, never from the UI. An unknown role is treated as `member`.
 - Hiding a link is not security. Every protected view is checked by the route guard, and every protected operation is checked again in its service (and in RLS in production).
-- Prayer Closet entries, Saved Seeds and Bible studies have **no** staff permission. Only their owner can read them.
+- Prayer Closet entries, Saved Seeds and Bible studies have **no** staff permission. Only their owner can read them. In the preview each account's personal data lives under its own username (`src/lib/user-data.js`), so switching accounts in one browser never shows another member's prayers, goals, follows or saved Seeds.
+- Only a Seed's author can edit, delete or un-share it. The Seeds service (`src/features/seeds/seeds.service.js`) checks this, and checks that the account may post or interact, on every write.
+- Every moderation action (review, restrict/suspend, ban, appeal decisions) is checked in the moderation service against `MODERATION_ACTION_PERMISSION`. Disciplinary rules can be changed by the Owner only.
+- Closing an issue (including Won't Fix and Duplicate) needs `issues.close`, and changing the assignee needs `issues.assign`, in the service and in the database.
 
 Demo accounts (preview only, password `Garden123!`): `gardenowner` (Owner), `devlena` (Developer), `joyadmin` (Administrator), `calebmod` (Moderator), `hannah` and `newleaf` (Members).

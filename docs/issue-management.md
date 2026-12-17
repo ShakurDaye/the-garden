@@ -26,6 +26,7 @@ Issue Management (`issue_management`; the Owner always has access):
 
 - **QA Pass** moves the issue to Resolved, and **QA Fail** moves it to QA Failed.
 - **Resolved/Closed need a passing QA result.** This is enforced in the service and in a database trigger, even when the QA interface is off. `Won't Fix` and `Duplicate` need no QA.
+- Any closing status (Resolved, Closed, Won't Fix, Duplicate) needs `issues.close`, and changing the assignee needs `issues.assign`. Developers can investigate and update but cannot close or reassign.
 
 ### Linking flags and defects
 
