@@ -163,4 +163,59 @@ begin
 end $$;
 reset role;
 
+-- 14. Staff grants: Owner only, never to themselves, only grantable permissions (audit H-3)
+select pg_temp.act_as('00000000-0000-0000-0000-000000000002');
+do $$ begin
+  begin
+    insert into staff_permissions values ('00000000-0000-0000-0000-000000000002', 'moderation.ban', '00000000-0000-0000-0000-000000000002');
+    raise exception 'administrator must not grant permissions';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+do $$ begin
+  begin
+    insert into staff_permissions values ('00000000-0000-0000-0000-000000000001', 'moderation.ban', '00000000-0000-0000-0000-000000000001');
+    raise exception 'owner must not grant to themselves';
+  exception when insufficient_privilege or check_violation then null; -- refused by the policy or the grantable list
+  end;
+  begin
+    insert into staff_permissions values ('00000000-0000-0000-0000-000000000002', 'features.manage.production', '00000000-0000-0000-0000-000000000001');
+    raise exception 'production flags are not grantable to administrators';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into staff_permissions values ('00000000-0000-0000-0000-000000000004', 'issues.read.all', '00000000-0000-0000-0000-000000000001');
+    raise exception 'members must not receive staff permissions';
+  exception when check_violation then null;
+  end;
+  insert into staff_permissions values ('00000000-0000-0000-0000-000000000002', 'moderation.ban', '00000000-0000-0000-0000-000000000001');
+end $$;
+reset role;
+
+-- 15. Closing needs issues.close and assigning needs issues.assign (audit H-4)
+insert into website_issues (reporter_id, title, category, area, severity, description)
+  values ('00000000-0000-0000-0000-000000000004', 'Second issue for permissions', 'Other', 'Settings', 'Low', 'Used to test closing and assigning permissions.');
+select pg_temp.act_as('00000000-0000-0000-0000-000000000006');
+do $$ begin
+  update website_issues set priority = 'P2' where title = 'Second issue for permissions';
+  begin
+    update website_issues set status = 'Won''t Fix' where title = 'Second issue for permissions';
+    raise exception 'developer must not close issues';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update website_issues set assignee_id = '00000000-0000-0000-0000-000000000006' where title = 'Second issue for permissions';
+    raise exception 'developer must not assign issues';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000002');
+do $$ begin
+  update website_issues set assignee_id = '00000000-0000-0000-0000-000000000006', status = 'Won''t Fix' where title = 'Second issue for permissions';
+end $$;
+reset role;
+
 select 'ALL DATABASE TESTS PASSED' as result;
