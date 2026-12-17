@@ -1,9 +1,10 @@
+import { attempt } from '../../components/ui/service-call.js';
 // Feature Management: view and change feature flags per environment, with reasons, issue links,
 // targeting, rollout, dependency status, history and rollback. Changes go through the
 // central flag service, which enforces permissions and writes the audit log.
 import { S, V, persist } from '../../lib/store.js';
 import { esc } from '../../lib/dom.js';
-import { can, isOwner } from '../../lib/auth/permissions.js';
+import { can, isOwner, setStaffGrant } from '../../lib/auth/permissions.js';
 import {
   canManageFlags,
   evaluateFlag,
@@ -22,8 +23,11 @@ import { envBadge, when, simNote } from '../../components/ui/admin.js';
 import { ic } from '../../components/icons/icons.js';
 import { FLAG_DEFINITIONS, getFlagDefinition } from '../../config/feature-flags.js';
 import { ENVIRONMENTS, ENVIRONMENT_LABELS } from '../../config/environment.js';
-import { ROLES } from '../../config/permissions.js';
+import { GRANTABLE, ROLES } from '../../config/permissions.js';
 import { SUPPORT } from '../../config/support.js';
+
+/** The individually grantable permission this page manages (see GRANTABLE in config/permissions.js). */
+const PRODUCTION_FLAGS = GRANTABLE.developer[0];
 
 const editingEnv = () => V.fmEnv || S.env;
 
@@ -86,8 +90,8 @@ export function featureManagement() {
    ${
      developers
        .map((a) => {
-         const on = (S.grants?.[a.username] || []).includes('features.manage.production');
-         return `<label class="toggle"><span><b>${esc(a.first)} ${esc(a.last)}</b> <span class="small muted">@${esc(a.username)} · ${ROLES.developer.label} · may change Production</span></span><input type="checkbox" ${on ? 'checked' : ''} ${can(S.user, 'staff.manage') ? '' : 'disabled'} data-change="fmGrant" data-user="${esc(a.username)}" aria-label="Allow ${esc(a.first)} to change Production feature flags"></label>`;
+         const on = (S.grants?.[a.username] || []).includes(PRODUCTION_FLAGS);
+         return `<label class="toggle"><span><b>${esc(a.first)} ${esc(a.last)}</b> <span class="small muted">@${esc(a.username)} · ${ROLES.developer.label} · may change Production</span></span><input type="checkbox" ${on ? 'checked' : ''} ${isOwner(S.user) ? '' : 'disabled'} data-change="fmGrant" data-user="${esc(a.username)}" aria-label="Allow ${esc(a.first)} to change Production feature flags"></label>`;
        })
        .join('') || '<p class="small muted">No developers.</p>'
    }</div>
@@ -207,20 +211,21 @@ export const changes = {
     });
   },
   fmGrant: (el) => {
-    if (!can(S.user, 'staff.manage')) {
+    const target = S.accounts?.[el.dataset.user];
+    const ok = attempt(() => setStaffGrant(S.user, target, PRODUCTION_FLAGS, el.checked)).ok;
+    if (!ok) {
       el.checked = !el.checked;
-      return toast('Only the Owner can authorize staff.');
+      return;
     }
-    const u = el.dataset.user;
-    S.grants ||= {};
-    const list = new Set(S.grants[u] || []);
-    el.checked ? list.add('features.manage.production') : list.delete('features.manage.production');
-    S.grants[u] = [...list];
-    recordAudit(S.user, el.checked ? 'staff.permission_granted' : 'staff.permission_revoked', u, {
-      details: 'features.manage.production',
+    recordAudit(S.user, el.checked ? 'staff.permission_granted' : 'staff.permission_revoked', target.username, {
+      details: PRODUCTION_FLAGS,
     });
     persist();
-    toast(el.checked ? `@${u} can now change Production flags` : `@${u} can no longer change Production flags`);
+    toast(
+      el.checked
+        ? `@${target.username} can now change Production flags`
+        : `@${target.username} can no longer change Production flags`,
+    );
   },
 };
 

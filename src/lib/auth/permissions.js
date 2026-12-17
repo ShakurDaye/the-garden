@@ -4,7 +4,7 @@
  * Production: the same checks run on the server (route handlers / server actions) and in
  * Postgres row-level security; browser checks only decide what to show.
  */
-import { ROLES } from '../../config/permissions.js';
+import { GRANTABLE, ROLES } from '../../config/permissions.js';
 import { S } from '../store.js';
 import { AuthenticationError, AuthorizationError } from '../errors.js';
 
@@ -40,3 +40,24 @@ export function requirePermission(user, permission) {
 
 /** @param {{role?:string}|null|undefined} user */
 export const isOwner = (user) => roleOf(user) === 'owner';
+
+/**
+ * Grant or remove an individual permission (e.g. Production flag changes for one developer).
+ * Owner only, never to themselves, and only permissions on the recipient role's grantable list.
+ * Mirrors the database rule (validate_staff_grant). Audited by the caller's audit helper.
+ * @param {any} actor @param {{username:string, role?:string}} target @param {string} permission @param {boolean} on
+ */
+export function setStaffGrant(actor, target, permission, on) {
+  if (!isOwner(actor)) throw new AuthorizationError('Only the Owner can authorize staff.');
+  if (!target || target.username === actor.username)
+    throw new AuthorizationError('You cannot change your own permissions.');
+  const role = roleOf(target);
+  const allowed = /** @type {Record<string, readonly string[]>} */ (GRANTABLE)[role] || [];
+  if (!allowed.includes(permission))
+    throw new AuthorizationError(`That permission cannot be granted to a ${role} account.`);
+  S.grants ||= {};
+  const list = new Set(S.grants[target.username] || []);
+  if (on) list.add(permission);
+  else list.delete(permission);
+  S.grants[target.username] = [...list];
+}

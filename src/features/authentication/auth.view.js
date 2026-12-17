@@ -3,13 +3,13 @@ import { go, openModal, render } from '../../app/runtime.js';
 import { dcLogo, markSVG, nbLogo } from '../../components/branding/logos.js';
 import { busy, pwField, setErr, themeBtn, toast } from '../../components/ui/ui.js';
 import { CONFIG } from '../../config/branding.js';
-import { DEMO_ACCOUNTS, USERS } from '../../content/demo-data.js';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, USERS } from '../../content/demo-data.js';
 import { notify } from '../notifications/notifications.service.js';
 import { hashPw } from '../../lib/auth/password.js';
 import { byId, esc, sleep } from '../../lib/dom.js';
 import { journeyName } from '../../lib/session.js';
 import { KEY, S, V, persist } from '../../lib/store.js';
-import { pwOk } from '../../lib/validation.js';
+import { isEmail, pwOk } from '../../lib/validation.js';
 
 export function login() {
   return `<div class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade">
@@ -23,7 +23,7 @@ export function login() {
  <button class="btn primary" style="width:100%" type="submit" id="li-btn">Log in</button>
  </form>
  <p class="small" style="text-align:center;margin-top:16px">New to The Garden? <a href="#" data-act="go" data-arg="register">Create an account</a></p>
- <div class="sim" style="margin-top:6px;display:block">Simulated sign-in. Demo password for every demo account: <b>Garden123!</b>
+ <div class="sim" style="margin-top:6px;display:block">Simulated sign-in. Demo password for every demo account: <b>${esc(DEMO_PASSWORD)}</b>
  <div class="democard" role="group" aria-label="Demo accounts">${[
    ['gardenowner', 'Owner', 'Ezra Stone'],
    ['devlena', 'Developer', 'Lena Ortiz'],
@@ -65,7 +65,7 @@ export function register() {
 export const actions = {
   demoLogin: (u) => {
     byId('li-id').value = u;
-    byId('li-pw').value = 'Garden123!';
+    byId('li-pw').value = DEMO_PASSWORD;
     document.querySelector('[data-form=login]').requestSubmit();
   },
   pwToggle: (id, b) => {
@@ -150,7 +150,7 @@ export const forms = {
             : '',
       'rg-email': !email
         ? 'Email address is required.'
-        : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
+        : !isEmail(email)
           ? 'Enter a valid email address.'
           : Object.values(all).some((a) => a.email.toLowerCase() === email.toLowerCase())
             ? 'An account with this email already exists.'
@@ -205,7 +205,7 @@ export const forms = {
   },
   forgot() {
     const e = byId('fp-email').value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) {
+    if (!isEmail(e)) {
       setErr('fp-email', 'Enter a valid email address.');
       return;
     }

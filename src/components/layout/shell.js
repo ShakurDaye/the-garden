@@ -1,4 +1,4 @@
-import { adminItems } from '../navigation/nav-items.js';
+import { MEMBER_NAV, adminItems, isActiveNav } from '../navigation/nav-items.js';
 import { helpSupport } from '../navigation/help-support.js';
 import { render } from '../../app/runtime.js';
 import { markSVG, wordmark } from '../branding/logos.js';
@@ -10,26 +10,15 @@ import { esc } from '../../lib/dom.js';
 import { journeyName, me, profile } from '../../lib/session.js';
 import { V } from '../../lib/store.js';
 
-export const NAV = [
-  ['home', 'Home', 'home'],
-  ['feed', T.feed, 'feed'],
-  ['explore', 'Explore', 'explore'],
-  ['study', 'Bible Study', 'study'],
-  ['devotionals', 'Devotionals', 'devo'],
-  ['circles', T.groups, 'circles'],
-  ['prayer', T.journal, 'closet'],
-  ['notifications', 'Notifications', 'bell'],
-  ['saved', T.saved, 'SavedSeedIcon'],
-  ['profile', 'Profile', 'user'],
-  ['settings', 'Settings', 'gear'],
-];
+const badge = (view) => (view === 'notifications' ? `<span class="nbadge">${unread() || ''}</span>` : '');
+const current = (view) => (isActiveNav(view) ? 'aria-current="page"' : '');
 const link = ([v, l, i]) =>
-  `<a href="#" data-act="go" data-arg="${v}" ${V.view === v || (V.view === 'admin-issue' && v === 'admin-issues') || (V.view === 'my-issue' && v === 'my-issues') ? 'aria-current="page"' : ''}>${ic(i)}<span class="lbl">${l}</span>${v === 'notifications' ? `<span class="nbadge">${unread() || ''}</span>` : ''}</a>`;
+  `<a href="#" data-act="go" data-arg="${v}" ${current(v)}>${ic(i)}<span class="lbl">${l}</span>${badge(v)}</a>`;
 /** @param {string} extra @param {'side'|'drawer'} place */
 export function navLinks(extra = '', place = 'side') {
   const adm = adminItems();
   return (
-    NAV.map(link).join('') +
+    MEMBER_NAV.map((n) => link([n.view, n.label, n.icon])).join('') +
     helpSupport(place) +
     (adm.length ? `<p class="navhead lbl">Administration</p>` + adm.map(link).join('') : '') +
     extra
@@ -48,16 +37,10 @@ export function shell(content) {
  ${chip}</aside>
  <header class="mtop"><button class="iconbtn" data-act="drawer" aria-label="Open menu">${ic('menu')}</button><a class="hlogo" href="#" data-act="go" data-arg="home">${markSVG()}${wordmark(20)}</a>${themeBtn()}</header>
  <main class="center" id="main">${content}</main>
- <nav class="bnav" aria-label="Primary">${[
-   ['home', 'Home', 'home'],
-   ['feed', 'Feed', 'feed'],
-   ['explore', 'Explore', 'explore'],
-   ['notifications', 'Alerts', 'bell'],
-   ['profile', 'Profile', 'user'],
- ]
+ <nav class="bnav" aria-label="Primary">${MEMBER_NAV.filter((n) => n.mobile)
    .map(
-     ([v, l, i]) =>
-       `<a href="#" data-act="go" data-arg="${v}" ${V.view === v ? 'aria-current="page"' : ''}>${ic(i)}${l}${v === 'notifications' ? `<span class="nbadge">${unread() || ''}</span>` : ''}</a>`,
+     (n) =>
+       `<a href="#" data-act="go" data-arg="${n.view}" ${current(n.view)}>${ic(n.icon)}${n.mobile}${badge(n.view)}</a>`,
    )
    .join('')}</nav>
  <button class="fab" data-act="compose" aria-label="${T.plant}" title="${T.plant}">${ic('plus')}</button>

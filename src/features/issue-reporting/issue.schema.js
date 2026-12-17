@@ -45,6 +45,8 @@ export const STATUSES = Object.freeze([
 export const VERIFIED_CLOSURE_STATUSES = Object.freeze(['Resolved', 'Closed']);
 /** Closures that are not a fixed defect and need no QA. */
 export const NON_DEFECT_CLOSURES = Object.freeze(["Won't Fix", 'Duplicate']);
+/** Every status in which work on an issue has ended. */
+export const CLOSED_STATUSES = Object.freeze([...VERIFIED_CLOSURE_STATUSES, ...NON_DEFECT_CLOSURES]);
 export const KANBAN_COLUMNS = Object.freeze([
   'New',
   'Triaged',
