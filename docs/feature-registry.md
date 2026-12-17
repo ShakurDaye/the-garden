@@ -32,6 +32,7 @@ Log in, registration, password reset and demo accounts.
 - **Key:** `authentication`
 - **Status:** Preview (simulated)
 - **Source:** `src/features/authentication/`
+- **Services:** —
 - **Routes:** `#login`, `#register`
 - **Feature flags:** —
 - **Tables:** `profiles`, `user_roles`
@@ -47,6 +48,7 @@ Scripture-first landing page and spiritual journey selection.
 - **Key:** `onboarding`
 - **Status:** Preview (simulated)
 - **Source:** `src/features/landing/`
+- **Services:** —
 - **Routes:** `#landing`
 - **Feature flags:** —
 - **Tables:** `profiles`
@@ -62,6 +64,7 @@ Personalized home pages for each journey.
 - **Key:** `dashboards`
 - **Status:** Placeholder
 - **Source:** `src/features/dashboards/`
+- **Services:** —
 - **Routes:** `#home`
 - **Feature flags:** —
 - **Tables:** `profiles`
@@ -77,6 +80,7 @@ Feed with filters and Explore search.
 - **Key:** `garden-feed`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/garden-feed/`
+- **Services:** —
 - **Routes:** `#feed`, `#explore`
 - **Feature flags:** —
 - **Tables:** `seeds`, `connections`, `user_blocks`, `user_mutes`
@@ -92,12 +96,13 @@ Posting, reactions, replies, reposts and bookmarks with simulated moderation.
 - **Key:** `seeds`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/seeds/`
+- **Services:** `src/features/seeds/seeds.service.js`
 - **Routes:** `#seed`, `#saved`
 - **Feature flags:** —
 - **Tables:** `seeds`, `replies`, `reactions`, `reposts`, `saved_seeds`
 - **Permissions:** —
 - **Depends on:** `moderation`
-- **Tests:** `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
+- **Tests:** `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`, `tests/unit/seeds.test.js`, `tests/e2e/test_security_regressions.py`
 - **Known limitations:** Moderation is a keyword demonstration.
 
 ## Connections
@@ -107,12 +112,13 @@ Follow, mute and block.
 - **Key:** `connections`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/connections/`
+- **Services:** —
 - **Routes:** —
 - **Feature flags:** —
 - **Tables:** `connections`, `user_blocks`, `user_mutes`
 - **Permissions:** —
 - **Depends on:** —
-- **Tests:** `tests/e2e/test_core_flows.py`
+- **Tests:** `tests/e2e/test_core_flows.py`, `tests/unit/user-data.test.js`
 - **Known limitations:** —
 
 ## Profiles
@@ -122,6 +128,7 @@ Public profiles and editing.
 - **Key:** `profiles`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/profiles/`
+- **Services:** —
 - **Routes:** `#profile`
 - **Feature flags:** —
 - **Tables:** `profiles`
@@ -137,6 +144,7 @@ Per-account notifications and preferences.
 - **Key:** `notifications`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/notifications/`
+- **Services:** `src/features/notifications/notifications.service.js`
 - **Routes:** `#notifications`
 - **Feature flags:** `issue_notifications`
 - **Tables:** `notifications`
@@ -152,6 +160,7 @@ SOAP study, memorization, reading plans and lessons.
 - **Key:** `bible-study`
 - **Status:** Placeholder
 - **Source:** `src/features/bible-study/`
+- **Services:** —
 - **Routes:** `#study`, `#lesson`
 - **Feature flags:** —
 - **Tables:** `bible_studies`
@@ -167,6 +176,7 @@ Daily devotionals and saved devotionals.
 - **Key:** `devotionals`
 - **Status:** Placeholder
 - **Source:** `src/features/devotionals/`
+- **Services:** —
 - **Routes:** `#devotionals`
 - **Feature flags:** —
 - **Tables:** —
@@ -182,12 +192,13 @@ Private prayer journal.
 - **Key:** `prayer-closet`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/prayer-closet/`
+- **Services:** —
 - **Routes:** `#prayer`
 - **Feature flags:** —
 - **Tables:** `prayer_journals`
 - **Permissions:** —
 - **Depends on:** —
-- **Tests:** `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
+- **Tests:** `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`, `tests/unit/user-data.test.js`, `tests/e2e/test_security_regressions.py`
 - **Known limitations:** Private to the owner; no staff access by design.
 
 ## Fellowship Circles
@@ -197,6 +208,7 @@ Community groups.
 - **Key:** `fellowship-circles`
 - **Status:** Placeholder
 - **Source:** `src/features/fellowship-circles/`
+- **Services:** —
 - **Routes:** `#circles`, `#circle`
 - **Feature flags:** —
 - **Tables:** `fellowship_circles`, `circle_members`
@@ -212,12 +224,13 @@ Account, journey, privacy, notification and status settings.
 - **Key:** `settings`
 - **Status:** Preview (simulated)
 - **Source:** `src/features/settings/`
+- **Services:** —
 - **Routes:** `#settings`
 - **Feature flags:** —
 - **Tables:** `profiles`, `account_restrictions`, `appeals`
 - **Permissions:** —
 - **Depends on:** —
-- **Tests:** `tests/e2e/test_core_flows.py`
+- **Tests:** `tests/e2e/test_core_flows.py`, `tests/unit/user-data.test.js`
 - **Known limitations:** —
 
 ## Moderation
@@ -227,12 +240,13 @@ Review queue, disciplinary actions, appeals.
 - **Key:** `moderation`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/moderation/`
+- **Services:** `src/features/moderation/moderation.service.js`
 - **Routes:** `#moderation`, `#guidelines`
 - **Feature flags:** —
 - **Tables:** `content_reports`, `moderation_decisions`, `account_restrictions`, `appeals`
 - **Permissions:** `moderation.review`, `moderation.suspend`, `moderation.ban`
 - **Depends on:** `audit-logs`
-- **Tests:** `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
+- **Tests:** `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`, `tests/unit/moderation.test.js`, `tests/e2e/test_security_regressions.py`
 - **Known limitations:** AI moderation is simulated with keywords.
 
 ## Website Issue Reporting
@@ -242,6 +256,7 @@ Members report technical issues and follow their reports.
 - **Key:** `issue-reporting`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/issue-reporting/`
+- **Services:** `src/features/issue-reporting/issue-reporting.service.js`
 - **Routes:** `#report-issue`, `#my-issues`, `#my-issue`
 - **Feature flags:** `website_issue_reporting`, `my_reported_issues`, `issue_attachments`, `issue_diagnostics`
 - **Tables:** `website_issues`, `issue_attachments`, `issue_status_history`, `issue_comments`
@@ -257,6 +272,7 @@ Question-mark button in the main navigation with a menu linking to Report an Iss
 - **Key:** `help-support`
 - **Status:** Preview (simulated)
 - **Source:** `src/components/navigation/`
+- **Services:** —
 - **Routes:** —
 - **Feature flags:** `help_support_button`
 - **Tables:** —
@@ -272,6 +288,7 @@ Staff backlog, Kanban, QA verification, notes and assignment.
 - **Key:** `issue-management`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/issue-management/`
+- **Services:** `src/features/issue-management/issue-management.service.js`
 - **Routes:** `#admin-issues`, `#admin-issue`
 - **Feature flags:** `issue_management`, `issue_kanban_board`, `issue_qa_verification`, `issue_notifications`, `issue_external_integration`
 - **Tables:** `website_issues`, `issue_assignments`, `issue_status_history`, `issue_internal_notes`, `qa_verification_results`, `issue_feature_flag_links`
@@ -287,12 +304,13 @@ Per-environment feature flags with targeting, rollout, history, rollback and eme
 - **Key:** `feature-management`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/feature-management/`
+- **Services:** `src/lib/feature-flags.js`, `src/lib/auth/permissions.js`
 - **Routes:** `#feature-management`
 - **Feature flags:** —
 - **Tables:** `feature_flags`, `feature_flag_configs`, `feature_flag_history`
 - **Permissions:** `features.read`, `features.manage`, `features.manage.production`, `staff.manage`
 - **Depends on:** `audit-logs`
-- **Tests:** `tests/unit/feature-flags.test.js`, `tests/e2e/test_issue_flags.py`, `tests/integration/rls.test.sql`
+- **Tests:** `tests/unit/feature-flags.test.js`, `tests/e2e/test_issue_flags.py`, `tests/integration/rls.test.sql`, `tests/unit/permissions.test.js`
 - **Known limitations:** Evaluation runs in the browser in the preview; production enforces it on the server and in RLS.
 
 ## Audit Logs
@@ -302,6 +320,7 @@ Append-only administrative audit log and protected application error log.
 - **Key:** `audit-logs`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/audit-logs/`
+- **Services:** `src/lib/audit.js`
 - **Routes:** `#audit-logs`
 - **Feature flags:** —
 - **Tables:** `admin_audit_logs`
@@ -317,10 +336,11 @@ Logos, icons, palette and brand page.
 - **Key:** `branding`
 - **Status:** Preview (simulated)
 - **Source:** `src/features/branding/`
+- **Services:** —
 - **Routes:** `#brand`
 - **Feature flags:** —
 - **Tables:** —
 - **Permissions:** —
 - **Depends on:** —
-- **Tests:** `tests/e2e/test_core_flows.py`
+- **Tests:** `tests/e2e/test_core_flows.py`, `tests/e2e/test_accessibility.py`
 - **Known limitations:** —
