@@ -34,7 +34,7 @@
 
 | Environment | Project | Applied |
 |---|---|---|
-| Staging (closed beta) | `the-garden-beta` | `0001_initial_schema.sql` + `seed.sql` (2026-12-17). `0002_api_access.sql` pending |
+| Staging (closed beta) | `the-garden-beta` | `0001_initial_schema.sql` + `seed.sql`, `0002_api_access.sql` (all 2026-12-17) |
 
 Applied migrations are never edited. New changes go in the next numbered file.
 
