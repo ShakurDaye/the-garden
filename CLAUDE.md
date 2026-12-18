@@ -57,7 +57,8 @@ A Christian social media and discipleship platform ("Plant Seeds. Grow Together.
 
 ## Database and migrations
 
-- `supabase/migrations/0001_initial_schema.sql` has not been applied to any environment yet. Once it has been, never edit it: add a new numbered migration.
+- `0001_initial_schema.sql` (with the seed) was applied to the beta Supabase project (`the-garden-beta`, staging) on 2026-12-17. **Never edit an applied migration**: every change is a new numbered file in `supabase/migrations/`, applied in order. `docs/database-schema.md` lists which migrations each environment has.
+- Every new table must enable row-level security (database test 26 checks).
 - Destructive changes (drops, type changes, data deletion) need the Owner's approval, a backup and a rollback plan.
 - Every schema or policy change gets a test in `tests/integration/rls.test.sql`.
 

@@ -3,8 +3,7 @@
 \set ON_ERROR_STOP on
 alter database :"DBNAME" set app.environment = 'production';
 set app.environment = 'production';
-grant select, insert, update, delete on all tables in schema public to authenticated;
-grant usage, select on all sequences in schema public to authenticated;
+-- Table access for API roles comes from migration 0002, as in the real project.
 
 -- Fictional test accounts, created directly (the sign-up trigger is tested separately below)
 alter table auth.users disable trigger on_auth_user_created;
@@ -376,5 +375,38 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+
+-- 25. Environment from deployment_settings when no session setting exists; unset fails closed
+set app.environment = '';
+do $$ begin
+  if app_environment() is not null then raise exception 'no environment should be set yet'; end if;
+  if is_flag_enabled('new_user_registration') then raise exception 'flags must read as off without an environment'; end if;
+  if registration_mode() <> 'unavailable' then raise exception 'registration must fail closed without an environment'; end if;
+end $$;
+insert into deployment_settings (environment) values ('staging');
+do $$ begin
+  if app_environment() <> 'staging' then raise exception 'deployment_settings not used'; end if;
+  if registration_mode() <> 'invite' then raise exception 'staging should be invitation-only'; end if;
+end $$;
+do $$ begin
+  begin insert into deployment_settings (id, environment) values (false, 'qa'); raise exception 'only one settings row';
+  exception when check_violation then null; end;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000004');
+do $$ begin
+  if (select count(*) from deployment_settings) <> 0 then raise exception 'members must not read deployment settings'; end if;
+end $$;
+reset role;
+set app.environment = 'production';
+
+-- 26. Every table has row-level security, and signed-out visitors can read no table
+do $$ begin
+  if exists (select 1 from pg_tables where schemaname = 'public' and not rowsecurity) then
+    raise exception 'tables without row-level security: %', (select string_agg(tablename, ', ') from pg_tables where schemaname = 'public' and not rowsecurity);
+  end if;
+  if exists (select 1 from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public') then
+    raise exception 'anon must not have table privileges';
+  end if;
+end $$;
 
 select 'ALL DATABASE TESTS PASSED' as result;
