@@ -38,7 +38,6 @@ export function composer(cid, { edit = null } = {}) {
  <div id="${cid}-preview"></div>
  <div class="cmp-bar"><label class="iconbtn" title="Attach image" style="color:var(--accent-ink)">${ic('image')}<span class="sr">Attach image</span><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="sr" data-change="seedImage" data-img="${cid}"></label><button type="button" class="btn ghost sm" data-act="previewSeed" data-arg="${cid}">${ic('eye')}Preview</button><span class="count" id="${cid}-count" aria-live="polite">${(e.t || '').length} / ${CONFIG.charLimit}</span><button class="btn primary" type="submit" id="${cid}-btn">${edit ? 'Save changes' : T.plant}</button></div>
  <div id="${cid}-result" aria-live="polite"></div>
- ${!u ? '' : `<p class="tiny muted cmp-sub" style="margin-top:8px">Moderation is simulated in this preview. Try “you’re an idiot” to see a rejection, or include a link to see a Seed held for review.</p>`}
  </form>`;
 }
 
@@ -91,7 +90,7 @@ export const forms = {
     const m = moderate(input.t + ' ' + input.ref);
     if (m.d === 'reject') {
       V.lastRejected = input.t;
-      res.innerHTML = `<div class="result no" role="alert"><b>Your Seed could not be published because it may violate The Garden's Community Guidelines.</b> Please review your content and try again.<br><span class="small">Reason (simulated check): ${esc(m.why)} · <a href="#" data-act="go" data-arg="guidelines">Community Guidelines</a> · <a href="#" data-act="appealSeed">Request a review</a></span></div>`;
+      res.innerHTML = `<div class="result no" role="alert"><b>Your Seed could not be published because it may violate The Garden's Community Guidelines.</b> Please review your content and try again.<br><span class="small">Reason: ${esc(m.why)} · <a href="#" data-act="go" data-arg="guidelines">Community Guidelines</a> · <a href="#" data-act="appealSeed">Request a review</a></span></div>`;
       return;
     }
     const status = m.d === 'hold' ? 'held' : 'live';
@@ -100,7 +99,7 @@ export const forms = {
       if (!attempt(() => updateSeed(S.user, editId, { ...input, img, status }), ids).ok) return;
       delete cimg[cid];
       V.modal = null;
-      toast(status === 'held' ? 'Changes saved and held for review (simulated)' : 'Seed updated');
+      toast(status === 'held' ? 'Changes saved and held for review' : 'Seed updated');
       render();
       return;
     }
@@ -116,15 +115,14 @@ export const forms = {
       toast('Held for review (simulated)');
       const r = byId('c1-result');
       if (r)
-        r.innerHTML = `<div class="result hold" role="status"><b>Your Seed is being reviewed.</b> ${esc(m.why)}. A moderator will look at it before it becomes public. Only you can see it for now. (Simulated)</div>`;
+        r.innerHTML = `<div class="result hold" role="status"><b>Your Seed is being reviewed.</b> ${esc(m.why)}. A moderator will look at it before it becomes public. Only you can see it for now.</div>`;
       return;
     }
     V.filter = V.view === 'feed' ? V.filter : 'foryou';
     render();
     toast('Your Seed has been planted');
     const r = byId('c1-result');
-    if (r)
-      r.innerHTML = `<div class="result ok" role="status">Your Seed has been planted. It passed the simulated moderation check.</div>`;
+    if (r) r.innerHTML = `<div class="result ok" role="status">Your Seed has been planted.</div>`;
   },
 };
 

@@ -4,7 +4,8 @@ import { mine } from '../../lib/user-data.js';
 import { go, openModal, render } from '../../app/runtime.js';
 import { dcLogo, nbLogo } from '../../components/branding/logos.js';
 import { ic } from '../../components/icons/icons.js';
-import { gate, phead, toast } from '../../components/ui/ui.js';
+import { phead, toast } from '../../components/ui/ui.js';
+import { can } from '../../lib/auth/permissions.js';
 import { CONFIG, T } from '../../config/branding.js';
 import { esc, uid } from '../../lib/dom.js';
 import { journeyName, me, profile } from '../../lib/session.js';
@@ -15,7 +16,6 @@ import { isDark, setTheme } from '../../lib/theme.js';
 const myAppeals = () => (S.appeals || []).filter((a) => a.user === me());
 
 export function settings() {
-  if (!S.user) return phead('Settings') + gate('settings');
   const u = S.user;
   const st = mine().accountStatus;
   const tg = (k, l, obj = 'notifPrefs') =>
@@ -62,7 +62,7 @@ export function settings() {
      : '<p class="small muted" style="margin:0">No appeals submitted.</p>'
  }</div>
  <div class="setg"><h2>Session</h2><div class="row"><button class="btn" data-act="logout">${ic('logout')}Log out</button><button class="btn danger" data-act="delAccount">${ic('trash')}Delete account</button></div></div>
- <div class="setg"><h2>Brand</h2><a href="#" data-act="go" data-arg="brand">View logo variations and colors</a></div>`
+ ${can(S.user, 'brand.manage') ? `<div class="setg"><h2>Brand</h2><a href="#" data-act="go" data-arg="brand">Brand assets (Owner only)</a></div>` : ''}`
   );
 }
 export const actions = {
@@ -95,7 +95,6 @@ export const actions = {
     V.modal = null;
     if (!attempt(() => deleteOwnAccount(S.user)).ok) return render();
     S.user = null;
-    V.guest = false;
     try {
       sessionStorage.removeItem(KEY + '-u');
     } catch (e) {}

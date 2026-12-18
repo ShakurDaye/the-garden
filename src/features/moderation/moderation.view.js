@@ -47,7 +47,7 @@ export function moderation() {
        }).join('')
      : '')
  }
- <h2>Appeals</h2>${S.appeals.length ? S.appeals.map((a) => `<div class="qitem"><b>${esc(a.what)}</b><p class="small muted" style="margin:4px 0">${new Date(a.ts).toLocaleString()} · ${esc(a.state)}</p>${a.state === 'Submitted' ? `<div class="row"><button class="btn sm primary" data-act="appealDecide" data-arg="${a.id}|Upheld for user">Grant appeal</button><button class="btn sm" data-act="appealDecide" data-arg="${a.id}|Decision upheld">Deny</button></div>` : ''}</div>`).join('') : '<p class="small muted">No appeals yet. Trigger a rejected Seed or a demo account restriction, then appeal it.</p>'}
+ <h2>Appeals</h2>${S.appeals.length ? S.appeals.map((a) => `<div class="qitem"><b>${esc(a.what)}</b><p class="small muted" style="margin:4px 0">${new Date(a.ts).toLocaleString()} · ${esc(a.state)}</p>${a.state === 'Submitted' ? `<div class="row"><button class="btn sm primary" data-act="appealDecide" data-arg="${a.id}|Upheld for user">Grant appeal</button><button class="btn sm" data-act="appealDecide" data-arg="${a.id}|Decision upheld">Deny</button></div>` : ''}</div>`).join('') : '<p class="small muted">No appeals yet.</p>'}
  <h2>Disciplinary rules</h2><div class="card">${CONFIG.discipline.map(([a, b], i) => `<div class="field"><label for="dr${i}">${a}</label><select class="input" id="dr${i}" data-change="modRule" data-rule="${i}" ${isOwner(S.user) ? '' : 'disabled'}>${['Warning', '24-hour posting restriction', '7-day suspension', 'Permanent ban after human review', 'Immediate restriction pending review'].map((o) => `<option ${o === b ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`).join('')}<p class="tiny muted" style="margin:0">Only the Owner can change these rules. AI alone can never issue a permanent ban.</p></div>
  <h2>Moderation log</h2><div class="card">${moderationLog()}</div></div>`
   );
@@ -152,7 +152,7 @@ export const forms = {
     V.modal = null;
     persist();
     render();
-    toast('Thank you. Your report was sent to the moderator queue (simulated).');
+    toast('Thank you. Your report was sent to the moderators.');
   },
 };
 export const modals = {

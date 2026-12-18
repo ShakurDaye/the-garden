@@ -15,8 +15,7 @@ import { addReply, findSeed, orig, replyInputError } from './seeds.service.js';
 const REPLY_MODERATION_DELAY_MS = 700;
 
 function replyComposer(o) {
-  if (!S.user)
-    return `<div class="composer"><button class="btn primary" data-act="go" data-arg="register">Create an account to reply</button></div>`;
+  if (!S.user) return '';
   if (!canPost())
     return `<div class="composer"><div class="result no" style="margin:0">Replying is unavailable while your account is ${esc(mine().accountStatus.toLowerCase())}.</div></div>`;
   const to = V.replyTo || o.a;
@@ -24,7 +23,7 @@ function replyComposer(o) {
 }
 
 function replyItem(r) {
-  return `<article class="seed reply-item">${avatar(r.a, 'sm')}<div class="body"><div class="shead"><button class="nm" data-act="profile" data-arg="${esc(r.a)}">${esc(profile(r.a).name)}</button><span class="un">@${esc(r.a)}</span><span class="tm">· ${ago(r.ts)}</span>${r.status === 'held' ? '<span class="tag warn">Held for review (simulated)</span>' : ''}</div>${r.to ? `<p class="replying" style="margin:2px 0 0">Replying to @${esc(r.to)}</p>` : ''}<p class="stext">${esc(r.t)}</p><button class="act reply" data-act="replyTo" data-arg="${esc(r.a)}" aria-label="Reply to ${esc(profile(r.a).name)}">${sv(ICON.CloudReplyIcon)}<span>Reply</span></button></div></article>`;
+  return `<article class="seed reply-item">${avatar(r.a, 'sm')}<div class="body"><div class="shead"><button class="nm" data-act="profile" data-arg="${esc(r.a)}">${esc(profile(r.a).name)}</button><span class="un">@${esc(r.a)}</span><span class="tm">· ${ago(r.ts)}</span>${r.status === 'held' ? '<span class="tag warn">Held for review</span>' : ''}</div>${r.to ? `<p class="replying" style="margin:2px 0 0">Replying to @${esc(r.to)}</p>` : ''}<p class="stext">${esc(r.t)}</p><button class="act reply" data-act="replyTo" data-arg="${esc(r.a)}" aria-label="Reply to ${esc(profile(r.a).name)}">${sv(ICON.CloudReplyIcon)}<span>Reply</span></button></div></article>`;
 }
 
 export function seedPage() {
@@ -68,7 +67,7 @@ export const forms = {
     if (m.d === 'reject') {
       V.lastRejected = t;
       byId('rp-result').innerHTML =
-        `<div class="result no" role="alert" style="margin-left:0"><b>Your reply could not be published because it may violate The Garden's Community Guidelines.</b> <span class="small">Reason (simulated): ${esc(m.why)} · <a href="#" data-act="go" data-arg="guidelines">Guidelines</a></span></div>`;
+        `<div class="result no" role="alert" style="margin-left:0"><b>Your reply could not be published because it may violate The Garden's Community Guidelines.</b> <span class="small">Reason: ${esc(m.why)} · <a href="#" data-act="go" data-arg="guidelines">Guidelines</a></span></div>`;
       return;
     }
     const status = m.d === 'hold' ? 'held' : 'live';

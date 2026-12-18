@@ -1,13 +1,12 @@
 import { mine } from '../../lib/user-data.js';
 import { openModal, render } from '../../app/runtime.js';
 import { ic } from '../../components/icons/icons.js';
-import { gate, phead, setErr, toast, emptyState } from '../../components/ui/ui.js';
+import { emptyState, phead, setErr, toast } from '../../components/ui/ui.js';
 import { T } from '../../config/branding.js';
 import { byId, esc, uid } from '../../lib/dom.js';
-import { S, V, persist } from '../../lib/store.js';
+import { V, persist } from '../../lib/store.js';
 
 export function prayer() {
-  if (!S.user) return phead(T.journal) + gate('your ' + T.journal);
   const q = V.closetQ.toLowerCase();
   const kinds = ['All', 'Prayer', 'Reflection', 'Scripture', 'Study', 'Answered'];
   const L = mine()

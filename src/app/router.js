@@ -16,17 +16,17 @@ import { markSVG, wordmark } from '../components/branding/logos.js';
 import { ic } from '../components/icons/icons.js';
 
 function viewHtml() {
-  const who = { user: S.user, guest: V.guest };
-  const guard = checkRoute(V.view, who);
-  if (!guard.ok && guard.kind === 'landing') {
-    V.view = 'landing';
+  const guard = checkRoute(V.view, { user: S.user });
+  if (!guard.ok && guard.kind === 'signin') {
+    // Signed-out visitors opening a member page go to Log in, and return there afterwards.
+    V.afterLogin = { view: V.view, arg: V.arg };
+    V.view = 'login';
     V.arg = null;
     syncHash();
   }
   const v = V.view;
   if (STANDALONE_VIEWS.includes(v)) return VIEWS[v]();
-  const authed = S.user || V.guest;
-  if (!authed) {
+  if (!S.user) {
     // Public pages for signed-out visitors get a simple header instead of the app shell.
     return `<div class="lp-top" style="max-width:980px"><a class="hlogo" href="#" data-act="go" data-arg="landing">${markSVG()}${wordmark()}</a>${themeBtn()}</div>${VIEWS[v]()}`;
   }
@@ -54,7 +54,7 @@ export function renderApp() {
   } catch (err) {
     const ref = logError(err, { view: V.view, user: S.user?.username });
     try {
-      app.innerHTML = S.user || V.guest ? shell(errorPage(ref)) : errorPage(ref);
+      app.innerHTML = S.user ? shell(errorPage(ref)) : errorPage(ref);
     } catch {
       app.innerHTML = errorPage(ref);
     }

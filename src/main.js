@@ -95,7 +95,7 @@ window.gardenPreviewApi = Object.freeze({
 });
 
 window.claude?.hot?.snapshot?.(() => ({
-  V: { view: V.view, arg: V.arg, filter: V.filter, guest: V.guest, pending: V.pending, ptab: V.ptab },
+  V: { view: V.view, arg: V.arg, filter: V.filter, pending: V.pending, ptab: V.ptab },
 }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);
 else start(window.claude?.hot?.data ?? {});

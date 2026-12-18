@@ -2,6 +2,23 @@
 
 All notable changes. Dates are in Eastern Time.
 
+## [Unreleased] — remove guest access and demo features (branch `feature/remove-guest-and-demo`)
+
+### Removed
+- Guest access: the "Explore as a guest" option, guest sessions and guest navigation. Every member page now needs an account; signed-out visitors opening one are sent to Log in and returned there afterwards.
+- The Brand Assets link and the interactive preview notice from the landing page.
+- The Owner setup link and preview notices from Log in and Create account.
+- "Simulated", "preview" and "demo" wording from pages members see (moderation messages, the issue report form, devotionals, lessons, the menu).
+
+### Changed
+- The journey choice offers two options: Create My Account and Log In.
+- Log in shows only the logo, "Welcome Back", the sign-in fields, Remember me, Forgot password and Create an account; the button reads "Log In".
+- Brand Assets is Owner-only (`brand.manage`) and listed in the Owner's navigation.
+- Forgot password says plainly that email reset isn't available yet, instead of pretending to send an email.
+
+### Tests
+- New: `tests/unit/route-guard.test.js`, `tests/e2e/test_auth_access.py`. Guest steps in existing tests replaced with sign-in checks.
+
 ## [Unreleased] — closed beta preparation (branch `feature/closed-beta-data`)
 
 The Garden now starts empty and shows only real records. Not yet released: the database still has to be connected before testers are invited (see [beta-launch.md](beta-launch.md)).

@@ -6,7 +6,7 @@ import { can } from '../../lib/auth/permissions.js';
 import { logError } from '../../lib/logger.js';
 import { render, go } from '../../app/runtime.js';
 import { busy, emptyState, phead, setErr, toast } from '../../components/ui/ui.js';
-import { supportAlternatives, simNote, when } from '../../components/ui/admin.js';
+import { supportAlternatives, when } from '../../components/ui/admin.js';
 import { ic } from '../../components/icons/icons.js';
 import { ISSUE_CATEGORIES, ISSUE_AREAS, SEVERITIES, LIMITS, validateAttachments } from './issue.schema.js';
 import { submitIssue, listMyIssues, getMyIssue } from './issue-reporting.service.js';
@@ -66,7 +66,6 @@ export function reportIssue() {
   return `${phead('Report an Issue')}
   <div class="sect stack">
   <p style="margin:0">Something on The Garden not working as it should? Tell us what happened and we will look into it. You will get a tracking number.</p>
-  ${simNote('Simulated: reports are stored only in this browser and seen only by the demo staff accounts.')}
   <form class="card" data-form="reportIssue" novalidate>
    <div class="err" data-for="ri-form" role="alert"></div>
    <div class="field"><label for="ri-title">Short summary</label><input class="input" id="ri-title" maxlength="${LIMITS.titleMax}" placeholder="e.g. Amen button does not respond on my phone"><div class="err" data-for="ri-title"></div></div>

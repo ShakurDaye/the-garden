@@ -51,8 +51,9 @@ export const V = {
   view: 'landing',
   arg: null,
   filter: 'foryou',
-  guest: false,
   pending: null,
+  /** Where to go after logging in, when a signed-out visitor opened a member page. */
+  afterLogin: null,
   modal: null,
   menu: null,
   pop: null,

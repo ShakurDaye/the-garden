@@ -40,7 +40,7 @@ Log in, invitation-aware registration, one-time Owner setup, password change and
 - **Tables:** `profiles`, `user_roles`
 - **Permissions:** —
 - **Depends on:** `beta-access`
-- **Tests:** `tests/unit/beta-access.test.js`, `tests/unit/clean-start.test.js`, `tests/e2e/test_closed_beta.py`, `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
+- **Tests:** `tests/unit/beta-access.test.js`, `tests/unit/clean-start.test.js`, `tests/e2e/test_closed_beta.py`, `tests/e2e/test_auth_access.py`, `tests/unit/route-guard.test.js`, `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
 - **Known limitations:** Preview accounts live in this browser with a non-secure hash. Production uses Supabase Auth (verified email) and the handle_new_user sign-up trigger; the Owner is assigned in the database. Signing in is not switchable by feature flags.
 
 ## Closed beta access
@@ -365,7 +365,7 @@ Append-only administrative audit log and protected application error log.
 
 ## Branding
 
-Logos, icons, palette and brand page.
+Logos and icons used across the site, and the Owner-only Brand Assets page.
 
 - **Key:** `branding`
 - **Status:** Preview (simulated)
@@ -374,7 +374,7 @@ Logos, icons, palette and brand page.
 - **Routes:** `#brand`
 - **Feature flags:** —
 - **Tables:** —
-- **Permissions:** —
+- **Permissions:** `brand.manage`
 - **Depends on:** —
-- **Tests:** `tests/e2e/test_core_flows.py`, `tests/e2e/test_accessibility.py`
-- **Known limitations:** —
+- **Tests:** `tests/e2e/test_auth_access.py`, `tests/unit/route-guard.test.js`, `tests/e2e/test_accessibility.py`
+- **Known limitations:** The page is Owner-only, but the logo artwork itself ships with the site because it appears on every page. Original design files are not in the repository.

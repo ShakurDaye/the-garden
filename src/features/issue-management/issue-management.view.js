@@ -149,7 +149,7 @@ export function adminIssue() {
    ${i.steps ? `<h3>Steps</h3><p class="small" style="white-space:pre-wrap">${esc(i.steps)}</p>` : ''}
    ${i.expected || i.actual ? `<div class="grid2"><div><h3>Expected</h3><p class="small">${esc(i.expected || '—')}</p></div><div><h3>Actual</h3><p class="small">${esc(i.actual || '—')}</p></div></div>` : ''}
   </div>
-  <div class="card"><h3>Attachments</h3>${i.attachments.length ? `<div class="attgrid">${i.attachments.map((a) => `<figure>${a.dataUrl ? `<img src="${esc(a.dataUrl)}" alt="${esc(a.name)}">` : `<div class="attph">${ic(a.type.startsWith('video') ? 'eye' : 'image')}</div>`}<figcaption class="tiny">${esc(a.name)} · ${Math.ceil(a.size / 1024)} KB${a.dataUrl ? '' : '<br><span class="muted">File content not kept in the preview</span>'}</figcaption></figure>`).join('')}</div>` : '<p class="small muted" style="margin:0">None.</p>'}</div>
+  <div class="card"><h3>Attachments</h3>${i.attachments.length ? `<div class="attgrid">${i.attachments.map((a) => `<figure>${a.dataUrl ? `<img src="${esc(a.dataUrl)}" alt="${esc(a.name)}">` : `<div class="attph">${ic(a.type.startsWith('video') ? 'eye' : 'image')}</div>`}<figcaption class="tiny">${esc(a.name)} · ${Math.ceil(a.size / 1024)} KB${a.dataUrl ? '' : '<br><span class="muted">File content not stored</span>'}</figcaption></figure>`).join('')}</div>` : '<p class="small muted" style="margin:0">None.</p>'}</div>
   <div class="card"><h3>Diagnostics</h3>${
     d
       ? `<table class="kv">${Object.entries(d)

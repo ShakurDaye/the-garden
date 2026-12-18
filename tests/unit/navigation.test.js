@@ -19,7 +19,7 @@ test('Help & Support shows both options by default for members', () => {
   assert.equal(showHelpButton(), true);
 });
 
-test('guests see no Help & Support button', () => {
+test('signed-out visitors see no Help & Support button', () => {
   S.user = null;
   assert.equal(showHelpButton(), false);
 });

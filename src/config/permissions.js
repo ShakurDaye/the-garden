@@ -25,6 +25,7 @@ export const PERMISSIONS = Object.freeze({
   'audit.read': 'View audit and application logs',
   'analytics.read': 'View platform statistics in the Owner Control Center',
   'beta.manage': 'Invite beta testers and manage their access',
+  'brand.manage': 'View and download The Garden brand assets',
 });
 
 /** @typedef {'owner'|'developer'|'administrator'|'moderator'|'member'} Role */

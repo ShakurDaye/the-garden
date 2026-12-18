@@ -1,12 +1,10 @@
 import { ic } from '../../components/icons/icons.js';
-import { emptyState, gate, phead } from '../../components/ui/ui.js';
+import { emptyState, phead } from '../../components/ui/ui.js';
 import { T } from '../../config/branding.js';
 import { seedCard } from '../seeds/seed-card.view.js';
 import { savedSeeds } from '../seeds/seeds.service.js';
-import { S } from '../../lib/store.js';
 
 export function saved() {
-  if (!S.user) return phead(T.saved) + gate(T.saved);
   const L = savedSeeds();
   return (
     phead(T.saved) +

@@ -33,9 +33,6 @@ export const phead = (t, back) =>
  */
 export const emptyState = (icon, heading, description, action = '') =>
   `<div class="empty-state" role="status">${ic(icon)}<h2>${esc(heading)}</h2><p>${esc(description)}</p>${action}</div>`;
-export function gate(what) {
-  return `<div class="empty">${ic('lock')}<p><b>Create an account to use ${what}.</b></p><p class="small">Private spaces need an account so they stay yours alone.</p><button class="btn primary" data-act="go" data-arg="register">Create an account</button> <button class="btn" data-act="go" data-arg="login">Log in</button></div>`;
-}
 export function count(t) {
   const c = t.dataset.count,
     n = t.value.length,

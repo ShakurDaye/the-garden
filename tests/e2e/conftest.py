@@ -112,7 +112,7 @@ def login(page, username, password="Garden123!"):
     page.get_by_role("button", name="Log in").first.click()
     page.fill("#li-id", username)
     page.fill("#li-pw", password)
-    page.get_by_role("button", name="Log in", exact=True).last.click()
+    page.get_by_role("button", name="Log In", exact=True).last.click()
     page.wait_for_timeout(1100)
 
 

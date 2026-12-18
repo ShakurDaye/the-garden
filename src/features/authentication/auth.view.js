@@ -8,24 +8,21 @@ import { createOwnerAccount, ownerSetupAvailable, registerAccount, signIn } from
 import { registrationAvailability } from '../beta-access/beta-access.service.js';
 import { hashPw } from '../../lib/auth/password.js';
 import { byId, esc, sleep } from '../../lib/dom.js';
-import { journeyName } from '../../lib/session.js';
 import { KEY, S, V, persist } from '../../lib/store.js';
 import { isEmail, pwOk } from '../../lib/validation.js';
 
 export function login() {
   return `<main class="auth"><div style="position:absolute;top:12px;right:12px">${themeBtn()}</div><div class="card fade">
  <div style="text-align:center"><button class="hlogo" data-act="go" data-arg="landing" aria-label="Back to The Garden home" style="justify-content:center">${markSVG()}</button></div>
- <h1>Welcome Back</h1><p class="sub">Welcome back. Continue growing in your walk with Christ.</p>
+ <h1>Welcome Back</h1><p class="sub">Continue growing in your walk with Christ.</p>
  <form data-form="login" novalidate>
  <div class="err" data-for="form" role="alert" style="margin-bottom:10px"></div>
  <div class="field"><label for="li-id">Email address or username</label><input class="input" id="li-id" autocomplete="username"><div class="err" data-for="li-id"></div></div>
  ${pwField('li-pw', 'Password', 'current-password')}
  <div class="row between" style="margin-bottom:16px"><label class="check"><input type="checkbox" id="li-rem" checked> Remember me</label><a href="#" data-act="forgot">Forgot password?</a></div>
- <button class="btn primary" style="width:100%" type="submit" id="li-btn">Log in</button>
+ <button class="btn primary" style="width:100%" type="submit" id="li-btn">Log In</button>
  </form>
  <p class="small" style="text-align:center;margin-top:16px">New to The Garden? <a href="#" data-act="go" data-arg="register">Create an account</a></p>
- ${ownerSetupAvailable() ? `<p class="note" style="margin-top:14px">No Owner account exists yet. <a href="#" data-act="go" data-arg="owner-setup">Set up the Owner account</a></p>` : ''}
- <p class="sim">Local preview: accounts are stored only in this browser until the database is connected.</p>
  </div></main>`;
 }
 /** Name, username, email, password and journey fields, shared by registration and Owner setup. */
@@ -92,8 +89,7 @@ ${accountFields(V.pending)}
  <label class="check" style="margin-bottom:8px"><input type="checkbox" id="rg-tos"> <span>I agree to the <a href="#" data-act="modalTerms">Terms of Service</a>.</span></label><div class="err" data-for="rg-tos" style="margin:-4px 0 8px 30px"></div>
  <label class="check" style="margin-bottom:8px"><input type="checkbox" id="rg-cg"> <span>I agree to follow the <a href="#" data-act="modalGuidelines">Community Guidelines</a>.</span></label><div class="err" data-for="rg-cg" style="margin:-4px 0 8px 30px"></div>
  <button class="btn primary" style="width:100%;margin-top:8px" type="submit" id="rg-btn">Create Account</button>
- </form>${login}
- <p class="sim">Local preview: your account is stored only in this browser until the database is connected. Email verification and secure password storage arrive with it.</p>`,
+ </form>${login}`,
   );
 }
 
@@ -119,7 +115,6 @@ const SIGN_IN_DELAY_MS = 600;
 /** Sign the account in on this device. @param {any} user */
 function startSession(user) {
   S.user = { ...user };
-  V.guest = false;
   V.pending = null;
   adoptLegacyUserData();
   persist();
@@ -144,7 +139,6 @@ export const actions = {
   modalGuidelines: () => openModal({ type: 'guidelines' }),
   logout: () => {
     S.user = null;
-    V.guest = false;
     V.pending = null;
     try {
       sessionStorage.removeItem(KEY + '-pj');
@@ -177,7 +171,9 @@ export const forms = {
     S.remember = byId('li-rem').checked;
     startSession(r.value);
     toast(`Welcome back, ${r.value.first}.`);
-    go('home');
+    const next = V.afterLogin;
+    V.afterLogin = null;
+    go(next?.view || 'home', next?.arg);
   },
   async register() {
     const f = {
@@ -230,13 +226,13 @@ export const forms = {
     persist();
     V.modal = null;
     render();
-    toast('Password updated (simulated)');
+    toast('Password updated');
   },
 };
 export const modals = {
   forgot: (m) => {
     let b;
-    b = `<h2 id="mt">Reset your password</h2>${m.sent ? `<p class="result ok" style="margin:0">If an account exists for that address, a reset link would be on its way. <b>(Simulated: no email is sent in this preview.)</b></p>` : `<form data-form="forgot" novalidate><div class="field"><label for="fp-email">Email address</label><input class="input" id="fp-email" type="email"><div class="err" data-for="fp-email"></div></div><button class="btn primary" type="submit">Send reset link</button></form>`}`;
+    b = `<h2 id="mt">Reset your password</h2>${m.sent ? `<p class="result hold" style="margin:0">Password reset by email isn’t available yet. It will send a secure reset link to your email once account email is set up. Until then, please contact The Garden team.</p>` : `<form data-form="forgot" novalidate><div class="field"><label for="fp-email">Email address</label><input class="input" id="fp-email" type="email"><div class="err" data-for="fp-email"></div></div><button class="btn primary" type="submit">Send reset link</button></form>`}`;
     return b;
   },
   terms: () => {
@@ -251,12 +247,7 @@ export const modals = {
   },
   changePw: () => {
     let b;
-    b = `<h2 id="mt">Change password</h2><form data-form="pw" novalidate>${pwField('cp-old', 'Current password', 'current-password')}${pwField('cp-new', 'New password', 'new-password')}<button class="btn primary" type="submit">Update password</button><p class="sim" style="margin-top:10px">Simulated. Production uses secure authentication.</p></form>`;
-    return b;
-  },
-  needAccount: (m) => {
-    let b;
-    b = `<h2 id="mt">Join The Garden</h2><p class="muted">Create an account to ${esc(m.what)}. Your journey choice${V.pending ? ` (<b>${journeyName(V.pending)}</b>)` : ''} will be saved with it.</p><div class="row"><button class="btn primary" data-act="go" data-arg="register">Create an account</button><button class="btn" data-act="go" data-arg="login">Log in</button></div>`;
+    b = `<h2 id="mt">Change password</h2><form data-form="pw" novalidate>${pwField('cp-old', 'Current password', 'current-password')}${pwField('cp-new', 'New password', 'new-password')}<button class="btn primary" type="submit">Update password</button></form>`;
     return b;
   },
 };

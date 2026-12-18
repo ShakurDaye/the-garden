@@ -121,22 +121,23 @@ def test_core_member_flows(page,errors):
     # logout / reload / login returning
     pg.locator('.lnav [data-act=logout]').first.click();ok('logout to landing',pg.locator('.jcard').count()==2)
     pg.get_by_role('button',name='Log in').first.click()
-    pg.get_by_role('button',name='Log in',exact=True).last.click();ok('login required errors',pg.locator('.err[data-for=li-id]').inner_text()!='')
-    pg.fill('#li-id','ann_s');pg.fill('#li-pw','wrong');pg.get_by_role('button',name='Log in',exact=True).last.click();pg.wait_for_timeout(1000)
+    pg.get_by_role('button',name='Log In',exact=True).last.click();ok('login required errors',pg.locator('.err[data-for=li-id]').inner_text()!='')
+    pg.fill('#li-id','ann_s');pg.fill('#li-pw','wrong');pg.get_by_role('button',name='Log In',exact=True).last.click();pg.wait_for_timeout(1000)
     ok('invalid creds',pg.locator('.err[data-for=form]').inner_text()!='')
-    pg.fill('#li-pw','Garden123!');pg.get_by_role('button',name='Log in',exact=True).last.click();pg.wait_for_timeout(1000)
+    pg.fill('#li-pw','Garden123!');pg.get_by_role('button',name='Log In',exact=True).last.click();pg.wait_for_timeout(1000)
     ok('returning user to saved journey dashboard (disciple)',pg.locator('h2',has_text='Today’s devotional').count()==1)
     pg.reload();pg.wait_for_timeout(400);ok('auth session bypasses landing',pg.locator('.jcard').count()==0 and pg.locator('.lnav').count()==1)
     # demo account new believer
     pg.locator('.lnav [data-act=logout]').first.click();pg.get_by_role('button',name='Log in').first.click()
-    pg.fill('#li-id','newleaf');pg.fill('#li-pw','Garden123!');pg.get_by_role('button',name='Log in',exact=True).last.click();pg.wait_for_timeout(1000)
+    pg.fill('#li-id','newleaf');pg.fill('#li-pw','Garden123!');pg.get_by_role('button',name='Log In',exact=True).last.click();pg.wait_for_timeout(1000)
     ok('newleaf -> NB dashboard',pg.locator('h2',has_text='My Journey With Christ').count()==1)
-    # guest
-    pg.locator('.lnav [data-act=logout]').first.click();pg.locator('.jcard').last.click();pg.get_by_text('Explore as a guest').click()
-    ok('guest disciple dashboard',pg.locator('h2',has_text='Today’s devotional').count()==1)
-    pg.locator('.lnav a',has_text='Garden Feed').click();pg.locator('.act.amen').first.click();ok('guest prompted to join',pg.locator('.mbox h2',has_text='Join').count()==1)
+    # no guest access: the journey modal offers only Create My Account and Log In
+    pg.locator('.lnav [data-act=logout]').first.click();pg.locator('.jcard').last.click()
+    ok('journey modal has two options',pg.locator('.mbox .opt').count()==2)
+    ok('no guest option',pg.get_by_text('Explore as a guest').count()==0)
     pg.keyboard.press('Escape')
-    pg.locator('.lnav a',has_text='Prayer Closet').click();ok('closet gated for guest',pg.locator('text=Create an account to use').count()==1)
+    pg.evaluate("location.hash='feed'");pg.wait_for_timeout(300)
+    ok('signed-out direct URL goes to Log in',pg.locator('h1',has_text='Welcome Back').count()==1)
     # keyboard: tab to amen and Enter
     # mobile
     pg.screenshot(path='screenshots/desktop_end.png')
@@ -149,13 +150,13 @@ def test_responsive_layouts(make_page,errors):
     ok('mobile landing no h-scroll',m.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     m.screenshot(path='screenshots/m_landing.png',full_page=True)
     m.evaluate("localStorage.clear()");m.reload();m.wait_for_timeout(300)
-    m.locator('.jcard').first.click();m.get_by_text('Explore as a guest').click();m.wait_for_timeout(200)
+    login(m,'newleaf')
     m.locator('.bnav a',has_text='Feed').click()
     ok('mobile feed no h-scroll',m.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     ok('bottom nav visible',m.locator('.bnav').is_visible() and m.locator('.fab').is_visible())
     m.screenshot(path='screenshots/m_feed.png')
     m.locator('.mtop [data-act=drawer]').click();m.screenshot(path='screenshots/m_drawer.png')
-    t=make_page(viewport={'width':820,'height':1100});t.locator('.jcard').first.click();t.get_by_text('Explore as a guest').click()
+    t=make_page(viewport={'width':820,'height':1100});login(t,'hannah')
     ok('tablet no h-scroll',t.evaluate("document.documentElement.scrollWidth<=innerWidth"));t.screenshot(path='screenshots/t_home.png')
     _assert(results,errors)
 

@@ -178,7 +178,7 @@ export const FAQ = [
   ],
   [
     'Which Bible translation should I read?',
-    'Choose a readable modern translation you will actually read. This preview shows the King James Version because it is in the public domain; licensed translations can be added later.',
+    'Choose a readable modern translation you will actually read. The Garden shows the King James Version because it is in the public domain; licensed translations can be added later.',
   ],
   [
     'Do I need to go to church?',

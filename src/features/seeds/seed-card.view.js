@@ -24,7 +24,7 @@ export function seedActions(o) {
 
 /** Text, Scripture reference and image of a Seed. */
 export function seedInner(o) {
-  return `${o.status === 'held' ? `<span class="tag warn pending">Held for review (simulated). Only you can see this.</span>` : ''}
+  return `${o.status === 'held' ? `<span class="tag warn pending">Held for review. Only you can see this.</span>` : ''}
  <p class="stext">${esc(o.t)}</p>${o.ref ? `<div><span class="sref">${ic('book')}${esc(o.ref)}</span></div>` : ''}
  ${o.img ? `<div class="simg">${o.img.svg ? scene(o.img.svg) : `<img src="${esc(o.img.src)}" alt="${esc(o.img.alt || 'Image attached to Seed')}">`}</div>` : ''}`;
 }
