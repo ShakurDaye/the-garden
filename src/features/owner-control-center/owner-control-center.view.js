@@ -1,6 +1,8 @@
 // Owner Control Center: real platform statistics and Closed Beta access management.
 // User Management, Staff Management, Emergency Controls and Maintenance Mode are not built yet.
 import { S } from '../../lib/store.js';
+import { usesSupabase } from '../../config/backend.js';
+import { remoteOwnerControlCenter } from './owner-remote.view.js';
 import { esc } from '../../lib/dom.js';
 import { can } from '../../lib/auth/permissions.js';
 import { isEnabled } from '../../lib/feature-flags.js';
@@ -36,6 +38,15 @@ function metricsSection() {
     const ref = logError(e, { view: 'owner' });
     return `<div class="card"><p class="result no" role="alert" style="margin:0">Statistics are unavailable right now. Reference: ${esc(ref)}</p><button class="btn sm" data-act="go" data-arg="owner" style="margin-top:10px">Try again</button></div>`;
   }
+  return renderMetrics(data, days);
+}
+
+/**
+ * Statistic cards, the registrations chart and the definitions. Shared with the database-backed page.
+ * @param {{groups:{title:string, metrics:{key:string,label:string,value:number,definition:string}[]}[]}} data
+ * @param {{day:number,count:number}[]} days
+ */
+export function renderMetrics(data, days) {
   const groups = data.groups
     .map(
       (g) =>
@@ -124,6 +135,7 @@ function betaSection() {
 }
 
 export function ownerControlCenter() {
+  if (usesSupabase()) return remoteOwnerControlCenter();
   return `${phead('Owner Control Center')}<div class="sect stack">
   <div class="row between">${envBadge()}</div>
   <p class="sim">Local preview: these numbers come from the records stored in this browser. When the database is connected they will come from the shared database.</p>

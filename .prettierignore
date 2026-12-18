@@ -3,3 +3,4 @@ screenshots
 package-lock.json
 *.md
 supabase/**/*.sql
+src/vendor

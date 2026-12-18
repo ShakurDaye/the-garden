@@ -152,19 +152,31 @@ export function ownerMetrics(actor, now = Date.now()) {
 }
 
 /**
+ * Count timestamps per day for the last `days` days, oldest first.
+ * @param {number[]} times @param {number} [days] @param {number} [now]
+ */
+export function bucketByDay(times, days = 14, now = Date.now()) {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  const first = start.getTime() - (days - 1) * DAY_MS;
+  const buckets = Array.from({ length: days }, (_, i) => ({ day: first + i * DAY_MS, count: 0 }));
+  for (const t of times) {
+    if (!t || t < first) continue;
+    const i = Math.floor((t - first) / DAY_MS);
+    if (buckets[i]) buckets[i].count++;
+  }
+  return buckets;
+}
+
+/**
  * Registrations per day for the last `days` days, oldest first. Real `joined` dates only.
  * @param {any} actor @param {number} [days] @param {number} [now]
  */
 export function registrationsByDay(actor, days = 14, now = Date.now()) {
   requirePermission(actor, 'analytics.read');
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
-  const first = start.getTime() - (days - 1) * DAY_MS;
-  const buckets = Array.from({ length: days }, (_, i) => ({ day: first + i * DAY_MS, count: 0 }));
-  for (const a of Object.values(S.accounts || {})) {
-    if (!a.joined || a.joined < first) continue;
-    const i = Math.floor((a.joined - first) / DAY_MS);
-    if (buckets[i]) buckets[i].count++;
-  }
-  return buckets;
+  return bucketByDay(
+    Object.values(S.accounts || {}).map((a) => a.joined),
+    days,
+    now,
+  );
 }

@@ -34,9 +34,13 @@
 
 | Environment | Project | Applied |
 |---|---|---|
-| Staging (closed beta) | `the-garden-beta` | `0001_initial_schema.sql` + `seed.sql`, `0002_api_access.sql` (all 2026-12-17) |
+| Staging (closed beta) | `the-garden-beta` | `0001_initial_schema.sql` + `seed.sql`, `0002_api_access.sql` (all 2026-12-17). `0003_username_check.sql` pending |
 
 Applied migrations are never edited. New changes go in the next numbered file.
+
+## Registration helpers
+
+`registration_mode()`, `invitation_is_valid(token)` and `username_available(candidate)` (migration 0003) can be called before signing in, so the registration page can explain problems before creating the account. They reveal nothing private: usernames are public, and whether an email is registered is never checked this way.
 
 ## Environment
 

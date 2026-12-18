@@ -399,6 +399,15 @@ end $$;
 reset role;
 set app.environment = 'production';
 
+-- 27. Username check before sign-up: format and case-insensitive uniqueness, callable signed out
+set role anon;
+do $$ begin
+  if username_available('MEMBER_A') then raise exception 'taken usernames must be unavailable, ignoring case'; end if;
+  if not username_available('brand_new_name') then raise exception 'free username should be available'; end if;
+  if username_available('no spaces!') or username_available('ab') then raise exception 'invalid usernames are unavailable'; end if;
+end $$;
+reset role;
+
 -- 26. Every table has row-level security, and signed-out visitors can read no table
 do $$ begin
   if exists (select 1 from pg_tables where schemaname = 'public' and not rowsecurity) then

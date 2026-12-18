@@ -11,6 +11,9 @@ import { STANDALONE_VIEWS } from './config/routes.js';
 import { migrateLegacyUserData } from './lib/user-data.js';
 import { submitIssue, listMyIssues, getMyIssue } from './features/issue-reporting/issue-reporting.service.js';
 import { listIssues } from './features/issue-management/issue-management.service.js';
+import { usesSupabase } from './config/backend.js';
+import { onRemoteAuthChange, remoteCurrentUser } from './features/authentication/supabase-auth.service.js';
+import { go } from './app/runtime.js';
 
 setRenderer(renderApp);
 installEventHandlers();
@@ -56,10 +59,55 @@ function start(d) {
   if (d && d.V) Object.assign(V, d.V, { modal: null, menu: null, drawer: false });
   if (S.theme) document.documentElement.dataset.theme = S.theme;
   applyHash();
+  if (usesSupabase()) return startWithSupabase();
   // Signed-in members skip the journey selection and sign-in screens.
   if (S.user && STANDALONE_VIEWS.includes(V.view)) V.view = 'home';
   render();
   syncHash();
+}
+
+/** Make S.user match the Supabase session (or nobody), keeping only public fields locally. @param {any} user */
+function adoptRemoteUser(user) {
+  S.user = user;
+  if (user) {
+    const { id: _id, email: _email, ...pub } = user;
+    S.accounts[user.username] = { ...(S.accounts[user.username] || {}), ...pub };
+  }
+}
+
+/**
+ * With real accounts the Supabase session decides who is signed in, never stored preview data.
+ * Shows a loading screen until the session is known, then follows sign-in changes: another tab
+ * signing out, an expired session, a confirmed email, or the password-reset link.
+ */
+async function startWithSupabase() {
+  const app = document.getElementById('app');
+  if (app) app.innerHTML = '<main class="auth"><p class="small muted" role="status">Loading The Garden…</p></main>';
+  try {
+    adoptRemoteUser(await remoteCurrentUser());
+  } catch (e) {
+    adoptRemoteUser(null);
+    logError(e, { view: V.view, action: 'session.restore' });
+  }
+  if (S.user && STANDALONE_VIEWS.includes(V.view) && V.view !== 'reset-password') V.view = 'home';
+  render();
+  syncHash();
+  onRemoteAuthChange(async (event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      V.recovery = true;
+      adoptRemoteUser(await remoteCurrentUser().catch(() => null));
+      return go('reset-password');
+    }
+    if (event === 'SIGNED_OUT') {
+      if (!S.user) return;
+      adoptRemoteUser(null);
+      return go('login');
+    }
+    if (event === 'SIGNED_IN' && !S.user) {
+      adoptRemoteUser(await remoteCurrentUser().catch(() => null));
+      if (S.user) go('home');
+    }
+  }).catch((e) => logError(e, { action: 'session.listen' }));
 }
 
 addEventListener('hashchange', () => {

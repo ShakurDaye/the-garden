@@ -45,14 +45,33 @@ These work in the browser only and need the backend (Phase 2):
 The app's one-time Owner setup screen is for the browser preview only. With the database, the Owner is assigned in the database, so nobody can claim it through the website:
 
 1. In the Supabase **SQL editor**, run `select create_bootstrap_invitation();` and copy the code it returns (valid for 1 day).
-2. In The Garden, register with that invitation code, using your own email and password.
-3. Back in the SQL editor, run `select assign_first_owner('your_username');`. It refuses if an Owner already exists.
+2. Open `https://shakurdaye.github.io/the-garden/?backend=supabase#register--<code>` (until Supabase becomes the default, `?backend=supabase` selects it) and register with your own email and password.
+3. Open the confirmation email from Supabase and click the link.
+4. Back in the SQL editor, run `select assign_first_owner('your_username');`. It refuses if an Owner already exists.
+5. Log in (or refresh): the Owner Control Center appears in your menu.
+
+## Sign-in with Supabase
+
+`src/config/backend.js` chooses where accounts live. `DEFAULT_BACKEND` stays `'local'` until real sign-in is verified on the live site; `?backend=supabase` switches one browser tab to it for testing. With Supabase:
+
+- Registration checks the invitation and username with the database, then Supabase Auth creates the account and emails a verification link. The database sign-up trigger applies the same rules again and gives every account the Member role.
+- Log in uses the **email address** (username login needs a server-side function, so it is not offered yet). Wrong details get one generic message.
+- **Remember me** keeps the session in this browser; unticked, only in this tab. Sessions refresh automatically and end on sign-out or expiry, in every open tab.
+- **Forgot password** emails a reset link that opens a "Choose a new password" page.
+- The Owner Control Center reads statistics and invitations from the database. Invitation codes are shown once when created (only their hash is stored).
+- Still stored in the browser: Seeds, reactions, replies, connections, notifications, Prayer Closet, circles, issues and the other features (next phase).
+
+## Email for testers (required)
+
+Supabase's built-in email sender only delivers to members of your Supabase organization and allows only a few emails an hour. Before inviting testers, connect an email provider under **Authentication → Emails → SMTP Settings** (for example Resend, Postmark or Amazon SES; Resend has a free tier). You will need a domain or sender address you control. Until then, only your own account can receive confirmation and reset emails.
 
 ## Launch checklist
 
 - [ ] Supabase project created; URL and anon key provided; `service_role` key kept private.
 - [ ] Database connected and every feature saving to it; full test suite passing against a test project.
 - [ ] Owner account assigned through the steps above.
+- [ ] Email provider (SMTP) connected so testers receive confirmation and reset emails.
+- [ ] Supabase sign-in verified on the live site, then `DEFAULT_BACKEND` switched to `'supabase'`.
 - [ ] Security contact and support email set.
 - [ ] Lessons, devotionals, FAQ and daily encouragement (`src/content/platform-content.js`) reviewed and approved, or switched off.
 - [ ] Terms of Service and Privacy Policy written (both are placeholders today).
