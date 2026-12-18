@@ -8,7 +8,7 @@ import { resetState, OWNER, ADMIN, DEVELOPER, MEMBER } from '../fixtures/state.j
 
 beforeEach(() => resetState());
 
-const PUBLIC = ['landing', 'login', 'register', 'owner-setup', 'guidelines'];
+const PUBLIC = ['landing', 'login', 'register', 'owner-setup', 'reset-password', 'guidelines'];
 
 test('only the sign-in, registration and guidelines pages are public', () => {
   assert.deepEqual(

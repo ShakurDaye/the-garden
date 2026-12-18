@@ -81,3 +81,6 @@ The sprint brief asks to review these. They have never been built, and adding th
 | D-10 | Medium | Lessons, devotionals, FAQ and daily encouragement were written for the preview and have no approval workflow. | Owner review before launch; a content approval process later. |
 | D-11 | Low | `migrateLegacyUserData` only applies to data saved under the current storage key; data under the old demo key is intentionally ignored. | Remove once no stored data from before this change can exist. |
 | D-12 | Low | Invitation links put the code in the URL hash, so it can appear in browser history. | Acceptable for single-use, expiring codes; production could exchange the code for a session-bound token on first open. |
+| D-13 | High (beta blocker) | Only accounts and the Owner Control Center use Supabase; the other features still store data in the browser. | Next phase: move each feature to database services. |
+| D-14 | Medium | Log in by username is not available with Supabase (it needs a server-side function so emails are never exposed). | Edge Function that resolves the username and signs in on the server. |
+| D-15 | Medium | Pausing a tester is not in the database-backed Owner page yet (the database function exists). | Show tester access state through a database view the Owner can read. |

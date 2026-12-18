@@ -31,6 +31,7 @@ import * as auditLogs from '../features/audit-logs/audit-logs.view.js';
 import * as helpSupport from '../components/navigation/help-support.js';
 import * as betaNoticeModule from '../components/layout/beta-notice.js';
 import * as ownerCenter from '../features/owner-control-center/owner-control-center.view.js';
+import * as ownerRemote from '../features/owner-control-center/owner-remote.view.js';
 
 const MODULES = [
   global,
@@ -61,6 +62,7 @@ const MODULES = [
   helpSupport,
   betaNoticeModule,
   ownerCenter,
+  ownerRemote,
 ];
 
 /** @param {'actions'|'forms'|'modals'|'changes'|'inputs'|'keydowns'} kind */
@@ -91,6 +93,7 @@ export const VIEWS = {
   login: auth.login,
   register: auth.register,
   'owner-setup': auth.ownerSetup,
+  'reset-password': auth.resetPassword,
   home: dashboards.home,
   feed: feed.feed,
   explore: feed.explore,

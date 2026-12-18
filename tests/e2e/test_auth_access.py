@@ -90,3 +90,29 @@ def test_faith_journey_is_kept(page, errors):
     assert journey == "disciple"
     assert page.locator("h2", has_text="Today’s devotional").count() == 1, "Disciple dashboard"
     assert not errors, errors
+
+
+def test_supabase_mode_loads_and_fails_safely(clean_page, errors):
+    """With ?backend=supabase the real client loads. The test browser cannot reach Supabase, so
+    registration must show an error with a retry, never a form that pretends to work."""
+    page = clean_page
+    # Block Supabase: tests never touch the real beta database, and this makes it unreachable everywhere.
+    page.route("**/*.supabase.co/**", lambda route: route.abort())
+    page.goto(page.url.split("#")[0].split("?")[0] + "?backend=supabase#register")
+    page.wait_for_timeout(2500)
+    assert page.evaluate("typeof window.supabase?.createClient") == "function", "library loaded"
+    assert page.locator("#rg-first").count() == 0, "no form without the database"
+    assert page.locator(".result.no", has_text="can’t be reached").count() == 1
+    assert page.get_by_role("button", name="Try again").count() == 1
+    page.evaluate("location.hash='login'")
+    page.wait_for_timeout(300)
+    assert page.locator("label[for=li-id]").inner_text() == "Email address"
+    page.evaluate("location.hash='owner-setup'")
+    page.wait_for_timeout(300)
+    assert "assigned in the database" in page.locator("body").inner_text()
+    page.evaluate("location.hash='feed'")
+    page.wait_for_timeout(300)
+    assert page.locator("h1", has_text="Welcome Back").count() == 1, "no session means no member pages"
+    # The only errors allowed are the blocked network requests to Supabase.
+    assert all("supabase" in e.lower() or "failed to fetch" in e.lower() or "err_" in e.lower() for e in errors), errors
+    errors.clear()

@@ -25,6 +25,7 @@ export const ROUTES = Object.freeze({
   login: { title: 'Log in', access: 'public' },
   register: { title: 'Create account', access: 'public', hashArg: true },
   'owner-setup': { title: 'Set up the Owner account', access: 'public' },
+  'reset-password': { title: 'Reset your password', access: 'public' },
   guidelines: { title: 'Community Guidelines', access: 'public' },
   brand: { title: 'Brand assets', access: 'account', permission: 'brand.manage' },
 
@@ -85,4 +86,4 @@ export const ROUTES = Object.freeze({
 });
 
 /** Views that render without the signed-in app shell. */
-export const STANDALONE_VIEWS = Object.freeze(['landing', 'login', 'register', 'owner-setup']);
+export const STANDALONE_VIEWS = Object.freeze(['landing', 'login', 'register', 'owner-setup', 'reset-password']);

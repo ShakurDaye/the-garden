@@ -34,13 +34,13 @@ Log in, invitation-aware registration, one-time Owner setup, password change and
 - **Key:** `authentication`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/authentication/`
-- **Services:** `src/features/authentication/auth.service.js`
+- **Services:** `src/features/authentication/auth.service.js`, `src/features/authentication/supabase-auth.service.js`, `src/lib/supabase-client.js`
 - **Routes:** `#login`, `#register`, `#owner-setup`
 - **Feature flags:** `new_user_registration`
 - **Tables:** `profiles`, `user_roles`
 - **Permissions:** —
 - **Depends on:** `beta-access`
-- **Tests:** `tests/unit/beta-access.test.js`, `tests/unit/clean-start.test.js`, `tests/e2e/test_closed_beta.py`, `tests/e2e/test_auth_access.py`, `tests/unit/route-guard.test.js`, `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
+- **Tests:** `tests/unit/beta-access.test.js`, `tests/unit/clean-start.test.js`, `tests/e2e/test_closed_beta.py`, `tests/e2e/test_auth_access.py`, `tests/unit/route-guard.test.js`, `tests/unit/supabase-auth.test.js`, `tests/e2e/test_core_flows.py`, `tests/integration/rls.test.sql`
 - **Known limitations:** Preview accounts live in this browser with a non-secure hash. Production uses Supabase Auth (verified email) and the handle_new_user sign-up trigger; the Owner is assigned in the database. Signing in is not switchable by feature flags.
 
 ## Closed beta access
@@ -50,7 +50,7 @@ Invitation-only registration while Closed Beta Mode is on: single-use, expiring 
 - **Key:** `beta-access`
 - **Status:** Preview (simulated), backend designed
 - **Source:** `src/features/beta-access/`
-- **Services:** `src/features/beta-access/beta-access.service.js`, `src/lib/feature-flags.js`
+- **Services:** `src/features/beta-access/beta-access.service.js`, `src/features/beta-access/supabase-beta.service.js`, `src/lib/feature-flags.js`
 - **Routes:** `#owner`
 - **Feature flags:** `closed_beta_mode`, `beta_invitations`
 - **Tables:** `beta_invitations`, `profiles`
