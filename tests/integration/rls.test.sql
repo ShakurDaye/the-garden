@@ -377,4 +377,27 @@ do $$ begin
 end $$;
 reset role;
 
+-- 25. Environment from deployment_settings when no session setting exists; unset fails closed
+set app.environment = '';
+do $$ begin
+  if app_environment() is not null then raise exception 'no environment should be set yet'; end if;
+  if is_flag_enabled('new_user_registration') then raise exception 'flags must read as off without an environment'; end if;
+  if registration_mode() <> 'unavailable' then raise exception 'registration must fail closed without an environment'; end if;
+end $$;
+insert into deployment_settings (environment) values ('staging');
+do $$ begin
+  if app_environment() <> 'staging' then raise exception 'deployment_settings not used'; end if;
+  if registration_mode() <> 'invite' then raise exception 'staging should be invitation-only'; end if;
+end $$;
+do $$ begin
+  begin insert into deployment_settings (id, environment) values (false, 'qa'); raise exception 'only one settings row';
+  exception when check_violation then null; end;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-000000000004');
+do $$ begin
+  if (select count(*) from deployment_settings) <> 0 then raise exception 'members must not read deployment settings'; end if;
+end $$;
+reset role;
+set app.environment = 'production';
+
 select 'ALL DATABASE TESTS PASSED' as result;

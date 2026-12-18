@@ -34,10 +34,11 @@ These work in the browser only and need the backend (Phase 2):
 
 ### What I will do then
 
-1. Apply `supabase/migrations/0001_initial_schema.sql` and `supabase/seed.sql`, and set `app.environment = 'staging'`.
-2. Add the Supabase client and replace browser storage, feature by feature, starting with accounts, issue reporting and attachments (private storage bucket), then Seeds, reactions, replies, reposts, connections, notifications, Prayer Closet, circles, study progress, moderation, flags and audit history.
-3. Distinguish loading, empty, success, failure, unauthorized and disabled states on every screen, with retry and a reference number on failures.
-4. Run the full test suite against a separate test project, never against the beta project.
+1. Set up the database. Build the one-paste setup file with `node scripts/build-supabase-setup.mjs staging > the-garden-setup.sql` (schema, reference data and the environment), then paste it into **Supabase → SQL Editor → New query** and click **Run**, once, on the empty project. It contains no people and no credentials.
+2. In **Authentication → URL Configuration**, set the **Site URL** to `https://shakurdaye.github.io/the-garden/` and add it under **Redirect URLs**, so verification and password-reset emails link back to the site.
+3. Add the Supabase client and replace browser storage, feature by feature, starting with accounts, issue reporting and attachments (private storage bucket), then Seeds, reactions, replies, reposts, connections, notifications, Prayer Closet, circles, study progress, moderation, flags and audit history.
+4. Distinguish loading, empty, success, failure, unauthorized and disabled states on every screen, with retry and a reference number on failures.
+5. Run the full test suite against a separate test project, never against the beta project.
 
 ### Setting up your Owner account (after the database is connected)
 

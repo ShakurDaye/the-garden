@@ -30,6 +30,10 @@
 - **Triggers:** QA pass required before `Resolved`/`Closed`, `issues.close` required for any closing status and `issues.assign` for a new assignee (`enforce_qa_before_closure`, on status and assignee changes); staff grants limited to the `grantable_permissions` list for the target's role, never to yourself (`validate_staff_grant`); audit log update/delete forbidden; `updated_at` maintenance.
 - **Indexes** on feed order, author timelines, issue status/priority, reporter, history and audit time.
 
+## Environment
+
+`deployment_settings` holds the one environment a database serves (`development`, `qa`, `staging` or `production`), read through `app_environment()`. A session setting `app.environment` takes precedence where the host allows it. If neither is set, every flag reads as off and registration is closed. The setup file from `scripts/build-supabase-setup.mjs` records it.
+
 ## Sign-up and closed beta
 
 - `handle_new_user()` runs for every new `auth.users` row (app sign-up or dashboard). It applies the registration rules (`registration_mode()`: registration flag, invitation-only closed beta, fail closed), checks and uses up the invitation, and creates the profile with the **Member** role. A refused sign-up creates nothing.

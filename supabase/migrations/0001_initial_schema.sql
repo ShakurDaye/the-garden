@@ -142,14 +142,30 @@ create table feature_flag_history (
 );
 create index feature_flag_history_flag_idx on feature_flag_history (flag_key, environment, changed_at desc);
 
--- Server-side flag check for the environment the database serves (set per deployment:
--- alter database ... set app.environment = 'production').
+-- Which environment this database serves. Recorded once per deployment in deployment_settings
+-- (insert into deployment_settings (environment) values ('staging')); a session setting
+-- app.environment, where the host allows custom settings, takes precedence. Unset → null, so every
+-- flag reads as off and registration stays closed (fail closed).
+create table deployment_settings (
+  id boolean primary key default true check (id),
+  environment app_environment not null,
+  updated_at timestamptz not null default now()
+);
+alter table deployment_settings enable row level security; -- no policies: read only through app_environment()
+
+create or replace function app_environment() returns app_environment
+language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(current_setting('app.environment', true), '')::app_environment,
+                  (select environment from deployment_settings where id))
+$$;
+
+-- Server-side flag check for the environment the database serves.
 create or replace function is_flag_enabled(flag text) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((
     select f.implemented and not f.emergency_off and c.enabled
     from feature_flags f join feature_flag_configs c on c.flag_key = f.key
-    where f.key = flag and c.environment = current_setting('app.environment', true)::app_environment
+    where f.key = flag and c.environment = app_environment()
   ), false)
 $$;
 
@@ -663,10 +679,10 @@ language sql stable security definer set search_path = public as $$
     when not is_flag_enabled('new_user_registration') then 'unavailable'
     when coalesce((select c.enabled and c.rollout = 100 and c.targeting->>'mode' = 'all'
                    from feature_flag_configs c
-                   where c.flag_key = 'closed_beta_mode' and c.environment = current_setting('app.environment', true)::app_environment), false)
+                   where c.flag_key = 'closed_beta_mode' and c.environment = app_environment()), false)
          and is_flag_enabled('closed_beta_mode') then 'invite'
     when coalesce((select c.enabled from feature_flag_configs c
-                   where c.flag_key = 'closed_beta_mode' and c.environment = current_setting('app.environment', true)::app_environment), true)
+                   where c.flag_key = 'closed_beta_mode' and c.environment = app_environment()), true)
          or coalesce((select emergency_off from feature_flags where key = 'closed_beta_mode'), true) then 'unavailable'
     else 'public'
   end
@@ -803,7 +819,7 @@ create trigger flag_configs_close_registration after update on feature_flag_conf
 -- Counts from stored rows only (definitions in docs/owner-analytics.md). Owner (analytics.read) only.
 create or replace function owner_metrics() returns jsonb
 language plpgsql stable security definer set search_path = public, auth as $$
-declare env app_environment := current_setting('app.environment', true)::app_environment;
+declare env app_environment := app_environment();
 begin
   if not has_permission('analytics.read') then raise exception 'Not allowed' using errcode = 'insufficient_privilege'; end if;
   return jsonb_build_object(
