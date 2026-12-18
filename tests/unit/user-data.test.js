@@ -18,7 +18,7 @@ test('each account has its own personal data (audit C-1)', () => {
   assert.equal(userData('hannah').prayers.at(-1).title, 'Hannah only');
 });
 
-test('guests read defaults and never write to stored data', () => {
+test('signed-out reads get defaults and never write to stored data', () => {
   resetState({ userData: {} });
   S.user = null;
   mine();

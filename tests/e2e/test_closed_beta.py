@@ -42,7 +42,8 @@ def test_clean_start_to_first_tester(clean_page, errors):
         body = page.locator("body").inner_text()
         assert not [n for n in FICTIONAL if n in body], view
     assert page.locator("[data-act=demoLogin]").count() == 0, "no demo sign-in buttons"
-    assert page.get_by_role("link", name="Set up the Owner account").count() == 1
+    # Owner setup is reached only by its direct address, never linked from public pages
+    assert page.get_by_role("link", name="Set up the Owner account").count() == 0
 
     # 2. Registration is invitation-only
     go(page, "register")
@@ -158,7 +159,7 @@ def test_clean_start_to_first_tester(clean_page, errors):
     go(page, "login")
     page.fill("#li-id", "founder")
     page.fill("#li-pw", PASSWORD)
-    page.get_by_role("button", name="Log in", exact=True).last.click()
+    page.get_by_role("button", name="Log In", exact=True).last.click()
     page.wait_for_timeout(1000)
     go(page, "owner")
     assert metric(page, "users_total") == "2"

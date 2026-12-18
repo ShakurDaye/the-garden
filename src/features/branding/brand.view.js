@@ -2,7 +2,6 @@ import { appIconSVG, dcLogo, favURL, markSVG, nbLogo, wordmark } from '../../com
 import { ICON, sv } from '../../components/icons/icons.js';
 import { phead } from '../../components/ui/ui.js';
 import { CONFIG } from '../../config/branding.js';
-import { S, V } from '../../lib/store.js';
 
 export function brand() {
   const L = { cross: '#253E32', leaf: '#49654B', leaf2: '#A6B59A', ring: '#D9C496' },
@@ -44,14 +43,14 @@ export function brand() {
     ['SeedIcon', 'Share a Seed'],
     ['SavedSeedIcon', 'Save Seed'],
   ];
-  const wrap = (c) => (!S.user && !V.guest ? `<div style="max-width:980px;margin:0 auto">${c}</div>` : c);
-  return wrap(
+  // Owner only (route permission brand.manage); always shown inside the signed-in shell.
+  return (
     phead('Brand assets', 1) +
-      `<div class="brandgrid">${items.map(([n, bg, art]) => `<figure><div class="art" style="background:${bg}">${art}</div><figcaption>${n}</figcaption></figure>`).join('')}</div>
+    `<div class="brandgrid">${items.map(([n, bg, art]) => `<figure><div class="art" style="background:${bg}">${art}</div><figcaption>${n}</figcaption></figure>`).join('')}</div>
  <div class="sec-h"><h2>Interaction icons</h2></div><div class="brandgrid">${icons.map(([k, l]) => `<figure><div class="art" style="height:120px"><div class="row" style="gap:20px"><span class="act" style="pointer-events:none">${sv(ICON[k])}</span><span class="act ${k === 'PrayingHandsIcon' ? 'amen' : k === 'SavedSeedIcon' ? 'save' : 'share'}" aria-pressed="true" style="pointer-events:none">${sv(ICON[k])}</span></div></div><figcaption>${k} · ${l} <span class="muted tiny">(inactive / active)</span></figcaption></figure>`).join('')}</div>
  <div class="sec-h"><h2>Palette</h2></div><div class="swatches">${Object.entries(CONFIG.palette)
    .map(([k, v]) => `<div><i style="background:${v}"></i><span><b>${k}</b><br>${v}</span></div>`)
    .join('')}</div>
- <div class="sec-h"><h2>Type</h2></div><div class="sect" style="padding-top:0"><p class="serif" style="font-size:30px;margin:0">Cormorant Garamond for Scripture</p><p style="font-size:18px">Figtree for Seeds, navigation and interface text.</p></div>`,
+ <div class="sec-h"><h2>Type</h2></div><div class="sect" style="padding-top:0"><p class="serif" style="font-size:30px;margin:0">Cormorant Garamond for Scripture</p><p style="font-size:18px">Figtree for Seeds, navigation and interface text.</p></div>`
   );
 }

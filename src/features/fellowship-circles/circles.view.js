@@ -41,7 +41,7 @@ export function circlePage() {
   return (
     phead(esc(c.name), 1) +
     `<div class="cover">${coverSVG(c.color, '#D9C496')}</div><div class="pinfo"><span class="cic avatar lg" style="background:${c.color};border-radius:24px">${sv(ICON[c.icon])}</span><div class="pactions"><button class="btn sm ${j ? '' : 'primary'}" data-act="joinCircle" data-arg="${c.id}">${j ? 'Leave circle' : 'Join circle'}</button></div><h1>${esc(c.name)}</h1><p class="muted">${esc(c.kind)} · ${memberCount(c.id)} ${memberCount(c.id) === 1 ? 'member' : 'members'}</p><p>${esc(c.about)}</p></div>
- <div class="sect stack"><div class="card"><h3>${ic('megaphone')} Announcement</h3><p style="margin:0">${c.ann ? esc(c.ann) : '<span class="muted">No announcements yet.</span>'}</p></div><div class="card"><h3>Group prayer requests</h3><p class="small muted">Placeholder: members will share requests visible only to this circle.</p></div><div class="card"><h3>Group study</h3><p class="small muted">Placeholder: shared reading schedule and discussion threads.</p></div></div>`
+ <div class="sect stack"><div class="card"><h3>${ic('megaphone')} Announcement</h3><p style="margin:0">${c.ann ? esc(c.ann) : '<span class="muted">No announcements yet.</span>'}</p></div><div class="card"><h3>Group prayer requests</h3><p class="small muted">Coming soon: members will share requests visible only to this circle.</p></div><div class="card"><h3>Group study</h3><p class="small muted">Coming soon: shared reading schedule and discussion threads.</p></div></div>`
   );
 }
 export const actions = {

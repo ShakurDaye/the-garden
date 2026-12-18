@@ -56,7 +56,7 @@ export function lesson() {
     `<div class="sect"><div class="card"><h2 class="serif" style="font-size:30px">${l.t}</h2><p>${esc(l.s)}</p>${l.v.map(([r, t]) => `<div class="vq">${esc(t)}<cite>${r} · KJV</cite></div>`).join('')}
  <div class="field" style="margin-top:16px"><label for="lesson-note">A question or thought to bring to God</label><textarea class="input" id="lesson-note" placeholder="Write anything. This stays private."></textarea></div>
  <div class="row"><button class="btn primary" data-act="lessonNote" data-arg="${l.id}">${ic('lock')}Save to ${T.journal}</button>${nx ? `<button class="btn" data-act="lesson" data-arg="${nx.id}">Next: ${nx.t}</button>` : ''}</div>
- <p class="tiny muted" style="margin-top:12px">Placeholder lesson summary for the preview. Full lessons are in development.</p></div></div>`
+ <p class="tiny muted" style="margin-top:12px">Full lessons are coming soon.</p></div></div>`
   );
 }
 export const actions = {
@@ -90,7 +90,7 @@ export const actions = {
     V.memo = +i;
     render();
   },
-  placeholder: (t) => toast(`${t}: in development (placeholder)`),
+  placeholder: (t) => toast(`${t}: coming soon`),
 };
 export const forms = {
   soap() {

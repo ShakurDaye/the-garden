@@ -27,10 +27,16 @@ export function go(view, arg = null) {
     h.focus({ preventScroll: true });
   }
 }
-export function needAccount(what) {
+/**
+ * Every member page needs an account, so this only matters if a session ends while a page is
+ * open: the person is sent to Log in and returns to the same page afterwards.
+ * @param {string} _what what they were trying to do (kept for callers; not shown)
+ */
+export function needAccount(_what) {
   if (S.user) return false;
-  V.modal = { type: 'needAccount', what };
-  render();
+  V.afterLogin = { view: V.view, arg: V.arg };
+  V.modal = null;
+  go('login');
   return true;
 }
 export function openModal(m) {

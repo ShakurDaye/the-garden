@@ -9,16 +9,15 @@ import { evaluateFlag } from './feature-flags.js';
 
 /**
  * @param {string} view
- * @param {{user:any, guest:boolean}} who
- * @returns {{ok:true, ownerOverride?:boolean} | {ok:false, kind:'signin'|'landing'|'forbidden'|'feature', message:string, flag?:string}}
+ * @param {{user:any}} who
+ * @returns {{ok:true, ownerOverride?:boolean} | {ok:false, kind:'signin'|'forbidden'|'feature', message:string, flag?:string}}
  */
-export function checkRoute(view, { user, guest }) {
+export function checkRoute(view, { user }) {
   const r = ROUTES[view];
   if (!r) return { ok: false, kind: 'feature', message: 'That page does not exist.' };
   if (r.access === 'public') return { ok: true };
-  if (!user && !guest) return { ok: false, kind: 'landing', message: 'Please choose your journey or log in.' };
-  if (r.access === 'account' && !user)
-    return { ok: false, kind: 'signin', message: 'Create an account or log in to use this page.' };
+  // Every non-public page needs a signed-in account. There is no guest access.
+  if (!user) return { ok: false, kind: 'signin', message: 'Please log in to continue.' };
   if (r.permission && !can(user, r.permission))
     return { ok: false, kind: 'forbidden', message: 'You do not have access to this page.' };
   if (r.flag) {

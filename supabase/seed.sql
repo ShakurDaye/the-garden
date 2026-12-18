@@ -23,7 +23,8 @@ insert into permissions (key, description) values
   ('features.manage.production', 'Change feature flags in Production'),
   ('audit.read', 'View audit and application logs'),
   ('analytics.read', 'View platform statistics in the Owner Control Center'),
-  ('beta.manage', 'Invite beta testers and manage their access');
+  ('beta.manage', 'Invite beta testers and manage their access'),
+  ('brand.manage', 'View and download The Garden brand assets');
 
 insert into role_permissions (role, permission)
   select 'owner', key from permissions;

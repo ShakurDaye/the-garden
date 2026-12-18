@@ -48,6 +48,8 @@ A Christian social media and discipleship platform ("Plant Seeds. Grow Together.
 
 ## Accounts and closed beta
 
+- No guest access: every page except Log in, Create account, Owner setup and the Community Guidelines requires an account (`src/config/routes.js`). Do not add guest modes or demo sign-in.
+- The faith journey is chosen at registration and saved with the account; landing-page choices never overwrite an existing member's journey, and it never grants permissions.
 - Every new account is a Member. Staff roles are assigned only by the Owner, in the database. Beta tester is a label, never a role.
 - Registration rules (`registrationMode()`, `beta-access.service.js`, and the database sign-up trigger): registration off blocks everyone; Closed Beta Mode on requires a valid invitation; ambiguous flag states fail closed; leaving closed beta closes registration; only the Owner opens public registration. Keep public registration closed until the Owner approves it.
 - Never hardcode credentials. The Owner is provisioned through the one-time setup (preview) or `assign_first_owner()` (database).

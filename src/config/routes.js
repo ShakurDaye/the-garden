@@ -6,14 +6,13 @@
  *
  * access:
  *   'public'  anyone, signed in or not
- *   'visitor' signed-in members and guests exploring after choosing a journey
- *   'account' requires a signed-in account
+ *   'account' requires a signed-in account (there is no guest access)
  */
 
 /**
  * @typedef {Object} RouteRule
  * @property {string} title
- * @property {'public'|'visitor'|'account'} access
+ * @property {'public'|'account'} access
  * @property {string} [permission]
  * @property {string} [flag]
  * @property {boolean} [ownerKeepsAccess]  Owner essential access when the flag is off
@@ -27,22 +26,22 @@ export const ROUTES = Object.freeze({
   register: { title: 'Create account', access: 'public', hashArg: true },
   'owner-setup': { title: 'Set up the Owner account', access: 'public' },
   guidelines: { title: 'Community Guidelines', access: 'public' },
-  brand: { title: 'Brand assets', access: 'public' },
+  brand: { title: 'Brand assets', access: 'account', permission: 'brand.manage' },
 
-  home: { title: 'Home', access: 'visitor' },
-  feed: { title: 'Garden Feed', access: 'visitor' },
-  explore: { title: 'Explore', access: 'visitor' },
-  study: { title: 'Bible Study', access: 'visitor' },
-  lesson: { title: 'Lesson', access: 'visitor' },
-  devotionals: { title: 'Devotionals', access: 'visitor' },
-  circles: { title: 'Fellowship Circles', access: 'visitor' },
-  circle: { title: 'Fellowship Circle', access: 'visitor' },
-  seed: { title: 'Seed', access: 'visitor' },
-  profile: { title: 'Profile', access: 'visitor' },
-  prayer: { title: 'Prayer Closet', access: 'visitor' },
-  notifications: { title: 'Notifications', access: 'visitor' },
-  saved: { title: 'Saved Seeds', access: 'visitor' },
-  settings: { title: 'Settings', access: 'visitor' },
+  home: { title: 'Home', access: 'account' },
+  feed: { title: 'Garden Feed', access: 'account' },
+  explore: { title: 'Explore', access: 'account' },
+  study: { title: 'Bible Study', access: 'account' },
+  lesson: { title: 'Lesson', access: 'account' },
+  devotionals: { title: 'Devotionals', access: 'account' },
+  circles: { title: 'Fellowship Circles', access: 'account' },
+  circle: { title: 'Fellowship Circle', access: 'account' },
+  seed: { title: 'Seed', access: 'account' },
+  profile: { title: 'Profile', access: 'account' },
+  prayer: { title: 'Prayer Closet', access: 'account' },
+  notifications: { title: 'Notifications', access: 'account' },
+  saved: { title: 'Saved Seeds', access: 'account' },
+  settings: { title: 'Settings', access: 'account' },
 
   'report-issue': {
     title: 'Report an Issue',

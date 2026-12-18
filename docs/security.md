@@ -40,6 +40,11 @@ These run in the browser, so they are not protection, but they mirror what produ
 - No credentials in the code: the Owner chooses their own password (preview) or is assigned in the database (production).
 - Covered by `tests/e2e/test_security_regressions.py`, `tests/e2e/test_closed_beta.py`, the unit tests and the database tests.
 
+## Access to pages
+
+- No guest access: every page except Log in, Create account, the one-time Owner setup and the Community Guidelines requires a signed-in account (`src/lib/route-guard.js`). Direct URLs are checked the same way as menu links; signed-out visitors go to Log in.
+- Brand Assets is Owner-only (`brand.manage`). On static hosting the logo artwork is part of the site itself; the page and any future downloadable originals need server-side authorization once the backend exists (a private storage bucket).
+
 ## Remaining security requirements before the beta
 
 See [beta-launch.md](beta-launch.md): connect Supabase Auth (secure password storage, email verification, rate limiting), keep the `service_role` key out of the browser and the repository, set a real security contact, and test RLS against the real project.

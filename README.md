@@ -13,7 +13,10 @@ The Garden is a Christian social media and discipleship platform: a Scripture-fi
 
 ## Getting started (local preview)
 
-1. Open the site and choose **Log in → Set up the Owner account**. This appears only while no Owner exists; you choose your own password.
+There is no guest access: everyone creates an account or logs in. Choosing New Believer or Disciple of Christ on the landing page carries into registration and is saved with the account.
+
+
+1. Open the site at `#owner-setup` (for example `https://shakurdaye.github.io/the-garden/#owner-setup`) to set up the Owner account. It works only while no Owner exists and is not linked from public pages; you choose your own password.
 2. In the **Owner Control Center**, create an invitation and open its link in another browser (or a private window) to register as a tester. Registration is invitation-only while **Closed Beta Mode** is on.
 3. Everything you then see (Seeds, Amens, connections, issues, statistics) is what you created.
 

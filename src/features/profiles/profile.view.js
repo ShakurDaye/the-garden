@@ -2,7 +2,7 @@ import { mine, userData } from '../../lib/user-data.js';
 import { go, openModal, render } from '../../app/runtime.js';
 import { coverSVG } from '../../components/branding/illustrations.js';
 import { ICON, ic, sv } from '../../components/icons/icons.js';
-import { avatar, emptyState, gate, phead, setErr, toast } from '../../components/ui/ui.js';
+import { avatar, emptyState, phead, setErr, toast } from '../../components/ui/ui.js';
 import { T } from '../../config/branding.js';
 import { VTEXT } from '../../content/scripture.js';
 import { seedCard } from '../seeds/seed-card.view.js';
@@ -13,7 +13,6 @@ import { validRef } from '../../lib/validation.js';
 
 export function profilePage() {
   const u = V.arg || me();
-  if (!u) return phead('Profile') + gate('your profile');
   const P = profile(u);
   const own = u === me();
   if (!own && P.missing)

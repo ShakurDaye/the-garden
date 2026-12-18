@@ -23,6 +23,7 @@ Registry: `src/config/permissions.js` (mirrored in the `permissions` and `role_p
 | `audit.read` | ✓ | ✓ | ✓ | | |
 | `analytics.read` (Owner Control Center statistics) | ✓ | | | | |
 | `beta.manage` (invitations, tester access) | ✓ | | | | |
+| `brand.manage` (Brand Assets page) | ✓ | | | | |
 
 "grant" means the Owner can give that permission to one person in that role (`staff_permissions`). Only these two grants exist: `features.manage.production` for a Developer and `moderation.ban` for an Administrator (`GRANTABLE` in `src/config/permissions.js`, the `grantable_permissions` table in the database). Only the Owner grants or revokes, never to themselves, and never to members. In the preview this goes through `setStaffGrant()`; in the database a trigger (`validate_staff_grant`) and the `staff_permissions_grant` / `staff_permissions_revoke` policies enforce the same rules.
 
@@ -38,6 +39,9 @@ Rules:
 - Every moderation action (review, restrict/suspend, ban, appeal decisions) is checked in the moderation service against `MODERATION_ACTION_PERMISSION`. Disciplinary rules can be changed by the Owner only.
 - Closing an issue (including Won't Fix and Duplicate) needs `issues.close`, and changing the assignee needs `issues.assign`, in the service and in the database.
 
+- **No guest access.** Only Log in, Create account, the one-time Owner setup and the Community Guidelines are public. Every other page requires a signed-in account; signed-out visitors are sent to Log in and returned to the page afterwards (`src/lib/route-guard.js`).
+- **Brand Assets** is Owner-only (`brand.manage`). The logo still appears across the site.
+- **Faith journey** (New Believer or Disciple of Christ) is saved with the account at registration and never changed by the landing page cards when an existing member logs in. It grants no permissions.
 - **Every new account is a Member.** Registration never offers a role. Staff roles are assigned only by the Owner (in the database).
 - **Beta tester is a label, not a role.** Testers have Member permissions and nothing more.
 - The Owner account is created once: in the preview through the one-time Owner setup screen, in production with `assign_first_owner()` in the database ([beta-launch.md](beta-launch.md)). No credentials exist in the code.

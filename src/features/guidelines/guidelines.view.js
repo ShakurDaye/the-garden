@@ -2,10 +2,10 @@ import { phead } from '../../components/ui/ui.js';
 import { CONFIG } from '../../config/branding.js';
 import { VTEXT } from '../../content/scripture.js';
 import { esc } from '../../lib/dom.js';
-import { S, V } from '../../lib/store.js';
+import { S } from '../../lib/store.js';
 
 export function guidelines() {
-  const out = !S.user && !V.guest;
+  const out = !S.user;
   const c = `${phead('Community Guidelines', 1)}<div class="sect stack"><div class="card"><p>The Garden is a place to encourage one another in Christ. These proposed standards protect that purpose. They focus on content and behavior, never on who someone is.</p>
  <div class="vq">${esc(VTEXT['Ephesians 4:29'])}<cite>Ephesians 4:29 · KJV</cite></div>
  <h3>1. Speak with grace</h3><p class="small">No abusive profanity or vulgar language.</p><h3>2. No bullying, harassment or threats</h3><p class="small">Including religious harassment and targeting people for their beliefs or identity.</p><h3>3. No hate speech or discrimination</h3><h3>4. Keep it clean</h3><p class="small">No pornography or sexually explicit content.</p><h3>5. No spam, scams or fraud</h3><h3>6. No promotion of violence</h3><h3>7. Struggles, questions and doubts are welcome</h3><p class="small">Asking sincere questions, expressing doubt, confessing struggles, seeking forgiveness or guidance, and respectfully disagreeing about interpretation are never violations.</p>

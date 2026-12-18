@@ -15,7 +15,7 @@ import { S, V, persist } from '../../lib/store.js';
 export function home() {
   const j = S.user?.journey || V.pending || 'new';
   const name = S.user?.first;
-  const greet = `<div class="welcome"><p class="votd-label" style="margin:0">${journeyName(j)} · ${j === 'new' ? CONFIG.journeys.new.tag : CONFIG.journeys.disciple.tag}</p><h1>${name ? `Welcome, ${esc(name)}.` : 'Welcome to The Garden.'}</h1><p class="muted">${j === 'new' ? 'We are so glad you are here. Take your time; there is no rush and no score.' : 'Grow deeper today: in the Word, in prayer, and with one another.'}</p>${!S.user ? `<div class="row"><button class="btn primary" data-act="go" data-arg="register">Create my account</button><span class="small muted">You are exploring as a guest.</span></div>` : ''}</div>`;
+  const greet = `<div class="welcome"><p class="votd-label" style="margin:0">${journeyName(j)} · ${j === 'new' ? CONFIG.journeys.new.tag : CONFIG.journeys.disciple.tag}</p><h1>${name ? `Welcome, ${esc(name)}.` : 'Welcome to The Garden.'}</h1><p class="muted">${j === 'new' ? 'We are so glad you are here. Take your time; there is no rush and no score.' : 'Grow deeper today: in the Word, in prayer, and with one another.'}</p></div>`;
   return phead('Home') + greet + votdMini() + (j === 'new' ? homeNew() : homeDisc());
 }
 export function homeNew() {

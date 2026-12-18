@@ -91,7 +91,7 @@ export const forms = {
       return;
     }
     if (moderate(t).d === 'reject') {
-      setErr('sh-refl', 'This reflection may violate the Community Guidelines (simulated check).');
+      setErr('sh-refl', 'This reflection may violate the Community Guidelines.');
       return;
     }
     share(f.dataset.id, t);
