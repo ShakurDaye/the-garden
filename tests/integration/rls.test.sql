@@ -3,8 +3,7 @@
 \set ON_ERROR_STOP on
 alter database :"DBNAME" set app.environment = 'production';
 set app.environment = 'production';
-grant select, insert, update, delete on all tables in schema public to authenticated;
-grant usage, select on all sequences in schema public to authenticated;
+-- Table access for API roles comes from migration 0002, as in the real project.
 
 -- Fictional test accounts, created directly (the sign-up trigger is tested separately below)
 alter table auth.users disable trigger on_auth_user_created;
@@ -399,5 +398,15 @@ do $$ begin
 end $$;
 reset role;
 set app.environment = 'production';
+
+-- 26. Every table has row-level security, and signed-out visitors can read no table
+do $$ begin
+  if exists (select 1 from pg_tables where schemaname = 'public' and not rowsecurity) then
+    raise exception 'tables without row-level security: %', (select string_agg(tablename, ', ') from pg_tables where schemaname = 'public' and not rowsecurity);
+  end if;
+  if exists (select 1 from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public') then
+    raise exception 'anon must not have table privileges';
+  end if;
+end $$;
 
 select 'ALL DATABASE TESTS PASSED' as result;

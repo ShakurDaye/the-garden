@@ -8,6 +8,6 @@ DB="garden_test_$(date +%s)"
 psql -v ON_ERROR_STOP=1 -q -c "create database $DB" postgres
 trap 'psql -q -c "drop database if exists $DB" postgres >/dev/null' EXIT
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -f "$HERE/supabase_stubs.sql"
-psql -v ON_ERROR_STOP=1 -q -d "$DB" -f "$ROOT/supabase/migrations/0001_initial_schema.sql"
+for m in "$ROOT"/supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -d "$DB" -f "$m"; done
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -f "$ROOT/supabase/seed.sql"
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -v DBNAME="$DB" -f "$HERE/rls.test.sql"
