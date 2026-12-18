@@ -23,6 +23,8 @@ export const PERMISSIONS = Object.freeze({
   'features.manage': 'Change feature flags in Development, QA and Staging',
   'features.manage.production': 'Change feature flags in Production',
   'audit.read': 'View audit and application logs',
+  'analytics.read': 'View platform statistics in the Owner Control Center',
+  'beta.manage': 'Invite beta testers and manage their access',
 });
 
 /** @typedef {'owner'|'developer'|'administrator'|'moderator'|'member'} Role */

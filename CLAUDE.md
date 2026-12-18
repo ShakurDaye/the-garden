@@ -11,7 +11,7 @@ A Christian social media and discipleship platform ("Plant Seeds. Grow Together.
 - `src/main.js` boots the app. `src/app/` (router, runtime, registry, events) is the only layer that may import features; ESLint enforces this.
 - One folder per feature in `src/features/<name>/`: `*.view.js` (templates and handlers), `*.service.js` (rules, permission and flag checks, writes), `*.schema.js`, `*.repository.js`.
 - New or changed behaviour that writes data goes through a service. The service re-checks sign-in, permission, flags, ownership and account restrictions on every call. Views call services through `attempt()` in `src/components/ui/service-call.js`.
-- Shared UI in `src/components/`; configuration in `src/config/`; cross-cutting services in `src/lib/`; fictional demo content and Scripture in `src/content/`.
+- Shared UI in `src/components/`; configuration in `src/config/`; cross-cutting services in `src/lib/`; approved platform content and Scripture in `src/content/`.
 - Personal data (prayers, goals, follows, saved Seeds, preferences, account status) is per account: use `mine()` / `userData(username)` from `src/lib/user-data.js`, never a top-level state field.
 - Keep modules small and single-purpose. Define a constant once and import it.
 
@@ -36,7 +36,22 @@ A Christian social media and discipleship platform ("Plant Seeds. Grow Together.
 - Only the Owner grants staff permissions, never to themselves, and only from `GRANTABLE`.
 - Prayer Closet, Saved Seeds and Bible studies have no staff access path.
 - No real credentials anywhere, including `.env.example`. If a secret is found, report where it is without showing it and recommend rotating it.
-- Demo data is fictional. Scripture is quoted from the KJV and never invented or altered.
+- Scripture is quoted from the KJV and never invented or altered. Lessons and devotionals in `src/content/platform-content.js` are published only after the Owner approves them.
+
+## Real data only
+
+- The app ships with **no** demonstration data: no fictional accounts, Seeds, testimonies, notifications, circles, issues, statistics or engagement. Nothing may repopulate data on load, refresh or sign-up.
+- Every count (Amens, replies, reposts, followers, members, statistics) is calculated from stored records. Never generate numbers or activity to make the site look busy.
+- When a list is empty, show `emptyState()` (`src/components/ui/ui.js`) with the approved wording. When something fails, show an error with a reference number and a way to retry, never zeros or fake content.
+- Fictional data for tests lives only in `tests/fixtures/` (and `tests/factories/`, `tests/mocks/` if added). Never import it from `src/`, and never run it against a shared database. `tests/unit/clean-start.test.js` enforces this.
+- Notifications are sent only for real activity, to one named recipient.
+
+## Accounts and closed beta
+
+- Every new account is a Member. Staff roles are assigned only by the Owner, in the database. Beta tester is a label, never a role.
+- Registration rules (`registrationMode()`, `beta-access.service.js`, and the database sign-up trigger): registration off blocks everyone; Closed Beta Mode on requires a valid invitation; ambiguous flag states fail closed; leaving closed beta closes registration; only the Owner opens public registration. Keep public registration closed until the Owner approves it.
+- Never hardcode credentials. The Owner is provisioned through the one-time setup (preview) or `assign_first_owner()` (database).
+- Until the database is connected the site is a local preview: do not present it as ready for testers. See `docs/beta-launch.md`.
 
 ## Database and migrations
 

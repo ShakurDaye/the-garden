@@ -29,6 +29,8 @@ import * as issueManagement from '../features/issue-management/issue-management.
 import * as featureManagement from '../features/feature-management/feature-management.view.js';
 import * as auditLogs from '../features/audit-logs/audit-logs.view.js';
 import * as helpSupport from '../components/navigation/help-support.js';
+import * as betaNoticeModule from '../components/layout/beta-notice.js';
+import * as ownerCenter from '../features/owner-control-center/owner-control-center.view.js';
 
 const MODULES = [
   global,
@@ -57,6 +59,8 @@ const MODULES = [
   featureManagement,
   auditLogs,
   helpSupport,
+  betaNoticeModule,
+  ownerCenter,
 ];
 
 /** @param {'actions'|'forms'|'modals'|'changes'|'inputs'|'keydowns'} kind */
@@ -86,6 +90,7 @@ export const VIEWS = {
   landing: landing.landing,
   login: auth.login,
   register: auth.register,
+  'owner-setup': auth.ownerSetup,
   home: dashboards.home,
   feed: feed.feed,
   explore: feed.explore,
@@ -110,4 +115,5 @@ export const VIEWS = {
   'admin-issue': issueManagement.adminIssue,
   'feature-management': featureManagement.featureManagement,
   'audit-logs': auditLogs.auditLogs,
+  owner: ownerCenter.ownerControlCenter,
 };

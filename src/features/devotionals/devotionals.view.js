@@ -1,7 +1,7 @@
 import { mine } from '../../lib/user-data.js';
 import { needAccount, render } from '../../app/runtime.js';
 import { phead, toast } from '../../components/ui/ui.js';
-import { DEVOS } from '../../content/demo-data.js';
+import { DEVOS } from '../../content/platform-content.js';
 import { VTEXT } from '../../content/scripture.js';
 import { esc } from '../../lib/dom.js';
 import { persist } from '../../lib/store.js';

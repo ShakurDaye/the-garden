@@ -34,7 +34,7 @@ Audit for the `refactor/codebase-cleanup` sprint (2026-12-17), against `main` at
 | M-4 | Medium | Moderation wrote two logs: a demo-only `modLog` and the audit log. | `moderation.view.js`, `events.js` | Audit log is the only log; existing `modLog` entries are still displayed | Fixed |
 | L-1 | Low | Six unused exports: `closeHelpMenu`, `IS_SIMULATED_PREVIEW`, `GRANTABLE`, `FEATURE_MANAGEMENT_ROLES`, `NON_DEFECT_CLOSURES`, `allFlags` (two were unused because their values were duplicated elsewhere; see M-3). | various | Removed, or put to use as the single source | Fixed |
 | L-2 | Low | Navigation entries defined in three places (sidebar list, bottom bar, drawer extras). | `src/components/layout/shell.js` | One definition with a `mobile` marker | Fixed |
-| L-3 | Low | Settings "demo status" control lets any member set their own account status, including back to Active. | `settings.view.js` | Shown only in the simulated preview, labelled as such; production has no such control | Mitigated (preview only) |
+| L-3 | Low | Settings "demo status" control lets any member set their own account status, including back to Active. | `settings.view.js` | Shown only in the simulated preview, labelled as such; production has no such control | Fixed: the control was removed with the demonstration data (closed beta work) |
 
 ## After the cleanup
 
@@ -74,5 +74,10 @@ The sprint brief asks to review these. They have never been built, and adding th
 | D-3 | Medium | Type checking covers config, lib and services only, with `noImplicitAny` off. | Turn on `noImplicitAny` per module as modules gain types; full TypeScript arrives with Next.js. |
 | D-4 | Medium | No rate limiting anywhere (preview has no server). | Production: rate-limit sign-in, sign-up, issue submission and posting (Supabase/edge middleware). |
 | D-5 | Low | 69 separate module requests on first load (no bundler). | Accepted for the static preview; Next.js bundles in Phase 3. |
-| D-6 | Low | Broadcast sample notifications share one "read" flag across accounts. | Per-recipient notification rows exist in the production schema. |
-| D-7 | Low | Moderation queue, disciplinary rule edits and demo accounts are preview fixtures. Rule edits reset on reload. | Replace with `moderation_decisions` and a rules table in Phase 4. |
+| D-6 | Low | ~~Broadcast sample notifications share one "read" flag across accounts.~~ Resolved: sample notifications are gone and every notification now names one recipient. | — |
+| D-7 | Low | Disciplinary rule edits are not stored (they reset on reload). The sample moderation queue and demo accounts were removed. | Replace with `moderation_decisions` and a rules table in Phase 4. |
+| D-8 | High (beta blocker) | The closed beta rules, invitations and statistics run in the browser; the database versions are designed and tested on Postgres but not connected. | Phase 2 in [beta-launch.md](beta-launch.md). |
+| D-9 | Medium | Fellowship Circles cannot be created yet, so the page always shows its empty state. | Add circle creation for authorized staff (a new feature; needs approval). |
+| D-10 | Medium | Lessons, devotionals, FAQ and daily encouragement were written for the preview and have no approval workflow. | Owner review before launch; a content approval process later. |
+| D-11 | Low | `migrateLegacyUserData` only applies to data saved under the current storage key; data under the old demo key is intentionally ignored. | Remove once no stored data from before this change can exist. |
+| D-12 | Low | Invitation links put the code in the URL hash, so it can appear in browser history. | Acceptable for single-use, expiring codes; production could exchange the code for a session-bound token on first open. |

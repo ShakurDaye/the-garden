@@ -1,19 +1,15 @@
-import { IS_SIMULATED_PREVIEW } from '../../config/environment.js';
+import { attempt } from '../../components/ui/service-call.js';
+import { deleteOwnAccount } from '../authentication/auth.service.js';
 import { mine } from '../../lib/user-data.js';
 import { go, openModal, render } from '../../app/runtime.js';
 import { dcLogo, nbLogo } from '../../components/branding/logos.js';
 import { ic } from '../../components/icons/icons.js';
 import { gate, phead, toast } from '../../components/ui/ui.js';
 import { CONFIG, T } from '../../config/branding.js';
-import { notify } from '../notifications/notifications.service.js';
 import { esc, uid } from '../../lib/dom.js';
 import { journeyName, me, profile } from '../../lib/session.js';
-import { KEY, S, V, fresh, persist, replaceState } from '../../lib/store.js';
+import { KEY, S, V, persist } from '../../lib/store.js';
 import { isDark, setTheme } from '../../lib/theme.js';
-
-/** Preview-only buttons that show how restrictions look and are enforced (audit L-3). */
-const demoStatusControl = (st) =>
-  `<p class="sim">Demo: preview how statuses look and how restrictions are enforced in the interface.</p><div class="chipset" style="margin-top:8px">${['Active', 'Warned', 'Posting Restricted'].map((x) => `<button class="chip" data-act="demoStatus" data-arg="${x}" aria-pressed="${st === x}">${x}</button>`).join('')}</div>`;
 
 /** Appeals belong to the account that filed them. */
 const myAppeals = () => (S.appeals || []).filter((a) => a.user === me());
@@ -54,7 +50,7 @@ export function settings() {
  }</div>
  <div class="setg"><h2>Community Guidelines</h2><p class="small" style="margin:0"><a href="#" data-act="go" data-arg="guidelines">Read the Community Guidelines</a></p></div>
  <div class="setg"><h2>Account status</h2><p><span class="tag ${st === 'Active' ? '' : st === 'Warned' ? 'warn' : 'danger'}">${esc(st)}</span></p>${st !== 'Active' ? `<div class="result ${st === 'Warned' ? 'hold' : 'no'}" style="margin:0 0 10px"><b>Why:</b> Bullying and harassment (Community Guidelines §2).<br><b>Duration:</b> ${st === 'Posting Restricted' ? '24 hours' : st === 'Temporarily Suspended' ? '7 days' : st === 'Warned' ? 'No restriction; a reminder only' : 'Until review'}<br><button class="btn sm" style="margin-top:8px" data-act="appeal">Submit an appeal</button></div>` : '<p class="small muted">Your account is in good standing.</p>'}
- ${IS_SIMULATED_PREVIEW ? demoStatusControl(st) : ''}</div>
+</div>
  <div class="setg"><h2>Appeal history</h2>${
    myAppeals().length
      ? myAppeals()
@@ -86,33 +82,25 @@ export const actions = {
     toast('Appeal submitted. A person will review it (simulated).');
     render();
   },
-  /** Preview-only demonstration of restrictions (audit L-3). Not present in production. */
-  demoStatus: (s) => {
-    if (!IS_SIMULATED_PREVIEW || !['Active', 'Warned', 'Posting Restricted'].includes(s)) return;
-    mine().accountStatus = s;
-    if (s !== 'Active')
-      notify({ type: 'mod', text: `Demo: your account status is now ${s}. Reason: Bullying and harassment (§2).` });
-    persist();
-    render();
-  },
   delAccount: () =>
     openModal({
       type: 'confirm',
       title: 'Delete your account?',
-      text: 'In this preview, this erases your simulated account and all local data in this browser. This cannot be undone.',
+      text: 'This permanently deletes your account, your Prayer Closet, Saved Seeds and the Seeds and replies you planted. Website issues you reported stay on record. This cannot be undone.',
       ok: 'Delete account',
       danger: 1,
       act: 'doDelAccount',
     }),
   doDelAccount: () => {
-    try {
-      localStorage.removeItem(KEY);
-      sessionStorage.clear();
-    } catch (e) {}
-    replaceState(fresh());
-    V.guest = false;
     V.modal = null;
-    toast('Account deleted');
+    if (!attempt(() => deleteOwnAccount(S.user)).ok) return render();
+    S.user = null;
+    V.guest = false;
+    try {
+      sessionStorage.removeItem(KEY + '-u');
+    } catch (e) {}
+    persist();
+    toast('Your account was deleted.');
     go('landing');
   },
 };

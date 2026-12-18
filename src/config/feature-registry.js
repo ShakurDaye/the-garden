@@ -27,18 +27,64 @@ export const FEATURE_REGISTRY = Object.freeze([
   {
     name: 'Authentication',
     key: 'authentication',
-    description: 'Log in, registration, password reset and demo accounts.',
-    status: 'Preview (simulated)',
-    flags: [],
-    routes: ['login', 'register'],
+    description:
+      'Log in, invitation-aware registration, one-time Owner setup, password change and deleting your own account. New accounts are always Members.',
+    status: 'Preview (simulated), backend designed',
+    flags: ['new_user_registration'],
+    routes: ['login', 'register', 'owner-setup'],
     source: 'src/features/authentication/',
-    services: [],
+    services: ['src/features/authentication/auth.service.js'],
     tables: ['profiles', 'user_roles'],
     permissions: [],
-    dependsOn: [],
-    tests: ['tests/e2e/test_core_flows.py'],
+    dependsOn: ['beta-access'],
+    tests: [
+      'tests/unit/beta-access.test.js',
+      'tests/unit/clean-start.test.js',
+      'tests/e2e/test_closed_beta.py',
+      'tests/e2e/test_core_flows.py',
+      'tests/integration/rls.test.sql',
+    ],
     limitations:
-      'Simulated in the browser with a non-secure demo hash. Production uses Supabase Auth with email verification. Not switchable by feature flags.',
+      'Preview accounts live in this browser with a non-secure hash. Production uses Supabase Auth (verified email) and the handle_new_user sign-up trigger; the Owner is assigned in the database. Signing in is not switchable by feature flags.',
+  },
+  {
+    name: 'Closed beta access',
+    key: 'beta-access',
+    description:
+      'Invitation-only registration while Closed Beta Mode is on: single-use, expiring invitations, tester access, and the dismissible Closed Beta notice.',
+    status: 'Preview (simulated), backend designed',
+    flags: ['closed_beta_mode', 'beta_invitations'],
+    routes: ['owner'],
+    source: 'src/features/beta-access/',
+    services: ['src/features/beta-access/beta-access.service.js', 'src/lib/feature-flags.js'],
+    tables: ['beta_invitations', 'profiles'],
+    permissions: ['beta.manage'],
+    dependsOn: [],
+    tests: ['tests/unit/beta-access.test.js', 'tests/e2e/test_closed_beta.py', 'tests/integration/rls.test.sql'],
+    limitations:
+      'Preview invitations are stored in this browser and must be sent by the Owner. Production stores only token hashes and pauses testers with Supabase Auth bans.',
+  },
+  {
+    name: 'Owner Control Center',
+    key: 'owner-control-center',
+    description:
+      'Owner-only platform statistics calculated from stored records, a registrations chart, and Beta Access Management.',
+    status: 'Preview (simulated), backend designed',
+    flags: [],
+    routes: ['owner'],
+    source: 'src/features/owner-control-center/',
+    services: ['src/features/owner-control-center/analytics.service.js'],
+    tables: ['profiles', 'user_roles', 'seeds', 'reactions', 'replies', 'reposts', 'website_issues', 'content_reports'],
+    permissions: ['analytics.read', 'beta.manage'],
+    dependsOn: ['beta-access'],
+    tests: [
+      'tests/unit/clean-start.test.js',
+      'tests/e2e/test_closed_beta.py',
+      'tests/e2e/test_accessibility.py',
+      'tests/integration/rls.test.sql',
+    ],
+    limitations:
+      'User Management, Staff Management, Emergency Controls and Maintenance Mode are not built yet. Preview numbers come from this browser.',
   },
   {
     name: 'Onboarding and landing',
@@ -68,7 +114,7 @@ export const FEATURE_REGISTRY = Object.freeze([
     permissions: [],
     dependsOn: ['bible-study', 'devotionals'],
     tests: ['tests/e2e/test_core_flows.py'],
-    limitations: 'Lesson and journey content is sample text.',
+    limitations: 'Lesson and journey content was written for the preview and awaits Owner approval.',
   },
   {
     name: 'Garden Feed',
@@ -103,7 +149,7 @@ export const FEATURE_REGISTRY = Object.freeze([
       'tests/unit/seeds.test.js',
       'tests/e2e/test_security_regressions.py',
     ],
-    limitations: 'Moderation is a keyword demonstration.',
+    limitations: 'Automated moderation is a keyword check until the AI moderation service is connected.',
   },
   {
     name: 'Connections',
@@ -178,7 +224,7 @@ export const FEATURE_REGISTRY = Object.freeze([
     permissions: [],
     dependsOn: [],
     tests: ['tests/e2e/test_core_flows.py'],
-    limitations: 'Two sample devotionals.',
+    limitations: 'Two devotionals, awaiting Owner approval.',
   },
   {
     name: 'Prayer Closet',
@@ -213,7 +259,8 @@ export const FEATURE_REGISTRY = Object.freeze([
     permissions: [],
     dependsOn: [],
     tests: ['tests/e2e/test_core_flows.py'],
-    limitations: 'Sample groups only.',
+    limitations:
+      'Circles cannot be created yet, so the page shows its empty state until staff circle creation is built.',
   },
   {
     name: 'Settings',

@@ -1,6 +1,6 @@
 -- Reference data only: permissions, role defaults and feature flag definitions.
--- No people, posts or issues. Fictional demo data lives only in the browser preview
--- (src/content/) and must never be loaded into a shared environment.
+-- No people, posts, issues or invitations. Fictional test data lives only in tests/fixtures/
+-- and must never be loaded into a shared environment.
 
 begin;
 
@@ -21,7 +21,9 @@ insert into permissions (key, description) values
   ('features.read', 'View feature flag configuration'),
   ('features.manage', 'Change feature flags in Development, QA and Staging'),
   ('features.manage.production', 'Change feature flags in Production'),
-  ('audit.read', 'View audit and application logs');
+  ('audit.read', 'View audit and application logs'),
+  ('analytics.read', 'View platform statistics in the Owner Control Center'),
+  ('beta.manage', 'Invite beta testers and manage their access');
 
 insert into role_permissions (role, permission)
   select 'owner', key from permissions;
@@ -41,6 +43,9 @@ insert into grantable_permissions (role, permission) values
   ('administrator', 'moderation.ban');
 
 insert into feature_flags (key, name, category, description, implemented, depends_on) values
+  ('new_user_registration', 'New User Registration', 'Access', 'Controls whether new accounts can be created at all, including invited beta testers.', true, '{}'),
+  ('closed_beta_mode', 'Closed Beta Mode', 'Access', 'Controls whether new registrations are restricted to approved invitations.', true, '{}'),
+  ('beta_invitations', 'Beta Invitations', 'Access', 'Controls the creation and acceptance of beta invitations.', true, '{}'),
   ('help_support_button', 'Help & Support Button', 'Issue Management', 'Controls the visibility and availability of the Help & Support question mark button within the main application navigation.', true, '{}'),
   ('website_issue_reporting', 'Website Issue Reporting', 'Issue Management', 'Controls whether members can submit technical website issues.', true, '{}'),
   ('issue_management', 'Issue Management Dashboard', 'Issue Management', 'Controls authorized staff access to the centralized issue management dashboard.', true, '{}'),

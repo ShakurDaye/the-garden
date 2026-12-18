@@ -46,7 +46,7 @@ src/lib/                   Cross-cutting services
   validation.js, dom.js, session.js, theme.js
 src/features/<feature>/    One folder per feature (views, services, schemas, repositories)
 src/components/            Shared UI: ui/, layout/ (two-column shell), navigation/ (nav items, Help & Support menu), icons/, branding/
-src/content/               Fictional demo data and Scripture (KJV), kept apart from code
+src/content/               Approved platform content (lessons, devotionals; awaiting approval) and Scripture (KJV). No fictional data
 src/styles/                CSS by area
 supabase/                  Production migration + reference seed
 tests/unit|integration|e2e|fixtures

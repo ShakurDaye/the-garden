@@ -126,6 +126,7 @@ def test_empty_state_mobile_and_dark(make_page, errors):
     # A brand-new member has no reports: centred empty state
     m.get_by_role("button", name="Log in").first.click()
     m.get_by_role("link", name="Create an account").click()
+    m.fill("#rg-invite", "fixture-invite-2")
     m.fill("#rg-first", "Ivy")
     m.fill("#rg-last", "Test")
     m.fill("#rg-user", "ivy_test")

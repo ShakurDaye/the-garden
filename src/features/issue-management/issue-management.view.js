@@ -5,7 +5,7 @@ import { esc } from '../../lib/dom.js';
 import { isEnabled } from '../../lib/feature-flags.js';
 import { isOwner, can as canDo } from '../../lib/auth/permissions.js';
 import { render, go } from '../../app/runtime.js';
-import { phead, toast } from '../../components/ui/ui.js';
+import { emptyState, phead, toast } from '../../components/ui/ui.js';
 import { envBadge, when } from '../../components/ui/admin.js';
 import { ic } from '../../components/icons/icons.js';
 import { FLAG_DEFINITIONS, getFlagDefinition } from '../../config/feature-flags.js';
@@ -59,7 +59,7 @@ export function adminIssues() {
     ...(qa ? [['qa', 'QA verification']] : []),
   ];
   const staff = assignableStaff();
-  return `${phead('Issue Management')}<div class="sect" style="padding-bottom:0">${ownerBanner()}<div class="row between">${envBadge()}<span class="tiny muted">Simulated data · fictional reports</span></div>
+  return `${phead('Issue Management')}<div class="sect" style="padding-bottom:0">${ownerBanner()}<div class="row between">${envBadge()}</div>
   <div class="grid2 stats" style="margin-top:12px">${[
     ['Open', stats.open],
     ['Critical or P1', stats.critical],
@@ -81,7 +81,14 @@ export function adminIssues() {
 }
 
 export function backlogTable(list) {
-  if (!list.length) return '<div class="empty"><p>No issues match these filters.</p></div>';
+  if (!list.length)
+    return listIssues(S.user).length
+      ? '<div class="empty"><p>No issues match these filters.</p></div>'
+      : emptyState(
+          'bug',
+          'No website issues reported.',
+          'Issues submitted by members will appear here for investigation and resolution.',
+        );
   return `<div class="scroll"><table class="stack issues"><thead><tr><th>ID</th><th>Summary</th><th>Status</th><th>Priority</th><th>Severity</th><th>Assignee</th><th>Updated</th></tr></thead><tbody>
   ${list.map((i) => `<tr><td><a href="#" data-act="go" data-arg="admin-issue" data-arg2="${i.id}"><b>${i.id}</b></a></td><td>${esc(i.title)}<br><span class="tiny muted">@${esc(i.reporter)} · ${esc(i.area)}</span></td><td>${statusTag(i.status)}</td><td>${prioTag(i.priority)}</td><td>${esc(i.severity)}</td><td>${esc(i.assignee ? staffName(i.assignee) : 'Unassigned')}</td><td class="tiny">${when(i.updatedAt)}</td></tr>`).join('')}
   </tbody></table></div>`;

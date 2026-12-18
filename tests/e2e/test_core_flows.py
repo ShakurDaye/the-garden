@@ -1,6 +1,12 @@
 """Core regression suite (ported from the original single-file preview's 53 checks)."""
 from conftest import login
 
+def set_status(pg, user, status):
+    """Test helper: give a test account a moderation status directly in storage (no UI exists for members to do this)."""
+    pg.evaluate("""([u, st]) => { const k = 'garden-local-v2'; const s = JSON.parse(localStorage.getItem(k)); s.userData[u].accountStatus = st; localStorage.setItem(k, JSON.stringify(s)); }""", [user, status])
+    pg.reload(); pg.wait_for_timeout(400)
+
+
 def _checker():
     results=[]
     def ok(name,cond): results.append((name,bool(cond)))
@@ -31,7 +37,7 @@ def test_core_member_flows(page,errors):
     pg.get_by_role('button',name='Create Account').click()
     ok('username taken',('taken' in pg.locator('.err[data-for=rg-user]').inner_text()))
     ok('pw mismatch',('match' in pg.locator('.err[data-for=rg-pw2]').inner_text()))
-    pg.fill('#rg-user','ann_s');pg.fill('#rg-pw','Garden123!');pg.fill('#rg-pw2','Garden123!');pg.check('#rg-tos');pg.check('#rg-cg')
+    pg.fill('#rg-invite','fixture-invite-1');pg.fill('#rg-user','ann_s');pg.fill('#rg-pw','Garden123!');pg.fill('#rg-pw2','Garden123!');pg.check('#rg-tos');pg.check('#rg-cg')
     pg.screenshot(path='screenshots/s_reg.png',full_page=True)
     pg.get_by_role('button',name='Create Account').click();pg.wait_for_timeout(1300)
     ok('NB dashboard after register',pg.locator('h2',has_text='My Journey With Christ').count()==1)
@@ -91,22 +97,22 @@ def test_core_member_flows(page,errors):
     # prayer closet
     pg.locator('.lnav a',has_text='Prayer Closet').click();pg.fill('#pc-title','Test');pg.fill('#pc-body','Lord help');pg.get_by_role('button',name='Save privately').click()
     ok('closet entry',pg.locator('.entry h3',has_text='Test').count()==1)
-    pg.fill('#pc-q','Anne');ok('closet search',pg.locator('.entry').count()==1)
+    pg.fill('#pc-q','help');ok('closet search',pg.locator('.entry').count()==1)
     # circles
     pg.locator('.lnav a',has_text='Fellowship Circles').click();ok('circles',pg.locator('.circle').count()==6)
     # moderation demo
     ok('members do not see Moderation',pg.locator('.lnav a',has_text='Moderation').count()==0)
     # settings journey change preserves
-    pg.locator('.lnav a',has_text='Settings').click();nseeds=pg.evaluate("JSON.parse(localStorage.getItem('garden-preview-v1')).seeds.length")
+    pg.locator('.lnav a',has_text='Settings').click();nseeds=pg.evaluate("JSON.parse(localStorage.getItem('garden-local-v2')).seeds.length")
     pg.locator('[name=sj][value=disciple]').check();pg.wait_for_timeout(200)
     pg.locator('.lnav a',has_text='Home').click()
     ok('disciple dashboard after change',pg.locator('h2',has_text='Today’s devotional').count()==1)
-    ok('journey change preserved data',pg.evaluate("JSON.parse(localStorage.getItem('garden-preview-v1')).seeds.length")==nseeds)
+    ok('journey change preserved data',pg.evaluate("JSON.parse(localStorage.getItem('garden-local-v2')).seeds.length")==nseeds)
     # restricted enforcement
-    pg.locator('.lnav a',has_text='Settings').click();pg.get_by_role('button',name='Posting Restricted').click()
+    set_status(pg,'ann_s','Posting Restricted')
     pg.locator('.lnav a',has_text='Garden Feed').click();ok('restriction enforced in UI',pg.locator('#c1-text').count()==0)
     pg.locator('.lnav a',has_text='Settings').click();pg.get_by_role('button',name='Submit an appeal').click();ok('appeal',pg.locator('text=Account status: Posting Restricted').count()>=1)
-    pg.get_by_role('button',name='Active',exact=True).click()
+    set_status(pg,'ann_s','Active')
     # dark mode
     pg.locator('.lnav [data-act=theme]').click();ok('dark mode',pg.evaluate("document.documentElement.dataset.theme")=='dark')
     pg.locator('.lnav a',has_text='Garden Feed').click();pg.screenshot(path='screenshots/s_feed_dark.png')

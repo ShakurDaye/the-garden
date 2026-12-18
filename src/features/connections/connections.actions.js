@@ -1,7 +1,8 @@
 import { mine } from '../../lib/user-data.js';
 import { needAccount, openModal, render } from '../../app/runtime.js';
 import { toast } from '../../components/ui/ui.js';
-import { profile } from '../../lib/session.js';
+import { me, profile } from '../../lib/session.js';
+import { notify } from '../notifications/notifications.service.js';
 import { V, persist } from '../../lib/store.js';
 
 export const actions = {
@@ -13,6 +14,7 @@ export const actions = {
       toast(`Unfollowed @${u}`);
     } else {
       mine().follows.push(u);
+      notify({ type: 'follow', to: u, from: me(), text: 'added you to their Connections' });
       toast(`You are now connected with ${profile(u).name}`);
     }
     V.menu = null;

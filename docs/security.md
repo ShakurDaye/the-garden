@@ -5,7 +5,7 @@
 The browser preview is **not secure** and must not hold real data:
 
 - Accounts, roles, flags, issues and logs live in the visitor's browser storage, and anyone can edit them with developer tools.
-- Passwords use a non-cryptographic demo hash.
+- Passwords use a non-cryptographic hash (preview only).
 - Role checks, flag checks and moderation run in the browser.
 
 The preview demonstrates *where* checks happen (services, route guard), not production-grade protection.
@@ -35,4 +35,11 @@ These run in the browser, so they are not protection, but they mirror what produ
 - Moderation actions check `MODERATION_ACTION_PERMISSION`; rules are Owner-only (`moderation.service.js`).
 - Personal data is stored per account (`user-data.js`).
 - Staff grants are Owner-only and limited to the grantable list (`setStaffGrant()`).
-- Covered by `tests/e2e/test_security_regressions.py` and the unit tests.
+- Registration is invitation-only while Closed Beta Mode is on, fails closed when the flags are ambiguous, and only the Owner can open it to the public (`beta-access.service.js`, `registrationMode()`).
+- Invitation codes: 120 random bits from the browser's cryptographic generator, single-use, expiring; in production only their hash is stored.
+- No credentials in the code: the Owner chooses their own password (preview) or is assigned in the database (production).
+- Covered by `tests/e2e/test_security_regressions.py`, `tests/e2e/test_closed_beta.py`, the unit tests and the database tests.
+
+## Remaining security requirements before the beta
+
+See [beta-launch.md](beta-launch.md): connect Supabase Auth (secure password storage, email verification, rate limiting), keep the `service_role` key out of the browser and the repository, set a real security contact, and test RLS against the real project.

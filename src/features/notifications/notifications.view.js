@@ -2,8 +2,8 @@ import { mine } from '../../lib/user-data.js';
 import { visibleNotifs } from './notifications.service.js';
 import { go, pushHist, render } from '../../app/runtime.js';
 import { ICON, ic, sv } from '../../components/icons/icons.js';
-import { gate, phead } from '../../components/ui/ui.js';
-import { USERS } from '../../content/demo-data.js';
+import { emptyState, gate, phead } from '../../components/ui/ui.js';
+import { profile } from '../../lib/session.js';
 import { ago, esc } from '../../lib/dom.js';
 import { S, V, persist } from '../../lib/store.js';
 
@@ -28,11 +28,10 @@ export function notifications() {
       ? L.sort((a, b) => b.ts - a.ts)
           .map(
             (n) =>
-              `<button class="notif ${n.read ? '' : 'unread'}" data-act="notif" data-arg="${n.id}"><span class="nic ${n.type}">${sv(ICON[nic[n.type]], n.type === 'amen' ? '' : '')}</span><span style="flex:1"><span>${n.from && USERS[n.from] ? `<b>${esc(USERS[n.from].name)}</b> ` : ''}${esc(n.text)}</span><span class="tiny muted" style="display:block">${ago(n.ts)}${n.read ? '' : ' · New'}</span></span></button>`,
+              `<button class="notif ${n.read ? '' : 'unread'}" data-act="notif" data-arg="${n.id}"><span class="nic ${n.type}">${sv(ICON[nic[n.type]], n.type === 'amen' ? '' : '')}</span><span style="flex:1"><span>${n.from && S.accounts[n.from] ? `<b>${esc(profile(n.from).name)}</b> ` : ''}${esc(n.text)}</span><span class="tiny muted" style="display:block">${ago(n.ts)}${n.read ? '' : ' · New'}</span></span></button>`,
           )
           .join('')
-      : `<div class="empty">${ic('bell')}<p>You're all caught up.</p></div>`) +
-    '<p class="note" style="margin-top:14px">Sample notifications. Real-time delivery arrives with the backend.</p>'
+      : emptyState('bell', "You're all caught up.", 'New notifications will appear here when you receive them.'))
   );
 }
 export const actions = {

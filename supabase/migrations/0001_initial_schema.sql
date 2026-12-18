@@ -36,6 +36,8 @@ create table profiles (
   testimony text check (length(testimony) <= 3000),
   journey journey not null,
   show_journey boolean not null default true,
+  -- Closed beta: a label on member accounts, never a role. Testers get Member permissions.
+  beta_tester boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -621,5 +623,214 @@ create policy notifications_mark_read on notifications for update to authenticat
 
 -- Audit: readable with audit.read; written only by server code (service role), never by clients.
 create policy audit_read on admin_audit_logs for select to authenticated using (has_permission('audit.read'));
+
+-- ───────────────────────── Closed beta and registration ─────────────────────────
+-- Rules (mirrors src/features/beta-access and src/lib/feature-flags.js registrationMode):
+--   new_user_registration off  → no new accounts at all, invited or not;
+--   closed_beta_mode on        → a valid, unused, unexpired invitation is required;
+--   anything ambiguous (Closed Beta Mode configured on but overridden or partly rolled out) → closed;
+--   turning closed_beta_mode off also turns new_user_registration off, and only the Owner may
+--   open public registration.
+-- Invitation tokens are never stored: only their SHA-256 hash.
+
+create table beta_invitations (
+  id uuid primary key default gen_random_uuid(),
+  token_hash text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
+  email citext,
+  note text check (length(note) <= 120),
+  created_by uuid references profiles (id), -- null only for the Owner bootstrap invitation
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  accepted_by uuid references profiles (id),
+  accepted_at timestamptz,
+  revoked_at timestamptz,
+  check (expires_at > created_at),
+  check (accepted_at is null or revoked_at is null)
+);
+create index beta_invitations_open_idx on beta_invitations (expires_at) where accepted_at is null and revoked_at is null;
+alter table beta_invitations enable row level security;
+-- Read by beta managers; all writes go through the functions below.
+create policy beta_invitations_read on beta_invitations for select to authenticated using (has_permission('beta.manage'));
+
+create or replace function invitation_hash(token text) returns text language sql immutable as $$
+  select encode(sha256(convert_to(upper(btrim(token)), 'UTF8')), 'hex')
+$$;
+
+-- 'invite', 'public' or 'unavailable', failing closed.
+create or replace function registration_mode() returns text
+language sql stable security definer set search_path = public as $$
+  select case
+    when not is_flag_enabled('new_user_registration') then 'unavailable'
+    when coalesce((select c.enabled and c.rollout = 100 and c.targeting->>'mode' = 'all'
+                   from feature_flag_configs c
+                   where c.flag_key = 'closed_beta_mode' and c.environment = current_setting('app.environment', true)::app_environment), false)
+         and is_flag_enabled('closed_beta_mode') then 'invite'
+    when coalesce((select c.enabled from feature_flag_configs c
+                   where c.flag_key = 'closed_beta_mode' and c.environment = current_setting('app.environment', true)::app_environment), true)
+         or coalesce((select emergency_off from feature_flags where key = 'closed_beta_mode'), true) then 'unavailable'
+    else 'public'
+  end
+$$;
+
+-- Lets the sign-up page say whether a code is usable before creating the account. Reveals nothing else.
+create or replace function invitation_is_valid(token text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from beta_invitations
+    where token_hash = invitation_hash(token) and accepted_at is null and revoked_at is null and expires_at > now())
+$$;
+
+-- Every new auth user (app sign-up or dashboard) passes the registration rules and gets a Member profile.
+-- Sign-up metadata: username, first_name, last_name, journey ('new_believer' | 'disciple'), invitation.
+create or replace function handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  mode text := registration_mode();
+  inv beta_invitations;
+begin
+  if mode = 'unavailable' then
+    raise exception 'Registration is closed' using errcode = 'insufficient_privilege';
+  end if;
+  if mode = 'invite' then
+    if not is_flag_enabled('beta_invitations') then
+      raise exception 'Beta invitations are paused' using errcode = 'insufficient_privilege';
+    end if;
+    select * into inv from beta_invitations
+      where token_hash = invitation_hash(coalesce(meta->>'invitation', ''))
+        and accepted_at is null and revoked_at is null and expires_at > now()
+      for update;
+    if inv.id is null then
+      raise exception 'A valid invitation is required' using errcode = 'insufficient_privilege';
+    end if;
+  end if;
+  insert into profiles (id, username, first_name, last_name, journey, beta_tester)
+    values (new.id, meta->>'username', meta->>'first_name', meta->>'last_name', (meta->>'journey')::journey, inv.id is not null);
+  insert into user_roles (user_id, role) values (new.id, 'member');
+  if inv.id is not null then
+    update beta_invitations set accepted_by = new.id, accepted_at = now() where id = inv.id;
+  end if;
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
+
+-- Owner tools. Each checks the caller's permission itself.
+create or replace function create_beta_invitation(invitee_email text default null, invitation_note text default null)
+returns text language plpgsql security definer set search_path = public as $$
+declare token text := upper(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''));
+begin
+  if not has_permission('beta.manage') then raise exception 'Not allowed' using errcode = 'insufficient_privilege'; end if;
+  if not is_flag_enabled('beta_invitations') then raise exception 'Beta invitations are switched off' using errcode = 'insufficient_privilege'; end if;
+  insert into beta_invitations (token_hash, email, note, created_by, expires_at)
+    values (invitation_hash(token), nullif(btrim(invitee_email), ''), nullif(btrim(invitation_note), ''), auth.uid(), now() + interval '7 days');
+  return token; -- shown once to the Owner; only the hash is kept
+end $$;
+
+create or replace function revoke_beta_invitation(invitation_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_permission('beta.manage') then raise exception 'Not allowed' using errcode = 'insufficient_privilege'; end if;
+  update beta_invitations set revoked_at = now() where id = invitation_id and accepted_at is null and revoked_at is null;
+  if not found then raise exception 'Only pending invitations can be revoked' using errcode = 'check_violation'; end if;
+end $$;
+
+-- Pausing a tester blocks sign-in through Supabase Auth's own ban field. Testers only.
+create or replace function set_tester_access(tester uuid, allowed boolean) returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not has_permission('beta.manage') then raise exception 'Not allowed' using errcode = 'insufficient_privilege'; end if;
+  if not exists (select 1 from profiles where id = tester and beta_tester) then
+    raise exception 'Not a beta tester' using errcode = 'check_violation';
+  end if;
+  update auth.users set banned_until = case when allowed then null else 'infinity'::timestamptz end where id = tester;
+end $$;
+
+-- One-time Owner provisioning, run by whoever controls the database (SQL editor), never by the app:
+--   1. select create_bootstrap_invitation();      -- returns a one-time code
+--   2. sign up in the app with that code (as an ordinary member)
+--   3. select assign_first_owner('<your username>');
+-- assign_first_owner refuses once any Owner exists.
+create or replace function create_bootstrap_invitation() returns text
+language plpgsql security definer set search_path = public as $$
+declare token text := upper(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''));
+begin
+  if exists (select 1 from user_roles where role = 'owner') then
+    raise exception 'An Owner already exists' using errcode = 'insufficient_privilege';
+  end if;
+  insert into beta_invitations (token_hash, note, created_by, expires_at)
+    values (invitation_hash(token), 'Owner bootstrap', null, now() + interval '1 day');
+  return token;
+end $$;
+
+create or replace function assign_first_owner(owner_username text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from user_roles where role = 'owner') then
+    raise exception 'An Owner already exists' using errcode = 'insufficient_privilege';
+  end if;
+  update user_roles set role = 'owner' where user_id = (select id from profiles where username = owner_username);
+  if not found then raise exception 'No account with that username' using errcode = 'no_data_found'; end if;
+end $$;
+
+-- Opening public registration (registration on while Closed Beta Mode is off) is the Owner's decision alone.
+create or replace function guard_public_registration() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.flag_key = 'new_user_registration' and new.enabled and not old.enabled and auth.uid() is not null
+     and not coalesce((select enabled from feature_flag_configs where flag_key = 'closed_beta_mode' and environment = new.environment), false)
+     and not is_owner() then
+    raise exception 'Only the Owner can open public registration' using errcode = 'insufficient_privilege';
+  end if;
+  return new;
+end $$;
+create trigger flag_configs_guard_registration before update on feature_flag_configs for each row execute function guard_public_registration();
+
+-- Leaving closed beta switches registration off too, so public registration always needs a separate decision.
+create or replace function close_registration_with_beta() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.flag_key = 'closed_beta_mode' and old.enabled and not new.enabled then
+    update feature_flag_configs
+      set enabled = false, updated_at = now(), updated_by = new.updated_by,
+          reason = 'Closed Beta Mode was turned off. Public registration needs a separate decision by the Owner.'
+      where flag_key = 'new_user_registration' and environment = new.environment and enabled;
+  end if;
+  return null;
+end $$;
+create trigger flag_configs_close_registration after update on feature_flag_configs for each row execute function close_registration_with_beta();
+
+-- ───────────────────────── Owner statistics ─────────────────────────
+-- Counts from stored rows only (definitions in docs/owner-analytics.md). Owner (analytics.read) only.
+create or replace function owner_metrics() returns jsonb
+language plpgsql stable security definer set search_path = public, auth as $$
+declare env app_environment := current_setting('app.environment', true)::app_environment;
+begin
+  if not has_permission('analytics.read') then raise exception 'Not allowed' using errcode = 'insufficient_privilege'; end if;
+  return jsonb_build_object(
+    'users_total', (select count(*) from profiles),
+    'users_active', (select count(*) from auth.users where last_sign_in_at > now() - interval '30 days'),
+    'users_new', (select count(*) from profiles where created_at > now() - interval '7 days'),
+    'journey_new', (select count(*) from profiles where journey = 'new_believer'),
+    'journey_disciple', (select count(*) from profiles where journey = 'disciple'),
+    'staff_admins', (select count(*) from user_roles where role = 'administrator'),
+    'staff_mods', (select count(*) from user_roles where role = 'moderator'),
+    'seeds_published', (select count(*) from seeds where status = 'live'),
+    'amens', (select count(*) from reactions r join seeds s on s.id = r.seed_id where s.status = 'live'),
+    'replies', (select count(*) from replies r join seeds s on s.id = r.seed_id where r.status = 'live' and s.status = 'live'),
+    'reposts', (select count(*) from reposts where status = 'live'),
+    'issues_total', (select count(*) from website_issues),
+    'issues_confirmed', (select count(*) from website_issues where status not in ('New', 'Won''t Fix', 'Duplicate')),
+    'mod_pending', (select count(*) from content_reports where status = 'pending'),
+    'suspended', (select count(distinct user_id) from account_restrictions where status = 'Temporarily Suspended' and starts_at <= now() and (ends_at is null or ends_at > now())),
+    'banned', (select count(distinct user_id) from account_restrictions where status = 'Permanently Banned' and starts_at <= now()),
+    'flags_on', (select count(*) from feature_flag_configs where environment = env and enabled),
+    'flags_off', (select count(*) from feature_flag_configs where environment = env and not enabled)
+  );
+end $$;
+
+-- Functions that only the database operator may run.
+revoke all on function create_bootstrap_invitation() from public;
+revoke all on function assign_first_owner(text) from public;
+revoke all on function handle_new_user() from public;
 
 commit;

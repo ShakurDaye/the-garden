@@ -85,6 +85,11 @@ export function changeFlag(actor, { key, env, patch, reason, issueId = null }) {
 
   const cfg = flagConfig(key, env);
   if (!cfg) throw new NotFoundError(`No configuration for ${env}.`);
+  // Opening public registration (registration on while Closed Beta Mode is off) is the Owner's call alone.
+  const closedBetaOn = flagConfig('closed_beta_mode', env)?.enabled;
+  const opensRegistration = key === 'new_user_registration' && patch.enabled && !cfg.enabled && !closedBetaOn;
+  if (opensRegistration && !isOwner(actor))
+    throw new AuthorizationError('Only the Owner can open public registration.');
   const before = clone(cfg);
   Object.assign(cfg, clone(patch), {
     updatedAt: Date.now(),
@@ -105,8 +110,58 @@ export function changeFlag(actor, { key, env, patch, reason, issueId = null }) {
   };
   (S.flagHistory ||= []).push(entry);
   recordAudit(actor, 'feature_flag.updated', key, { details: describeChange(before, cfg), issueId: cfg.issueId, env });
+  // Leaving closed beta never opens public registration by itself: registration is switched off
+  // too, and turning it back on is a separate, Owner-only change (see above).
+  if (key === 'closed_beta_mode' && before.enabled && !cfg.enabled) {
+    const reg = flagConfig('new_user_registration', env);
+    if (reg?.enabled) {
+      const regBefore = clone(reg);
+      Object.assign(reg, {
+        enabled: false,
+        updatedAt: cfg.updatedAt,
+        updatedBy: actor.username,
+        reason: AUTO_REGISTRATION_OFF,
+      });
+      S.flagHistory.push({
+        id: 'FH-' + String(S.flagHistory.length + 1).padStart(4, '0'),
+        at: cfg.updatedAt,
+        key: 'new_user_registration',
+        env,
+        by: actor.username,
+        reason: AUTO_REGISTRATION_OFF,
+        issueId: null,
+        before: regBefore,
+        after: clone(reg),
+      });
+      recordAudit(actor, 'feature_flag.updated', 'new_user_registration', {
+        details: `${describeChange(regBefore, reg)} (automatic: Closed Beta Mode turned off)`,
+        env,
+      });
+    }
+  }
   persist();
   return entry;
+}
+
+const AUTO_REGISTRATION_OFF =
+  'Closed Beta Mode was turned off. Public registration needs a separate decision by the Owner.';
+
+/**
+ * Is registration in closed-beta (invitation-only) mode? Fails closed: if Closed Beta Mode is on in
+ * the environment's configuration but does not evaluate as on (an emergency override, rollout or
+ * targeting), registration is treated as unavailable rather than public.
+ * @param {string} [env]
+ * @returns {'invite'|'public'|'unavailable'}
+ */
+export function registrationMode(env = S.env) {
+  const ctx = { user: null, env };
+  if (!evaluateFlag('new_user_registration', ctx).enabled) return 'unavailable';
+  const configuredOn = !!flagConfig('closed_beta_mode', env)?.enabled;
+  const overridden = S.flagOverrides?.closed_beta_mode === 'off';
+  const evaluatedOn = evaluateFlag('closed_beta_mode', ctx).enabled;
+  if (configuredOn && evaluatedOn) return 'invite';
+  if (configuredOn || overridden) return 'unavailable';
+  return 'public';
 }
 
 /**

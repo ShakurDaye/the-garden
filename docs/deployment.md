@@ -8,12 +8,12 @@ GitHub Pages serves the `main` branch root at https://shakurdaye.github.io/the-g
 
 | Environment | Purpose | Data |
 |---|---|---|
-| Development | Local work | Local Supabase or a dev project, fictional data only |
-| QA | Test execution, retests | Own database, fictional test accounts |
-| Staging | Release candidate, production-like | Own database; production data only if authorized **and** sanitized |
+| Development | Local work | Local Supabase or a dev project, fictional test fixtures only |
+| QA | Automated and manual test runs | Own database, fictional test fixtures only |
+| Staging | **Closed beta** and release candidates | Own database with real, persistent beta testers' accounts and issue reports. No automated test data. Nothing moves to Production without an approved migration plan |
 | Production | Members | Real data |
 
-Each environment has its own database and its own `feature_flag_configs` rows. Set `APP_ENVIRONMENT` and the database setting `app.environment` to match. Admin pages always show the active environment.
+Automated tests and fixtures never run against Staging or Production. Each environment has its own database and its own `feature_flag_configs` rows. Set `APP_ENVIRONMENT` and the database setting `app.environment` to match. Admin pages always show the active environment.
 
 The preview simulates all four; the Owner can switch which one the preview "runs as" in Feature Management.
 

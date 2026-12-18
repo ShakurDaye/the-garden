@@ -1,11 +1,13 @@
-import { sampleSeeds } from '../content/demo-data.js';
-import { H, NOW } from './dom.js';
 import { initialFlagState, FLAG_DEFINITIONS } from '../config/feature-flags.js';
 import { ENVIRONMENTS, DEFAULT_ENVIRONMENT } from '../config/environment.js';
-import { sampleIssues, SAMPLE_FLAG_HISTORY } from '../content/demo-issues.js';
-import { DEMO_ACCOUNTS } from '../content/demo-data.js';
 
-export const KEY = 'garden-preview-v1';
+/**
+ * Browser storage key for the local preview. Version 1 (`garden-preview-v1`) held the fictional
+ * demonstration data; it is no longer read, and it is not deleted, so nothing a visitor typed is
+ * destroyed (see docs/data-cleanup.md). Real beta data belongs in Supabase, not here.
+ */
+export const KEY = 'garden-local-v2';
+export const LEGACY_KEY = 'garden-preview-v1';
 /** Application state. Preview: browser storage. Production: Supabase tables (see docs/database-schema.md). @type {Record<string, any>} */
 export const S = {};
 /** Replace the whole state object in place (keeps every module's reference valid). */
@@ -13,88 +15,36 @@ export function replaceState(next) {
   for (const k of Object.keys(S)) delete S[k];
   Object.assign(S, next);
 }
+/**
+ * A clean, empty application: no accounts, Seeds, notifications, issues, moderation items or
+ * audit history. Everything is created by real people using the app.
+ */
 export function fresh() {
   return {
     env: DEFAULT_ENVIRONMENT,
     flagState: initialFlagState(),
-    flagHistory: SAMPLE_FLAG_HISTORY(),
+    flagHistory: [],
     flagOverrides: {},
-    issues: sampleIssues(),
-    issueSeq: 4,
+    issues: [],
+    issueSeq: 0,
     audit: [],
     appLogs: [],
     grants: {},
-    supportAlt: 'Email support@thegarden.example (placeholder address for the preview)',
+    supportAlt: '',
     theme: null,
     user: null,
     remember: true,
-    accounts: { ...DEMO_ACCOUNTS },
-    seeds: sampleSeeds(),
-    notifs: [
-      {
-        id: 'n1',
-        type: 'follow',
-        from: 'graceinbloom',
-        text: 'added you to her Connections',
-        ts: NOW - 0.5 * H,
-        read: false,
-      },
-      {
-        id: 'n2',
-        type: 'mention',
-        from: 'sampark',
-        text: 'mentioned you in a Bible Discussion: "Would love to hear what you think about Romans 8."',
-        ts: NOW - 3 * H,
-        read: false,
-        seed: 's6',
-      },
-      {
-        id: 'n3',
-        type: 'circle',
-        from: 'c1',
-        text: 'Morning Prayer Circle posted an announcement: praying through Psalm 23 this week.',
-        ts: NOW - 7 * H,
-        read: false,
-      },
-      {
-        id: 'n4',
-        type: 'mod',
-        text: 'The Community Guidelines were updated. Take a moment to review them.',
-        ts: NOW - 30 * H,
-        read: true,
-      },
-    ],
+    accounts: {},
+    seeds: [],
+    notifs: [],
     appeals: [],
     reports: [],
     userData: {},
-    modQueue: [
-      {
-        id: 'q1',
-        src: 'AI-flagged',
-        a: 'promo_bot_77',
-        t: 'Buy 1,000 followers now and grow your ministry FAST!!! http://example.invalid',
-        reason: 'Spam / scam link',
-        state: 'pending',
-      },
-      {
-        id: 'q2',
-        src: 'User report',
-        a: 'stormcloud',
-        t: "You're an idiot if you actually believe that.",
-        reason: 'Harassment',
-        state: 'pending',
-      },
-      {
-        id: 'q3',
-        src: 'AI-flagged',
-        a: 'tiredmama',
-        t: 'I struggle with anger and I hate how I talk to my kids lately. Please pray for me.',
-        reason: 'Possible hostile language (likely false positive)',
-        state: 'pending',
-      },
-    ],
-    modStatuses: { promo_bot_77: 'Active', stormcloud: 'Warned', tiredmama: 'Active' },
-    modViolations: { promo_bot_77: 0, stormcloud: 1, tiredmama: 0 },
+    fellowshipCircles: [],
+    invitations: [],
+    modQueue: [],
+    modStatuses: {},
+    modViolations: {},
   };
 }
 export const V = {
@@ -135,15 +85,13 @@ export function load() {
   } catch (e) {}
   return null;
 }
-/** Bring older saved data up to date: new flags and demo accounts get their defaults. */
+/** Bring older saved data up to date: new flags get their defaults. Nothing else is added. */
 function normalize(st) {
   const init = initialFlagState();
   for (const env of ENVIRONMENTS) {
     st.flagState[env] ||= {};
     for (const d of FLAG_DEFINITIONS) st.flagState[env][d.key] ||= init[env][d.key];
   }
-  st.accounts = { ...DEMO_ACCOUNTS, ...st.accounts };
-  for (const k of Object.keys(DEMO_ACCOUNTS)) st.accounts[k].role = DEMO_ACCOUNTS[k].role;
   st.notifPrefs = { issue: true, ...st.notifPrefs };
   return st;
 }
