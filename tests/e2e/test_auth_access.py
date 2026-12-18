@@ -96,6 +96,8 @@ def test_supabase_mode_loads_and_fails_safely(clean_page, errors):
     """With ?backend=supabase the real client loads. The test browser cannot reach Supabase, so
     registration must show an error with a retry, never a form that pretends to work."""
     page = clean_page
+    # Block Supabase: tests never touch the real beta database, and this makes it unreachable everywhere.
+    page.route("**/*.supabase.co/**", lambda route: route.abort())
     page.goto(page.url.split("#")[0].split("?")[0] + "?backend=supabase#register")
     page.wait_for_timeout(2500)
     assert page.evaluate("typeof window.supabase?.createClient") == "function", "library loaded"
